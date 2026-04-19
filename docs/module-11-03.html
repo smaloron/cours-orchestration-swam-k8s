@@ -1,0 +1,296 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.93275"><title>Stockage persistant | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Stockage persistant | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-11-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Stockage persistant | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-11-03.html#webpage",
+    "url": "writerside-documentation/module-11-03.html",
+    "name": "Stockage persistant | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-11-03" data-main-title="Stockage persistant" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-11-00.md|Kubernetes : réseau, stockage et configuration"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-11-03" id="module-11-03.md">Stockage persistant</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="uzfh7c_6">Vous avez d&eacute;ploy&eacute; PostgreSQL sur votre cluster Kubernetes. Tout fonctionne, les donn&eacute;es sont ins&eacute;r&eacute;es, les requ&ecirc;tes r&eacute;pondent. Puis un pod red&eacute;marre &mdash; mise &agrave; jour d'image, crash, rescheduling sur un autre n&oelig;ud &mdash; et toutes vos donn&eacute;es ont disparu. Catastrophe.</p><p id="uzfh7c_7">Ce sc&eacute;nario, tout d&eacute;veloppeur l'a v&eacute;cu au moins une fois avec les conteneurs. C'est comme &eacute;crire un document important sur un tableau blanc dans une salle de r&eacute;union : d&egrave;s que quelqu'un efface le tableau pour sa propre r&eacute;union, votre travail est perdu. Ce qu'il vous faut, c'est un classeur avec des dossiers &eacute;tiquet&eacute;s, rang&eacute; dans une armoire qui ne bouge pas m&ecirc;me si la salle change d'affectation. Dans Kubernetes, ce classeur s'appelle un PersistentVolume.</p><p id="uzfh7c_8">Cette partie vous apprend &agrave; d&eacute;coupler le stockage du cycle de vie des pods pour garantir la persistance des donn&eacute;es en toutes circonstances.</p><section class="chapter"><h3 id="persistentvolume-et-persistentvolumeclaim" data-toc="persistentvolume-et-persistentvolumeclaim">PersistentVolume et PersistentVolumeClaim</h3><p id="uzfh7c_12">Comment Kubernetes s&eacute;pare-t-il la notion de &quot;stockage disponible&quot; et de &quot;stockage demand&eacute; par une application&quot; ? &Agrave; travers deux objets compl&eacute;mentaires qui fonctionnent comme un syst&egrave;me d'offre et de demande.</p><p id="uzfh7c_13">Imaginez un parking d'entreprise. L'administrateur du b&acirc;timent met &agrave; disposition un certain nombre de places (les PersistentVolumes). Les employ&eacute;s font une demande de place de parking en pr&eacute;cisant leurs besoins : taille du v&eacute;hicule, besoin d'une borne de recharge (les PersistentVolumeClaims). Le syst&egrave;me attribue automatiquement une place compatible.</p><p id="uzfh7c_14"><span class="control" id="uzfh7c_26">Le PersistentVolume (PV)</span> repr&eacute;sente une ressource de stockage physique dans le cluster. Il est cr&eacute;&eacute; par l'administrateur ou provisionn&eacute; dynamiquement. Il a une capacit&eacute;, un mode d'acc&egrave;s et un type de stockage.</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-nfs-postgres
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.64.10
+    path: /srv/nfs/postgres
+</div><p id="uzfh7c_16"><span class="control" id="uzfh7c_27">Le PersistentVolumeClaim (PVC)</span> est la demande de stockage faite par un pod. Kubernetes cherche un PV compatible et les lie ensemble (binding).</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: production
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+</div><p id="uzfh7c_18">Le cycle de vie suit quatre &eacute;tapes :</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 906.3125 94"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="906.3125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M175.125,47L179.292,47C183.458,47,191.792,47,198.042,47C204.292,47,208.458,47,211.958,47C215.458,47,218.292,47,219.708,47L221.125,47"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_C_1" d="M411.625,47L415.792,47C419.958,47,428.292,47,434.542,47C440.792,47,444.958,47,448.458,47C451.958,47,454.792,47,456.208,47L457.625,47"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_D_2" d="M669.141,47L673.307,47C677.474,47,685.807,47,692.057,47C698.307,47,702.474,47,705.974,47C709.474,47,712.307,47,713.724,47L715.141,47"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(91.5625, 47)" id="flowchart-A-7080" class="node default"><rect height="78" width="167.125" y="-39" x="-83.5625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-53.5625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="107.125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Provisioning<br>Création du PV</p></span></div></foreignObject></g></g><g transform="translate(318.375, 47)" id="flowchart-B-7081" class="node default"><rect height="78" width="186.5" y="-39" x="-93.25" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-63.25, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="126.5"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Binding<br>Liaison PV ↔ PVC</p></span></div></foreignObject></g></g><g transform="translate(565.3828125, 47)" id="flowchart-C-7083" class="node default"><rect height="78" width="207.515625" y="-39" x="-103.7578125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-73.7578125, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="147.515625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Using<br>Montage dans le pod</p></span></div></foreignObject></g></g><g transform="translate(808.7265625, 47)" id="flowchart-D-7085" class="node default"><rect height="78" width="179.171875" y="-39" x="-89.5859375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-59.5859375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="119.171875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Reclaiming<br>Libération du PV</p></span></div></foreignObject></g></g></g></g></g></svg><p id="uzfh7c_20">Les <span class="control" id="uzfh7c_28">modes d'acc&egrave;s</span> d&eacute;finissent comment le volume peut &ecirc;tre mont&eacute; :</p><ul class="list _bullet" id="uzfh7c_21"><li class="list__item" id="uzfh7c_29"><p id="uzfh7c_32"><code class="code" id="uzfh7c_33">ReadWriteOnce</code> (RWO) : lecture/&eacute;criture par un seul n&oelig;ud &agrave; la fois. Le plus courant pour les bases de donn&eacute;es.</p></li><li class="list__item" id="uzfh7c_30"><p id="uzfh7c_34"><code class="code" id="uzfh7c_35">ReadOnlyMany</code> (ROX) : lecture seule par plusieurs n&oelig;uds simultan&eacute;ment. Id&eacute;al pour des fichiers de configuration partag&eacute;s.</p></li><li class="list__item" id="uzfh7c_31"><p id="uzfh7c_36"><code class="code" id="uzfh7c_37">ReadWriteMany</code> (RWX) : lecture/&eacute;criture par plusieurs n&oelig;uds. N&eacute;cessite un syst&egrave;me de fichiers distribu&eacute; comme NFS.</p></li></ul><p id="uzfh7c_22">La <span class="control" id="uzfh7c_38">politique de r&eacute;clamation</span> (<code class="code" id="uzfh7c_39">persistentVolumeReclaimPolicy</code>) d&eacute;termine ce qui arrive au PV quand le PVC est supprim&eacute; :</p><ul class="list _bullet" id="uzfh7c_23"><li class="list__item" id="uzfh7c_40"><p id="uzfh7c_43"><code class="code" id="uzfh7c_44">Retain</code>: le PV est conserv&eacute; avec ses donn&eacute;es, mais n'est plus disponible pour un nouveau PVC. L'administrateur doit intervenir manuellement.</p></li><li class="list__item" id="uzfh7c_41"><p id="uzfh7c_45"><code class="code" id="uzfh7c_46">Delete</code>: le PV et ses donn&eacute;es sont supprim&eacute;s automatiquement.</p></li><li class="list__item" id="uzfh7c_42"><p id="uzfh7c_47"><code class="code" id="uzfh7c_48">Recycle</code> (d&eacute;pr&eacute;ci&eacute;) : le contenu est effac&eacute; et le PV redevient disponible.</p></li></ul><section class="chapter"><h4 id="exemple-pratique-pv-pvc" data-toc="exemple-pratique-pv-pvc">Exemple pratique</h4><p id="uzfh7c_49">Mettons en place un PV et un PVC pour PostgreSQL dans le fil rouge, puis montons le volume dans le pod.</p><p id="uzfh7c_50">Cr&eacute;ez le PV et le PVC :</p><div class="code-block" data-lang="bash">
+kubectl apply -f pv-postgres.yaml
+kubectl apply -f pvc-postgres.yaml
+</div><p id="uzfh7c_52">V&eacute;rifiez le binding :</p><div class="code-block" data-lang="bash">
+kubectl get pv
+</div><div class="code-block" data-lang="none">
+NAME              CAPACITY   ACCESS   RECLAIM   STATUS   CLAIM
+pv-nfs-postgres   5Gi        RWO      Retain    Bound    production/postgres-data
+</div><div class="code-block" data-lang="bash">
+kubectl get pvc -n production
+</div><div class="code-block" data-lang="none">
+NAME            STATUS   VOLUME            CAPACITY   ACCESS
+postgres-data   Bound    pv-nfs-postgres   5Gi        RWO
+</div><p id="uzfh7c_57">Le statut <code class="code" id="uzfh7c_61">Bound</code> confirme que le PVC a trouv&eacute; un PV compatible et qu'ils sont li&eacute;s.</p><p id="uzfh7c_58">Utilisez le PVC dans un Deployment PostgreSQL :</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: pg-storage
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata
+          env:
+            - name: POSTGRES_PASSWORD
+              value: &quot;temporaire&quot;
+      volumes:
+        - name: pg-storage
+          persistentVolumeClaim:
+            claimName: postgres-data
+</div><aside class="prompt" data-type="tip" data-title="" id="uzfh7c_60"><p id="uzfh7c_62"><span class="control" id="uzfh7c_63">Le <code class="code" id="uzfh7c_64">subPath</code></span> est important pour PostgreSQL : sans lui, le r&eacute;pertoire de donn&eacute;es contiendrait les fichiers cach&eacute;s du point de montage NFS, ce qui provoquerait une erreur d'initialisation de PostgreSQL.</p></aside></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="uzfh7c_65">R&eacute;digez un PersistentVolume de 2 Gi en NFS (serveur <code class="code" id="uzfh7c_67">192.168.64.10</code>, chemin <code class="code" id="uzfh7c_68">/srv/nfs/redis</code>) avec un mode d'acc&egrave;s <code class="code" id="uzfh7c_69">ReadWriteOnce</code> et une politique <code class="code" id="uzfh7c_70">Retain</code>. Puis r&eacute;digez le PVC correspondant nomm&eacute; <code class="code" id="uzfh7c_71">redis-data</code> dans le namespace <code class="code" id="uzfh7c_72">production</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-nfs-redis
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.64.10
+    path: /srv/nfs/redis
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: production
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+</div><p id="uzfh7c_74">Le PVC demande 2 Gi en <code class="code" id="uzfh7c_75">ReadWriteOnce</code>. Kubernetes trouvera le PV <code class="code" id="uzfh7c_76">pv-nfs-redis</code> comme match compatible et les liera automatiquement. Si le PVC demandait 3 Gi, le binding &eacute;chouerait car le PV n'offre que 2 Gi.</p></div></div></section></section></section><section class="chapter"><h3 id="storageclass-et-provisionnement-dynamique" data-toc="storageclass-et-provisionnement-dynamique">StorageClass et provisionnement dynamique</h3><p id="uzfh7c_77">Cr&eacute;er manuellement un PV pour chaque PVC est fastidieux et ne passe pas &agrave; l'&eacute;chelle. Que se passe-t-il quand vous avez 50 microservices, chacun ayant besoin de stockage ? Vous n'allez pas &eacute;crire 50 manifestes PV &agrave; la main.</p><p id="uzfh7c_78">C'est l&agrave; qu'intervient la StorageClass. Pensez-y comme un catalogue de types de stockage disponibles. Au lieu de r&eacute;server une place de parking sp&eacute;cifique, vous dites simplement &quot;je veux une place standard&quot; et le syst&egrave;me en attribue une automatiquement.</p><p id="uzfh7c_79">Une StorageClass d&eacute;finit :</p><ul class="list _bullet" id="uzfh7c_80"><li class="list__item" id="uzfh7c_87"><p id="uzfh7c_90">Un provisioner : le plugin qui sait cr&eacute;er le stockage</p></li><li class="list__item" id="uzfh7c_88"><p id="uzfh7c_91">Des param&egrave;tres : sp&eacute;cifiques au provisioner</p></li><li class="list__item" id="uzfh7c_89"><p id="uzfh7c_92">Une politique de r&eacute;clamation par d&eacute;faut</p></li></ul><div class="code-block" data-lang="yaml">
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-storage
+provisioner: nfs.csi.k8s.io
+parameters:
+  server: 192.168.64.10
+  share: /srv/nfs
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+</div><p id="uzfh7c_82">Avec une StorageClass configur&eacute;e, le PVC peut demander du stockage dynamiquement sans qu'un PV existe au pr&eacute;alable :</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data-dynamic
+  namespace: production
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: nfs-storage
+  resources:
+    requests:
+      storage: 5Gi
+</div><p id="uzfh7c_84">Le champ <code class="code" id="uzfh7c_93">storageClassName</code> fait r&eacute;f&eacute;rence &agrave; la StorageClass. Quand ce PVC est cr&eacute;&eacute;, Kubernetes demande au provisioner de cr&eacute;er automatiquement un PV de 5 Gi, puis lie les deux.</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 624.80078125 694"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="624.80078125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PVC_SC_0" d="M358.676,134L366.697,142.167C374.717,150.333,390.759,166.667,398.78,178.917C406.801,191.167,406.801,199.333,406.801,206.833C406.801,214.333,406.801,221.167,406.801,224.583L406.801,228"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SC_PR_1" d="M406.801,334L406.801,342.167C406.801,350.333,406.801,366.667,406.801,378.917C406.801,391.167,406.801,399.333,406.801,406.833C406.801,414.333,406.801,421.167,406.801,424.583L406.801,428"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PR_PV_2" d="M361.043,486L347.202,494.167C333.362,502.333,305.681,518.667,287.349,530.917C269.017,543.167,260.033,551.333,251.543,559.052C243.053,566.77,235.057,574.04,231.058,577.674L227.06,581.309"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PR_ST_3" d="M445.88,486L457.7,494.167C469.52,502.333,493.16,518.667,504.981,531.917C516.801,545.167,516.801,555.333,516.801,564.833C516.801,574.333,516.801,583.167,516.801,587.583L516.801,592"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PV_PVC_4" d="M137.4,584L132.5,575.833C127.6,567.667,117.8,551.333,112.9,530.5C108,509.667,108,484.333,108,459C108,433.667,108,408.333,108,379C108,349.667,108,316.333,108,283C108,249.667,108,216.333,114.883,195.583C121.767,174.833,135.533,166.667,148.727,158.84C161.92,151.014,174.54,143.527,180.85,139.784L187.16,136.041"></path></g><g class="edgeLabels"><g transform="translate(406.80078125, 183)" class="edgeLabel"><g transform="translate(-100, -24)" class="label"><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel">Unsupported markdown: list</span></div></foreignObject></g></g><g transform="translate(406.80078125, 383)" class="edgeLabel"><g transform="translate(-100, -24)" class="label"><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel">Unsupported markdown: list</span></div></foreignObject></g></g><g transform="translate(278, 535)" class="edgeLabel"><g transform="translate(-100, -24)" class="label"><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel">Unsupported markdown: list</span></div></foreignObject></g></g><g transform="translate(516.80078125, 535)" class="edgeLabel"><g transform="translate(-100, -24)" class="label"><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel">Unsupported markdown: list</span></div></foreignObject></g></g><g transform="translate(108, 383)" class="edgeLabel"><g transform="translate(-100, -24)" class="label"><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel">Unsupported markdown: list</span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(296.80078125, 71)" id="flowchart-PVC-7219" class="node default"><rect height="126" width="260" y="-63" x="-130" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-100, -48)" style="" class="label"><rect></rect><foreignObject height="96" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>PersistentVolumeClaim<br>storageClassName: nfs-storage<br>5Gi</p></span></div></foreignObject></g></g><g transform="translate(406.80078125, 283)" id="flowchart-SC-7220" class="node default"><rect height="102" width="244.578125" y="-51" x="-122.2890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-92.2890625, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="184.578125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>StorageClass<br>nfs-storage<br>provisioner: nfs.csi.k8s.io</p></span></div></foreignObject></g></g><g transform="translate(406.80078125, 459)" id="flowchart-PR-7221" class="node default"><rect height="54" width="170.1875" y="-27" x="-85.09375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-55.09375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="110.1875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Provisioner NFS</p></span></div></foreignObject></g></g><g transform="translate(168, 635)" id="flowchart-PV-7222" class="node default"><rect height="102" width="260" y="-51" x="-130" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-100, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>PersistentVolume<br>5Gi (créé automatiquement)</p></span></div></foreignObject></g></g><g transform="translate(516.80078125, 635)" id="flowchart-ST-7223" class="node default"><rect height="78" width="155.203125" y="-39" x="-77.6015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-47.6015625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="95.203125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Stockage NFS<br>/srv/nfs/...</p></span></div></foreignObject></g></g></g></g></g></svg><aside class="prompt" data-type="tip" data-title="" id="uzfh7c_86"><p id="uzfh7c_94"><span class="control" id="uzfh7c_95">En pratique sur Multipass</span>: le provisionnement dynamique NFS n&eacute;cessite l'installation d'un driver CSI NFS (<code class="code" id="uzfh7c_96">nfs.csi.k8s.io</code>). L'installation se fait via Helm et sera vue dans le module 12.</p></aside></section><section class="chapter"><h3 id="mise-en-place-de-nfs-sur-multipass" data-toc="mise-en-place-de-nfs-sur-multipass">Mise en place de NFS sur Multipass</h3><p id="uzfh7c_97">Comment partager du stockage entre les n&oelig;uds de votre cluster Multipass ? NFS (Network File System) est la solution la plus simple et la plus utilis&eacute;e en formation.</p><p id="uzfh7c_98"><span class="control" id="uzfh7c_105">Configuration du serveur NFS</span> (sur le n&oelig;ud <code class="code" id="uzfh7c_106">control-plane</code>) :</p><div class="code-block" data-lang="bash">
+# Installation du serveur NFS
+sudo apt-get update
+sudo apt-get install -y nfs-kernel-server
+
+# Création des répertoires de partage
+sudo mkdir -p /srv/nfs/postgres
+sudo mkdir -p /srv/nfs/redis
+sudo chown -R nobody:nogroup /srv/nfs
+sudo chmod -R 777 /srv/nfs
+
+# Configuration des exports
+echo &quot;/srv/nfs *(rw,sync,no_subtree_check,\
+no_root_squash)&quot; | sudo tee -a /etc/exports
+
+# Application de la configuration
+sudo exportfs -rav
+sudo systemctl restart nfs-kernel-server
+</div><p id="uzfh7c_100"><span class="control" id="uzfh7c_107">Configuration des clients NFS</span> (sur chaque worker) :</p><div class="code-block" data-lang="bash">
+sudo apt-get update
+sudo apt-get install -y nfs-common
+</div><p id="uzfh7c_102"><span class="control" id="uzfh7c_108">V&eacute;rification</span>:</p><div class="code-block" data-lang="bash">
+# Depuis un worker, tester le montage
+sudo mount 192.168.64.10:/srv/nfs /mnt
+ls /mnt
+sudo umount /mnt
+</div><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="uzfh7c_109">Vous devez d&eacute;ployer une application qui stocke des fichiers upload&eacute;s par les utilisateurs. Ces fichiers doivent &ecirc;tre accessibles par 3 r&eacute;plicas du pod <code class="code" id="uzfh7c_111">file-server</code>. Quel mode d'acc&egrave;s devez-vous utiliser pour le PVC ? R&eacute;digez le PV (NFS, 10 Gi, serveur <code class="code" id="uzfh7c_112">192.168.64.10</code>, chemin <code class="code" id="uzfh7c_113">/srv/nfs/uploads</code>) et le PVC correspondant.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><p id="uzfh7c_114">Puisque 3 r&eacute;plicas du m&ecirc;me pod doivent acc&eacute;der simultan&eacute;ment au m&ecirc;me volume en lecture et &eacute;criture, et que ces r&eacute;plicas peuvent &ecirc;tre r&eacute;partis sur diff&eacute;rents n&oelig;uds, il faut utiliser le mode <code class="code" id="uzfh7c_117">ReadWriteMany</code> (RWX). NFS supporte ce mode nativement.</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-nfs-uploads
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.64.10
+    path: /srv/nfs/uploads
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads-data
+  namespace: production
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi
+</div><p id="uzfh7c_116">Si vous aviez choisi <code class="code" id="uzfh7c_118">ReadWriteOnce</code>, seul le pod sur le premier n&oelig;ud &agrave; monter le volume aurait pu y acc&eacute;der. Les autres r&eacute;plicas, potentiellement sur d'autres n&oelig;uds, auraient &eacute;chou&eacute; au montage.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="uzfh7c_119">Votre application fil rouge n&eacute;cessite du stockage persistant pour deux composants : PostgreSQL (donn&eacute;es de la base) et un service de stockage de fichiers (documents upload&eacute;s par les utilisateurs).</p><p id="uzfh7c_120">Voici les contraintes :</p><ul class="list _bullet" id="uzfh7c_121"><li class="list__item" id="uzfh7c_124"><p id="uzfh7c_129">PostgreSQL : 5 Gi, acc&egrave;s en lecture/&eacute;criture par un seul pod, les donn&eacute;es doivent &ecirc;tre conserv&eacute;es m&ecirc;me si le PVC est supprim&eacute;</p></li><li class="list__item" id="uzfh7c_125"><p id="uzfh7c_130">Service de fichiers : 10 Gi, acc&egrave;s en lecture/&eacute;criture par 3 r&eacute;plicas simultan&eacute;ment, les donn&eacute;es peuvent &ecirc;tre supprim&eacute;es si le PVC est supprim&eacute; (reconstructibles depuis un backup)</p></li><li class="list__item" id="uzfh7c_126"><p id="uzfh7c_131">Serveur NFS : <code class="code" id="uzfh7c_132">192.168.64.10</code></p></li><li class="list__item" id="uzfh7c_127"><p id="uzfh7c_133">Chemins NFS : <code class="code" id="uzfh7c_134">/srv/nfs/postgres</code> et <code class="code" id="uzfh7c_135">/srv/nfs/files</code></p></li><li class="list__item" id="uzfh7c_128"><p id="uzfh7c_136">Namespace : <code class="code" id="uzfh7c_137">production</code></p></li></ul><p id="uzfh7c_122">R&eacute;digez les manifestes PV, PVC et int&eacute;grez les volumes dans les Deployments correspondants (vous pouvez &eacute;crire un squelette de Deployment centr&eacute; sur la section <code class="code" id="uzfh7c_138">volumes</code>/<code class="code" id="uzfh7c_139">volumeMounts</code>).</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="uzfh7c_140"><span class="control" id="uzfh7c_148">PV et PVC pour PostgreSQL</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-postgres
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.64.10
+    path: /srv/nfs/postgres
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: production
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+</div><p id="uzfh7c_142"><span class="control" id="uzfh7c_149">PV et PVC pour le service de fichiers</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-files
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Delete
+  nfs:
+    server: 192.168.64.10
+    path: /srv/nfs/files
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: files-pvc
+  namespace: production
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi
+</div><p id="uzfh7c_144"><span class="control" id="uzfh7c_150">Int&eacute;gration dans les Deployments</span>:</p><div class="code-block" data-lang="yaml">
+# Deployment PostgreSQL (extrait)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: production
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          volumeMounts:
+            - name: pg-data
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata
+      volumes:
+        - name: pg-data
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+---
+# Deployment file-server (extrait)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: file-server
+  namespace: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: file-server
+  template:
+    metadata:
+      labels:
+        app: file-server
+    spec:
+      containers:
+        - name: file-server
+          image: nginx:alpine
+          volumeMounts:
+            - name: uploads
+              mountPath: /usr/share/nginx/html/uploads
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: files-pvc
+</div><p id="uzfh7c_146">Points de vigilance :</p><ol class="list _decimal" id="uzfh7c_147" type="1"><li class="list__item" id="uzfh7c_151"><p id="uzfh7c_155">PostgreSQL utilise <code class="code" id="uzfh7c_156">Retain</code> pour ne jamais perdre les donn&eacute;es de production, m&ecirc;me en cas de suppression accidentelle du PVC.</p></li><li class="list__item" id="uzfh7c_152"><p id="uzfh7c_157">Le service de fichiers utilise <code class="code" id="uzfh7c_158">Delete</code> car les donn&eacute;es sont reconstructibles depuis un backup (choix d'architecture).</p></li><li class="list__item" id="uzfh7c_153"><p id="uzfh7c_159">Le <code class="code" id="uzfh7c_160">subPath: pgdata</code> pour PostgreSQL &eacute;vite les conflits avec les fichiers cach&eacute;s du point de montage NFS.</p></li><li class="list__item" id="uzfh7c_154"><p id="uzfh7c_161">Le service de fichiers utilise <code class="code" id="uzfh7c_162">ReadWriteMany</code> car les 3 r&eacute;plicas doivent acc&eacute;der simultan&eacute;ment aux m&ecirc;mes fichiers.</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="uzfh7c_163">Le stockage persistant dans Kubernetes repose sur la s&eacute;paration entre l'offre (PersistentVolume) et la demande (PersistentVolumeClaim). Cette abstraction permet aux d&eacute;veloppeurs de demander du stockage sans conna&icirc;tre les d&eacute;tails de l'infrastructure sous-jacente. En production, le provisionnement dynamique via StorageClass automatise enti&egrave;rement ce processus. Sur votre cluster Multipass, NFS offre une solution simple pour exp&eacute;rimenter avec le stockage partag&eacute; multi-n&oelig;uds.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-11-02.html" class="navigation-links__prev">NetworkPolicies</a><a href="module-11-04.html" class="navigation-links__next">ConfigMaps et Secrets</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

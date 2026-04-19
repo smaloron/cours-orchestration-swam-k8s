@@ -1,0 +1,185 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:33.486095"><title>TP : Construire et administrer un cluster Docker Swarm | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-provisionner-l-infrastructure","level":0,"title":"Étape 1 : Provisionner l\u0027infrastructure","anchor":"#tape-1-provisionner-l-infrastructure"},{"id":"tape-2-initialiser-le-cluster-swarm","level":0,"title":"Étape 2 : Initialiser le cluster Swarm","anchor":"#tape-2-initialiser-le-cluster-swarm"},{"id":"tape-3-organiser-et-administrer-le-cluster","level":0,"title":"Étape 3 : Organiser et administrer le cluster","anchor":"#tape-3-organiser-et-administrer-le-cluster"},{"id":"tape-4-valider-la-r-silience","level":0,"title":"Étape 4 : Valider la résilience","anchor":"#tape-4-valider-la-r-silience"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Construire et administrer un cluster Docker Swarm | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-03-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Construire et administrer un cluster Docker Swarm | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-03-98-tp.html#webpage",
+    "url": "writerside-documentation/module-03-98-tp.html",
+    "name": "TP : Construire et administrer un cluster Docker Swarm | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-03-98-TP" data-main-title="TP : Construire et administrer un cluster Docker Swarm" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-03-00.md|Docker Swarm : concepts et architecture"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-03-98-TP" id="module-03-98-TP.md">TP : Construire et administrer un cluster Docker Swarm</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="z2mgnz6_13">Vous venez d'&ecirc;tre recrut&eacute; comme d&eacute;veloppeur dans la soci&eacute;t&eacute; <span class="control" id="z2mgnz6_15">CloudDeploy</span>, une startup sp&eacute;cialis&eacute;e dans l'h&eacute;bergement d'applications web pour des PME. L'&eacute;quipe technique utilise Docker pour conteneuriser les applications de ses clients, mais tout tourne sur un seul serveur. Le directeur technique vous confie la mission de mettre en place un cluster Docker Swarm pour am&eacute;liorer la fiabilit&eacute; et la disponibilit&eacute; des services.</p><p id="z2mgnz6_14">Votre mission se d&eacute;roule en 4 &eacute;tapes : provisionner les machines virtuelles, initialiser le cluster, organiser les n&oelig;uds et valider la r&eacute;silience du cluster face aux pannes.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="z2mgnz6_16"><li class="list__item" id="z2mgnz6_17"><p id="z2mgnz6_21">Provisionner un environnement multi-n&oelig;uds avec Multipass et cloud-init</p></li><li class="list__item" id="z2mgnz6_18"><p id="z2mgnz6_22">Initialiser un cluster Swarm et y ajouter des n&oelig;uds</p></li><li class="list__item" id="z2mgnz6_19"><p id="z2mgnz6_23">Manipuler les r&ocirc;les, les labels et le drain des n&oelig;uds</p></li><li class="list__item" id="z2mgnz6_20"><p id="z2mgnz6_24">V&eacute;rifier le comportement du cluster face &agrave; une panne simul&eacute;e</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="z2mgnz6_25">2 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="z2mgnz6_26"><li class="list__item" id="z2mgnz6_27"><p id="z2mgnz6_31">Multipass install&eacute; et fonctionnel (cf. module 2)</p></li><li class="list__item" id="z2mgnz6_28"><p id="z2mgnz6_32">Fichier cloud-init Docker pr&ecirc;t (cf. annexe A du plan de formation)</p></li><li class="list__item" id="z2mgnz6_29"><p id="z2mgnz6_33">Acc&egrave;s &agrave; un terminal avec droits d'administration</p></li><li class="list__item" id="z2mgnz6_30"><p id="z2mgnz6_34">Au minimum 8 Go de RAM disponibles et 20 Go d'espace disque</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-provisionner-l-infrastructure" data-toc="tape-1-provisionner-l-infrastructure">&Eacute;tape 1 : Provisionner l'infrastructure</h2><section class="chapter"><h3 id="1-1-pr-parer-le-fichier-cloud-init" data-toc="1-1-pr-parer-le-fichier-cloud-init">1.1 Pr&eacute;parer le fichier cloud-init</h3><p id="z2mgnz6_38">Cr&eacute;ez un fichier <code class="code" id="z2mgnz6_40">cloud-init-docker.yaml</code> avec le contenu suivant pour pr&eacute;-installer Docker sur chaque VM :</p><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+</div></section><section class="chapter"><h3 id="1-2-lancer-les-machines-virtuelles" data-toc="1-2-lancer-les-machines-virtuelles">1.2 Lancer les machines virtuelles</h3><p id="z2mgnz6_41">Cr&eacute;ez 4 machines virtuelles avec les sp&eacute;cifications suivantes :</p><div class="table-wrapper"><table class="wide" id="z2mgnz6_42"><thead><tr class="ijRowHead" id="z2mgnz6_44"><th id="z2mgnz6_49"><p>VM</p></th><th id="z2mgnz6_50"><p>CPU</p></th><th id="z2mgnz6_51"><p>RAM</p></th><th id="z2mgnz6_52"><p>Disque</p></th><th id="z2mgnz6_53"><p>R&ocirc;le pr&eacute;vu</p></th></tr></thead><tbody><tr id="z2mgnz6_45"><td id="z2mgnz6_54"><p>manager1</p></td><td id="z2mgnz6_55"><p>2</p></td><td id="z2mgnz6_56"><p>2 Go</p></td><td id="z2mgnz6_57"><p>10 Go</p></td><td id="z2mgnz6_58"><p>Manager (leader)</p></td></tr><tr id="z2mgnz6_46"><td id="z2mgnz6_59"><p>manager2</p></td><td id="z2mgnz6_60"><p>2</p></td><td id="z2mgnz6_61"><p>2 Go</p></td><td id="z2mgnz6_62"><p>10 Go</p></td><td id="z2mgnz6_63"><p>Manager</p></td></tr><tr id="z2mgnz6_47"><td id="z2mgnz6_64"><p>worker1</p></td><td id="z2mgnz6_65"><p>2</p></td><td id="z2mgnz6_66"><p>2 Go</p></td><td id="z2mgnz6_67"><p>10 Go</p></td><td id="z2mgnz6_68"><p>Worker</p></td></tr><tr id="z2mgnz6_48"><td id="z2mgnz6_69"><p>worker2</p></td><td id="z2mgnz6_70"><p>2</p></td><td id="z2mgnz6_71"><p>2 Go</p></td><td id="z2mgnz6_72"><p>10 Go</p></td><td id="z2mgnz6_73"><p>Worker</p></td></tr></tbody></table></div><p id="z2mgnz6_43">Utilisez une boucle ou des commandes individuelles pour cr&eacute;er ces VMs avec le cloud-init.</p></section><section class="chapter"><h3 id="1-3-v-rifier-la-connectivit" data-toc="1-3-v-rifier-la-connectivit">1.3 V&eacute;rifier la connectivit&eacute;</h3><p id="z2mgnz6_74">Pour chaque VM :</p><ol class="list _decimal" id="z2mgnz6_75" type="1"><li class="list__item" id="z2mgnz6_77"><p id="z2mgnz6_81">Connectez-vous avec <code class="code" id="z2mgnz6_82">multipass shell</code></p></li><li class="list__item" id="z2mgnz6_78"><p id="z2mgnz6_83">V&eacute;rifiez que Docker est install&eacute; : <code class="code" id="z2mgnz6_84">docker --version</code></p></li><li class="list__item" id="z2mgnz6_79"><p id="z2mgnz6_85">V&eacute;rifiez que l'utilisateur <code class="code" id="z2mgnz6_86">ubuntu</code> peut utiliser Docker sans <code class="code" id="z2mgnz6_87">sudo</code>: <code class="code" id="z2mgnz6_88">docker ps</code></p></li><li class="list__item" id="z2mgnz6_80"><p id="z2mgnz6_89">Notez l'adresse IP : <code class="code" id="z2mgnz6_90">ip addr show enp0s2 | grep &quot;inet &quot;</code></p></li></ol><p id="z2mgnz6_76">V&eacute;rifiez ensuite que chaque VM peut joindre les autres par ping.</p></section></section><section class="chapter"><h2 id="tape-2-initialiser-le-cluster-swarm" data-toc="tape-2-initialiser-le-cluster-swarm">&Eacute;tape 2 : Initialiser le cluster Swarm</h2><section class="chapter"><h3 id="2-1-cr-er-le-swarm" data-toc="2-1-cr-er-le-swarm">2.1 Cr&eacute;er le Swarm</h3><p id="z2mgnz6_95">Depuis <code class="code" id="z2mgnz6_97">manager1</code>:</p><ol class="list _decimal" id="z2mgnz6_96" type="1"><li class="list__item" id="z2mgnz6_98"><p id="z2mgnz6_101">Initialisez le Swarm avec <code class="code" id="z2mgnz6_102">docker swarm init</code> en sp&eacute;cifiant l'adresse IP de <code class="code" id="z2mgnz6_103">manager1</code> comme <code class="code" id="z2mgnz6_104">--advertise-addr</code></p></li><li class="list__item" id="z2mgnz6_99"><p id="z2mgnz6_105">Notez les commandes de jonction affich&eacute;es</p></li><li class="list__item" id="z2mgnz6_100"><p id="z2mgnz6_106">R&eacute;cup&eacute;rez &eacute;galement le token manager avec <code class="code" id="z2mgnz6_107">docker swarm join-token manager</code></p></li></ol></section><section class="chapter"><h3 id="2-2-ajouter-le-second-manager" data-toc="2-2-ajouter-le-second-manager">2.2 Ajouter le second manager</h3><p id="z2mgnz6_108">Depuis <code class="code" id="z2mgnz6_110">manager2</code>:</p><ol class="list _decimal" id="z2mgnz6_109" type="1"><li class="list__item" id="z2mgnz6_111"><p id="z2mgnz6_113">Ex&eacute;cutez la commande de jonction <span class="control" id="z2mgnz6_114">manager</span> (pas worker)</p></li><li class="list__item" id="z2mgnz6_112"><p id="z2mgnz6_115">V&eacute;rifiez depuis <code class="code" id="z2mgnz6_116">manager1</code> que les deux managers sont visibles avec <code class="code" id="z2mgnz6_117">docker node ls</code></p></li></ol></section><section class="chapter"><h3 id="2-3-ajouter-les-workers" data-toc="2-3-ajouter-les-workers">2.3 Ajouter les workers</h3><p id="z2mgnz6_118">Depuis <code class="code" id="z2mgnz6_120">worker1</code> puis <code class="code" id="z2mgnz6_121">worker2</code>:</p><ol class="list _decimal" id="z2mgnz6_119" type="1"><li class="list__item" id="z2mgnz6_122"><p id="z2mgnz6_124">Ex&eacute;cutez la commande de jonction worker</p></li><li class="list__item" id="z2mgnz6_123"><p id="z2mgnz6_125">V&eacute;rifiez depuis un manager que le cluster compte bien 4 n&oelig;uds</p></li></ol></section><section class="chapter"><h3 id="2-4-documenter-le-cluster" data-toc="2-4-documenter-le-cluster">2.4 Documenter le cluster</h3><p id="z2mgnz6_126">Cr&eacute;ez un tableau r&eacute;capitulatif de votre cluster avec les informations suivantes pour chaque n&oelig;ud : hostname, adresse IP, r&ocirc;le, manager status.</p></section></section><section class="chapter"><h2 id="tape-3-organiser-et-administrer-le-cluster" data-toc="tape-3-organiser-et-administrer-le-cluster">&Eacute;tape 3 : Organiser et administrer le cluster</h2><section class="chapter"><h3 id="3-1-labelliser-les-n-uds" data-toc="3-1-labelliser-les-n-uds">3.1 Labelliser les n&oelig;uds</h3><p id="z2mgnz6_130">Appliquez les labels suivants pour organiser votre infrastructure :</p><div class="table-wrapper"><table class="wide" id="z2mgnz6_131"><thead><tr class="ijRowHead" id="z2mgnz6_133"><th id="z2mgnz6_138"><p>N&oelig;ud</p></th><th id="z2mgnz6_139"><p>Labels</p></th></tr></thead><tbody><tr id="z2mgnz6_134"><td id="z2mgnz6_140"><p>manager1</p></td><td id="z2mgnz6_141"><p><code class="code" id="z2mgnz6_142">zone=eu-west-1</code>, <code class="code" id="z2mgnz6_143">type=infra</code></p></td></tr><tr id="z2mgnz6_135"><td id="z2mgnz6_144"><p>manager2</p></td><td id="z2mgnz6_145"><p><code class="code" id="z2mgnz6_146">zone=eu-west-2</code>, <code class="code" id="z2mgnz6_147">type=infra</code></p></td></tr><tr id="z2mgnz6_136"><td id="z2mgnz6_148"><p>worker1</p></td><td id="z2mgnz6_149"><p><code class="code" id="z2mgnz6_150">zone=eu-west-1</code>, <code class="code" id="z2mgnz6_151">env=production</code></p></td></tr><tr id="z2mgnz6_137"><td id="z2mgnz6_152"><p>worker2</p></td><td id="z2mgnz6_153"><p><code class="code" id="z2mgnz6_154">zone=eu-west-2</code>, <code class="code" id="z2mgnz6_155">env=production</code></p></td></tr></tbody></table></div><p id="z2mgnz6_132">V&eacute;rifiez les labels de chaque n&oelig;ud avec une commande <code class="code" id="z2mgnz6_156">inspect</code> format&eacute;e.</p></section><section class="chapter"><h3 id="3-2-tester-le-drain" data-toc="3-2-tester-le-drain">3.2 Tester le drain</h3><ol class="list _decimal" id="z2mgnz6_157" type="1"><li class="list__item" id="z2mgnz6_158"><p id="z2mgnz6_166">Cr&eacute;ez un service de test : <code class="code" id="z2mgnz6_167">docker service create --name tp-drain --replicas 8 nginx</code></p></li><li class="list__item" id="z2mgnz6_159"><p id="z2mgnz6_168">Observez la r&eacute;partition des t&acirc;ches sur les 4 n&oelig;uds</p></li><li class="list__item" id="z2mgnz6_160"><p id="z2mgnz6_169">Drainez <code class="code" id="z2mgnz6_170">worker2</code></p></li><li class="list__item" id="z2mgnz6_161"><p id="z2mgnz6_171">Observez la redistribution des t&acirc;ches</p></li><li class="list__item" id="z2mgnz6_162"><p id="z2mgnz6_172">R&eacute;activez <code class="code" id="z2mgnz6_173">worker2</code></p></li><li class="list__item" id="z2mgnz6_163"><p id="z2mgnz6_174">Forcez une redistribution avec <code class="code" id="z2mgnz6_175">docker service update --force tp-drain</code></p></li><li class="list__item" id="z2mgnz6_164"><p id="z2mgnz6_176">V&eacute;rifiez la nouvelle r&eacute;partition</p></li><li class="list__item" id="z2mgnz6_165"><p id="z2mgnz6_177">Supprimez le service de test</p></li></ol></section><section class="chapter"><h3 id="3-3-tester-la-promotion-et-la-r-trogradation" data-toc="3-3-tester-la-promotion-et-la-r-trogradation">3.3 Tester la promotion et la r&eacute;trogradation</h3><ol class="list _decimal" id="z2mgnz6_178" type="1"><li class="list__item" id="z2mgnz6_179"><p id="z2mgnz6_183">R&eacute;trogradez <code class="code" id="z2mgnz6_184">manager2</code> en worker</p></li><li class="list__item" id="z2mgnz6_180"><p id="z2mgnz6_185">V&eacute;rifiez le cluster : combien de managers reste-t-il ? Le quorum est-il maintenu ?</p></li><li class="list__item" id="z2mgnz6_181"><p id="z2mgnz6_186">Re-promouvez <code class="code" id="z2mgnz6_187">manager2</code> en manager</p></li><li class="list__item" id="z2mgnz6_182"><p id="z2mgnz6_188">V&eacute;rifiez que tout est revenu &agrave; l'&eacute;tat initial</p></li></ol></section></section><section class="chapter"><h2 id="tape-4-valider-la-r-silience" data-toc="tape-4-valider-la-r-silience">&Eacute;tape 4 : Valider la r&eacute;silience</h2><section class="chapter"><h3 id="4-1-simuler-une-panne-de-worker" data-toc="4-1-simuler-une-panne-de-worker">4.1 Simuler une panne de worker</h3><ol class="list _decimal" id="z2mgnz6_192" type="1"><li class="list__item" id="z2mgnz6_193"><p id="z2mgnz6_200">Cr&eacute;ez un service <code class="code" id="z2mgnz6_201">resilience-test</code> avec 6 r&eacute;plicas</p></li><li class="list__item" id="z2mgnz6_194"><p id="z2mgnz6_202">Notez la r&eacute;partition initiale</p></li><li class="list__item" id="z2mgnz6_195"><p id="z2mgnz6_203">Arr&ecirc;tez brutalement <code class="code" id="z2mgnz6_204">worker2</code> avec <code class="code" id="z2mgnz6_205">multipass stop worker2</code></p></li><li class="list__item" id="z2mgnz6_196"><p id="z2mgnz6_206">Observez depuis un manager : que se passe-t-il avec les t&acirc;ches qui &eacute;taient sur <code class="code" id="z2mgnz6_207">worker2</code>?</p></li><li class="list__item" id="z2mgnz6_197"><p id="z2mgnz6_208">Combien de temps Swarm met-il &agrave; d&eacute;tecter la panne et &agrave; redistribuer les t&acirc;ches ?</p></li><li class="list__item" id="z2mgnz6_198"><p id="z2mgnz6_209">Red&eacute;marrez <code class="code" id="z2mgnz6_210">worker2</code> avec <code class="code" id="z2mgnz6_211">multipass start worker2</code></p></li><li class="list__item" id="z2mgnz6_199"><p id="z2mgnz6_212">V&eacute;rifiez que le n&oelig;ud revient dans le cluster</p></li></ol></section><section class="chapter"><h3 id="4-2-simuler-une-panne-de-manager" data-toc="4-2-simuler-une-panne-de-manager">4.2 Simuler une panne de manager</h3><ol class="list _decimal" id="z2mgnz6_213" type="1"><li class="list__item" id="z2mgnz6_214"><p id="z2mgnz6_219">Depuis <code class="code" id="z2mgnz6_220">manager1</code>, v&eacute;rifiez quel manager est le leader</p></li><li class="list__item" id="z2mgnz6_215"><p id="z2mgnz6_221">Si <code class="code" id="z2mgnz6_222">manager1</code> est le leader, arr&ecirc;tez-le avec <code class="code" id="z2mgnz6_223">multipass stop manager1</code></p></li><li class="list__item" id="z2mgnz6_216"><p id="z2mgnz6_224">Connectez-vous &agrave; <code class="code" id="z2mgnz6_226">manager2</code> et observez :</p><ul class="list _bullet" id="z2mgnz6_225"><li class="list__item" id="z2mgnz6_227"><p id="z2mgnz6_230">Une &eacute;lection de leader a-t-elle eu lieu ?</p></li><li class="list__item" id="z2mgnz6_228"><p id="z2mgnz6_231">Le cluster est-il toujours fonctionnel ?</p></li><li class="list__item" id="z2mgnz6_229"><p id="z2mgnz6_232">Pouvez-vous cr&eacute;er un nouveau service ?</p></li></ul></li><li class="list__item" id="z2mgnz6_217"><p id="z2mgnz6_233">Red&eacute;marrez <code class="code" id="z2mgnz6_234">manager1</code> avec <code class="code" id="z2mgnz6_235">multipass start manager1</code></p></li><li class="list__item" id="z2mgnz6_218"><p id="z2mgnz6_236">Quel est maintenant le leader ? Est-ce <code class="code" id="z2mgnz6_237">manager1</code>?</p></li></ol></section><section class="chapter"><h3 id="4-3-r-diger-un-rapport-de-r-silience" data-toc="4-3-r-diger-un-rapport-de-r-silience">4.3 R&eacute;diger un rapport de r&eacute;silience</h3><p id="z2mgnz6_238">R&eacute;digez un court rapport (10-15 lignes) r&eacute;sumant vos observations :</p><ul class="list _bullet" id="z2mgnz6_239"><li class="list__item" id="z2mgnz6_240"><p id="z2mgnz6_244">Temps de d&eacute;tection des pannes</p></li><li class="list__item" id="z2mgnz6_241"><p id="z2mgnz6_245">Comportement du self-healing pour les t&acirc;ches</p></li><li class="list__item" id="z2mgnz6_242"><p id="z2mgnz6_246">Impact de la perte d'un manager sur le cluster</p></li><li class="list__item" id="z2mgnz6_243"><p id="z2mgnz6_247">Recommandations pour une mise en production r&eacute;elle</p></li></ul></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-provisionner-l-infrastructure" data-toc="tape-1-provisionner-l-infrastructure">&Eacute;tape 1 : Provisionner l'infrastructure</h3><div class="code-block" data-lang="bash">
+# Création des VMs
+for node in manager1 manager2 worker1 worker2; do
+  multipass launch --name $node \
+    --cpus 2 --memory 2G --disk 10G \
+    --cloud-init cloud-init-docker.yaml
+done
+
+# Vérification (exemple pour manager1)
+multipass shell manager1
+docker --version
+# Docker version 24.x.x
+docker ps
+# Fonctionne sans sudo
+
+ip addr show enp0s2 | grep &quot;inet &quot;
+# 192.168.64.2/24 (exemple)
+exit
+
+# Vérification de la connectivité
+multipass shell manager1
+ping -c 2 192.168.64.3
+# Succès
+ping -c 2 192.168.64.4
+# Succès
+ping -c 2 192.168.64.5
+# Succès
+</div></section><section class="chapter"><h3 id="tape-2-initialiser-le-cluster" data-toc="tape-2-initialiser-le-cluster">&Eacute;tape 2 : Initialiser le cluster</h3><div class="code-block" data-lang="bash">
+# 2.1 - Sur manager1
+multipass shell manager1
+docker swarm init \
+  --advertise-addr 192.168.64.2
+
+# Récupérer le token manager
+docker swarm join-token manager
+
+# 2.2 - Sur manager2
+multipass shell manager2
+docker swarm join \
+  --token SWMTKN-1-&lt;token-manager&gt;... \
+  192.168.64.2:2377
+
+# 2.3 - Sur worker1
+multipass shell worker1
+docker swarm join \
+  --token SWMTKN-1-&lt;token-worker&gt;... \
+  192.168.64.2:2377
+
+# Sur worker2
+multipass shell worker2
+docker swarm join \
+  --token SWMTKN-1-&lt;token-worker&gt;... \
+  192.168.64.2:2377
+
+# 2.4 - Vérification depuis manager1
+docker node ls
+</div><p id="z2mgnz6_254">Tableau r&eacute;capitulatif attendu :</p><div class="table-wrapper"><table class="wide" id="z2mgnz6_255"><thead><tr class="ijRowHead" id="z2mgnz6_256"><th id="z2mgnz6_261"><p>Hostname</p></th><th id="z2mgnz6_262"><p>IP</p></th><th id="z2mgnz6_263"><p>R&ocirc;le</p></th><th id="z2mgnz6_264"><p>Manager Status</p></th></tr></thead><tbody><tr id="z2mgnz6_257"><td id="z2mgnz6_265"><p>manager1</p></td><td id="z2mgnz6_266"><p>192.168.64.2</p></td><td id="z2mgnz6_267"><p>Manager</p></td><td id="z2mgnz6_268"><p>Leader</p></td></tr><tr id="z2mgnz6_258"><td id="z2mgnz6_269"><p>manager2</p></td><td id="z2mgnz6_270"><p>192.168.64.3</p></td><td id="z2mgnz6_271"><p>Manager</p></td><td id="z2mgnz6_272"><p>Reachable</p></td></tr><tr id="z2mgnz6_259"><td id="z2mgnz6_273"><p>worker1</p></td><td id="z2mgnz6_274"><p>192.168.64.4</p></td><td id="z2mgnz6_275"><p>Worker</p></td><td id="z2mgnz6_276"></td></tr><tr id="z2mgnz6_260"><td id="z2mgnz6_277"><p>worker2</p></td><td id="z2mgnz6_278"><p>192.168.64.5</p></td><td id="z2mgnz6_279"><p>Worker</p></td><td id="z2mgnz6_280"></td></tr></tbody></table></div></section><section class="chapter"><h3 id="tape-3-organiser-et-administrer" data-toc="tape-3-organiser-et-administrer">&Eacute;tape 3 : Organiser et administrer</h3><div class="code-block" data-lang="bash">
+# 3.1 - Labels
+docker node update \
+  --label-add zone=eu-west-1 \
+  --label-add type=infra manager1
+
+docker node update \
+  --label-add zone=eu-west-2 \
+  --label-add type=infra manager2
+
+docker node update \
+  --label-add zone=eu-west-1 \
+  --label-add env=production worker1
+
+docker node update \
+  --label-add zone=eu-west-2 \
+  --label-add env=production worker2
+
+# Vérification
+for node in manager1 manager2 worker1 worker2
+do
+  echo &quot;--- $node ---&quot;
+  docker node inspect $node \
+    --format '{{.Spec.Labels}}'
+done
+
+# 3.2 - Drain
+docker service create --name tp-drain \
+  --replicas 8 nginx
+
+docker service ps tp-drain
+# ~2 tâches par nœud
+
+docker node update \
+  --availability drain worker2
+
+docker service ps tp-drain \
+  --filter &quot;desired-state=running&quot;
+# Plus aucune tâche sur worker2
+
+docker node update \
+  --availability active worker2
+
+docker service update --force tp-drain
+
+docker service ps tp-drain \
+  --filter &quot;desired-state=running&quot;
+# worker2 reçoit à nouveau des tâches
+
+docker service rm tp-drain
+
+# 3.3 - Promotion/rétrogradation
+docker node demote manager2
+docker node ls
+# 1 seul manager (Leader), quorum = 1
+
+docker node promote manager2
+docker node ls
+# 2 managers à nouveau
+</div></section><section class="chapter"><h3 id="tape-4-valider-la-r-silience" data-toc="tape-4-valider-la-r-silience">&Eacute;tape 4 : Valider la r&eacute;silience</h3><div class="code-block" data-lang="bash">
+# 4.1 - Panne worker
+docker service create --name resilience-test \
+  --replicas 6 nginx
+docker service ps resilience-test
+
+# Dans un autre terminal
+multipass stop worker2
+
+# Retour sur manager1 (après ~30 secondes)
+docker service ps resilience-test
+# Les tâches de worker2 sont redistribuées
+# sur les nœuds restants.
+# worker2 apparaît comme &quot;Down&quot;
+docker node ls
+
+multipass start worker2
+# Après ~30s, worker2 revient &quot;Ready&quot;
+
+# 4.2 - Panne manager
+docker node ls
+# Si manager1 est Leader...
+# Dans un autre terminal :
+multipass stop manager1
+
+# Sur manager2
+multipass shell manager2
+docker node ls
+# manager2 est maintenant Leader !
+# Le cluster est fonctionnel.
+
+docker service create --name test-election \
+  --replicas 2 nginx
+# Succès : le cluster accepte les commandes
+
+docker service rm test-election
+
+multipass start manager1
+# Après redémarrage, manager1 revient
+# comme Reachable (pas Leader)
+docker node ls
+# manager2 reste Leader
+</div><p id="z2mgnz6_283"><span class="control" id="z2mgnz6_285">Rapport de r&eacute;silience type</span>:</p><aside class="prompt" data-type="tip" data-title="" id="z2mgnz6_284"><p id="z2mgnz6_286">Le cluster Swarm d&eacute;tecte la perte d'un worker en environ 30 secondes. Les t&acirc;ches du n&oelig;ud d&eacute;faillant sont automatiquement redistribu&eacute;es sur les n&oelig;uds restants gr&acirc;ce au m&eacute;canisme de self-healing. La perte d'un manager d&eacute;clenche une &eacute;lection de leader en quelques secondes, sans interruption de service. Le manager qui revient en ligne ne reprend pas le r&ocirc;le de leader.</p><p id="z2mgnz6_287">Recommandations pour la production :</p><ul class="list _bullet" id="z2mgnz6_288"><li class="list__item" id="z2mgnz6_289"><p id="z2mgnz6_293">Maintenir 3 managers minimum (nous en avions 2, ce qui est le strict minimum pour tol&eacute;rer 0 panne manager &mdash; un cluster &agrave; 3 managers tol&egrave;re 1 panne)</p></li><li class="list__item" id="z2mgnz6_290"><p id="z2mgnz6_294">Placer les managers dans des zones de disponibilit&eacute; diff&eacute;rentes</p></li><li class="list__item" id="z2mgnz6_291"><p id="z2mgnz6_295">Mettre en place un monitoring pour &ecirc;tre alert&eacute; d&egrave;s qu'un n&oelig;ud tombe</p></li><li class="list__item" id="z2mgnz6_292"><p id="z2mgnz6_296">Planifier les maintenances avec drain pr&eacute;alable pour &eacute;viter les interruptions</p></li></ul></aside></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-03-04.html" class="navigation-links__prev">Le mod&egrave;le d&eacute;claratif de Swarm</a><a href="module-03-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

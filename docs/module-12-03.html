@@ -1,0 +1,546 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.849353"><title>Helm : le gestionnaire de packages Kubernetes | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Helm : le gestionnaire de packages Kubernetes | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-12-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Helm : le gestionnaire de packages Kubernetes | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-12-03.html#webpage",
+    "url": "writerside-documentation/module-12-03.html",
+    "name": "Helm : le gestionnaire de packages Kubernetes | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-12-03" data-main-title="Helm : le gestionnaire de packages Kubernetes" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-12-00.md|Kubernetes : observabilité, sécurité et Helm"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-12-03" id="module-12-03.md">Helm : le gestionnaire de packages Kubernetes</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-pdaajr_6">Vous avez d&eacute;j&agrave; utilis&eacute; <code class="code" id="-pdaajr_11">apt install</code> sur Ubuntu ou <code class="code" id="-pdaajr_12">npm install</code> dans un projet Node.js ? Ces outils vous &eacute;pargnent la t&acirc;che fastidieuse de t&eacute;l&eacute;charger, configurer et assembler manuellement chaque d&eacute;pendance. Helm joue exactement le m&ecirc;me r&ocirc;le pour Kubernetes : il transforme un ensemble complexe de manifestes YAML en un <span class="control" id="-pdaajr_13">package installable en une commande</span>, configurable via un fichier de valeurs et versionn&eacute;.</p><p id="-pdaajr_7">Sans Helm, d&eacute;ployer une application comme Prometheus n&eacute;cessiterait d'appliquer manuellement des dizaines de manifestes (Deployments, Services, ConfigMaps, ServiceAccounts, RBAC...) dans le bon ordre. Avec Helm, une seule commande <code class="code" id="-pdaajr_14">helm install</code> suffit. Dans cette partie, nous allons apprendre &agrave; utiliser des charts existants, puis &agrave; cr&eacute;er notre propre chart pour l'application fil rouge.</p><section class="chapter"><h3 id="concepts-fondamentaux-de-helm" data-toc="concepts-fondamentaux-de-helm">Concepts fondamentaux de Helm</h3><p id="-pdaajr_15">Avant d'installer quoi que ce soit, prenons le temps de comprendre le vocabulaire. Comme un d&eacute;veloppeur qui d&eacute;couvre npm doit comprendre la diff&eacute;rence entre un <code class="code" id="-pdaajr_20">package.json</code> et un <code class="code" id="-pdaajr_21">node_modules</code>, un utilisateur de Helm doit ma&icirc;triser quatre concepts cl&eacute;s.</p><section class="chapter"><h4 id="chart-release-repository-values" data-toc="chart-release-repository-values">Chart, Release, Repository, Values</h4><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 421.1695251464844 656.1499633789062" height="656.1499633789062" class="flowchart" xmlns="http://www.w3.org/2000/svg" width="421.1695251464844" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_R_C_0" d="M110.716,62L110.716,68.167C110.716,74.333,110.716,86.667,110.716,95.917C110.716,105.167,110.716,111.333,110.716,116.833C110.716,122.333,110.716,127.167,110.716,129.583L110.716,132"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_M_1" d="M110.716,190L110.716,196.167C110.716,202.333,110.716,214.667,117.461,223.917C124.207,233.167,137.697,239.333,150.58,245.223C163.464,251.112,175.742,256.725,181.88,259.531L188.019,262.337"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_V_M_2" d="M313.42,190L313.42,196.167C313.42,202.333,313.42,214.667,310.399,223.917C307.378,233.167,301.337,239.333,295.763,245.024C290.188,250.714,285.08,255.928,282.526,258.536L279.972,261.143"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_M_REL_3" d="M250.722,318L250.722,324.167C250.722,330.333,250.722,342.667,250.722,351.917C250.722,361.167,250.722,367.333,250.722,372.833C250.722,378.333,250.722,383.167,250.722,385.583L250.722,388"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_REL_K_4" d="M193.409,444.057L178.564,450.548C163.718,457.038,134.027,470.019,119.182,479.593C104.336,489.167,104.336,495.333,104.336,500.833C104.336,506.333,104.336,511.167,104.336,513.583L104.336,516"></path><path style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="REL-cyclic-special-1" d="M250.722,446L250.722,452.167C250.722,458.333,250.722,470.667,250.722,482.162C250.722,493.658,250.722,504.317,250.722,514.975C250.722,525.633,250.722,536.292,250.722,541.621L250.722,546.95"></path><path style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="REL-cyclic-special-mid" d="M250.722,547.05L250.722,557.708C250.722,568.367,250.722,589.683,253.596,603.425C256.471,617.167,262.219,623.333,267.968,629.5C273.717,635.667,279.466,641.833,282.34,644.917L285.214,648"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="REL-cyclic-special-2" d="M285.308,648L291.056,641.833C296.805,635.667,308.303,623.333,314.051,606.5C319.8,589.667,319.8,568.333,319.8,547C319.8,525.667,319.8,504.333,316.472,490.583C313.144,476.833,306.488,470.667,300.321,464.953C294.154,459.24,288.476,453.979,285.637,451.349L282.798,448.719"></path></g><g class="edgeLabels"><g transform="translate(110.71640625037253, 99)" class="edgeLabel"><g transform="translate(-30.0859375, -12)" class="label"><foreignObject height="24" width="60.171875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>contient</p></span></div></foreignObject></g></g><g transform="translate(110.71640625037253, 227)" class="edgeLabel"><g transform="translate(-65.015625, -12)" class="label"><foreignObject height="24" width="130.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>est un package de</p></span></div></foreignObject></g></g><g transform="translate(313.41953125037253, 227)" class="edgeLabel"><g transform="translate(-44.796875, -12)" class="label"><foreignObject height="24" width="89.59375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>personnalise</p></span></div></foreignObject></g></g><g transform="translate(250.72187500074506, 355)" class="edgeLabel"><g transform="translate(-42.2734375, -12)" class="label"><foreignObject height="24" width="84.546875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>helm install</p></span></div></foreignObject></g></g><g transform="translate(104.3359375, 483)" class="edgeLabel"><g transform="translate(-15.8515625, -12)" class="label"><foreignObject height="24" width="31.703125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>crée</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(250.72187500074506, 611)" class="edgeLabel"><g transform="translate(-49.078125, -12)" class="label"><foreignObject height="24" width="98.15625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>helm rollback</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(110.71640625037253, 35)" id="flowchart-R-6965" class="node default"><rect height="54" width="177.359375" y="-27" x="-88.6796875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-58.6796875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="117.359375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Repository Helm</p></span></div></foreignObject></g></g><g transform="translate(110.71640625037253, 163)" id="flowchart-C-6966" class="node default"><rect height="54" width="105.90625" y="-27" x="-52.953125" data-et="node" data-id="abc" style="fill:#f0f0f0 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-22.953125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="45.90625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Charts</p></span></div></foreignObject></g></g><g transform="translate(250.72187500074506, 291)" id="flowchart-M-6968" class="node default"><rect height="54" width="212.96875" y="-27" x="-106.484375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-76.484375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="152.96875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Manifestes templates</p></span></div></foreignObject></g></g><g transform="translate(313.41953125037253, 163)" id="flowchart-V-6969" class="node default"><rect height="54" width="199.5" y="-27" x="-99.75" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-69.75, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="139.5"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Fichier values.yaml</p></span></div></foreignObject></g></g><g transform="translate(250.72187500074506, 419)" id="flowchart-REL-6972" class="node default"><rect height="54" width="114.625" y="-27" x="-57.3125" data-et="node" data-id="abc" style="fill:#f0f0f0 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-27.3125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="54.625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Release</p></span></div></foreignObject></g></g><g transform="translate(104.3359375, 547)" id="flowchart-K-6974" class="node default"><rect height="54" width="192.671875" y="-27" x="-96.3359375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-66.3359375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="132.671875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Objets Kubernetes</p></span></div></foreignObject></g></g><g transform="translate(250.72187500074506, 547)" id="REL---REL---1" class="label edgeLabel"><rect height="0.1" width="0.1"></rect><g transform="translate(0, 0)" style="" class="label"><rect></rect><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 10px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"></span></div></foreignObject></g></g><g transform="translate(285.26093750074506, 648.0500000007451)" id="REL---REL---2" class="label edgeLabel"><rect height="0.1" width="0.1"></rect><g transform="translate(0, 0)" style="" class="label"><rect></rect><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 10px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"></span></div></foreignObject></g></g></g></g></g></svg><ul class="list _bullet" id="-pdaajr_23"><li class="list__item" id="-pdaajr_24"><p id="-pdaajr_28"><span class="control" id="-pdaajr_29">Chart</span>: un package Helm. C'est un r&eacute;pertoire ou une archive contenant des templates de manifestes Kubernetes, un fichier de valeurs par d&eacute;faut et des m&eacute;tadonn&eacute;es. Comparable &agrave; un package npm ou un paquet Debian.</p></li><li class="list__item" id="-pdaajr_25"><p id="-pdaajr_30"><span class="control" id="-pdaajr_31">Release</span>: une instance install&eacute;e d'un chart sur un cluster. Vous pouvez installer le m&ecirc;me chart plusieurs fois avec des noms de release diff&eacute;rents (par exemple <code class="code" id="-pdaajr_32">monitoring-dev</code> et <code class="code" id="-pdaajr_33">monitoring-prod</code>).</p></li><li class="list__item" id="-pdaajr_26"><p id="-pdaajr_34"><span class="control" id="-pdaajr_35">Repository</span>: un serveur qui h&eacute;berge des charts. Les plus connus sont le repository officiel de Bitnami, celui de la communaut&eacute; Prometheus et le Artifact Hub qui agr&egrave;ge les charts de multiples sources.</p></li><li class="list__item" id="-pdaajr_27"><p id="-pdaajr_36"><span class="control" id="-pdaajr_37">Values</span>: les param&egrave;tres de configuration d'un chart. Chaque chart a un fichier <code class="code" id="-pdaajr_38">values.yaml</code> avec des valeurs par d&eacute;faut que vous pouvez surcharger lors de l'installation.</p></li></ul></section><section class="chapter"><h4 id="installation-de-helm" data-toc="installation-de-helm">Installation de Helm</h4><p id="-pdaajr_39">Helm est un binaire unique &agrave; installer sur votre machine locale (pas sur le cluster) :</p><div class="code-block" data-lang="bash">
+# macOS
+brew install helm
+
+# Linux (script officiel)
+curl https://raw.githubusercontent.com/helm/helm/\
+main/scripts/get-helm-3 | bash
+
+# Windows (Chocolatey)
+choco install kubernetes-helm
+
+# Vérification
+helm version
+</div><p id="-pdaajr_41">Helm utilise votre fichier kubeconfig pour se connecter au cluster, exactement comme <code class="code" id="-pdaajr_42">kubectl</code>. Aucune installation c&ocirc;t&eacute; serveur n'est n&eacute;cessaire (contrairement &agrave; Helm v2 qui n&eacute;cessitait Tiller).</p></section><section class="chapter"><h4 id="exemple-pratique-helm-concepts" data-toc="exemple-pratique-helm-concepts">Exemple pratique</h4><p id="-pdaajr_43">Explorons les commandes de base avec un chart simple :</p><div class="code-block" data-lang="bash">
+# Ajouter un repository
+helm repo add bitnami \
+  https://charts.bitnami.com/bitnami
+
+# Mettre à jour le cache des charts
+helm repo update
+
+# Rechercher un chart
+helm search repo nginx
+helm search repo bitnami/nginx --versions
+
+# Voir les valeurs par défaut d'un chart
+helm show values bitnami/nginx | head -50
+
+# Voir les infos du chart
+helm show chart bitnami/nginx
+</div><p id="-pdaajr_45">Ces commandes vous permettent d'explorer l'&eacute;cosyst&egrave;me des charts disponibles avant d'en installer un.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="-pdaajr_46">En utilisant les commandes Helm, r&eacute;pondez aux questions suivantes :</p><ol class="list _decimal" id="-pdaajr_47" type="1"><li class="list__item" id="-pdaajr_49"><p id="-pdaajr_52">Ajoutez le repository <code class="code" id="-pdaajr_53">prometheus-community</code> (URL : <code class="code" id="-pdaajr_54">https://prometheus-community.github.io/helm-charts</code>)</p></li><li class="list__item" id="-pdaajr_50"><p id="-pdaajr_55">Recherchez tous les charts contenant le mot &laquo; prometheus &raquo;</p></li><li class="list__item" id="-pdaajr_51"><p id="-pdaajr_56">Affichez les 30 premi&egrave;res lignes des valeurs par d&eacute;faut du chart <code class="code" id="-pdaajr_57">kube-prometheus-stack</code></p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# 1. Ajouter le repository
+helm repo add prometheus-community \
+  https://prometheus-community.github.io/\
+helm-charts
+helm repo update
+
+# 2. Rechercher les charts
+helm search repo prometheus
+
+# 3. Afficher les valeurs par défaut
+helm show values \
+  prometheus-community/kube-prometheus-stack \
+  | head -30
+</div><p id="-pdaajr_59"><span class="control" id="-pdaajr_61">Explication</span>: <code class="code" id="-pdaajr_62">helm repo add</code> enregistre le repository localement sous un nom court. <code class="code" id="-pdaajr_63">helm repo update</code> t&eacute;l&eacute;charge l'index des charts disponibles. <code class="code" id="-pdaajr_64">helm search repo</code> cherche parmi tous les repositories ajout&eacute;s. <code class="code" id="-pdaajr_65">helm show values</code> affiche le fichier <code class="code" id="-pdaajr_66">values.yaml</code> complet du chart, qui documente toutes les options de configuration disponibles.</p></div></div></section></section></section><section class="chapter"><h3 id="utilisation-de-charts-existants" data-toc="utilisation-de-charts-existants">Utilisation de charts existants</h3><p id="-pdaajr_67">Savoir trouver et utiliser un chart existant est la comp&eacute;tence Helm la plus imm&eacute;diatement utile. Pourquoi r&eacute;&eacute;crire des manifestes complexes quand la communaut&eacute; maintient des charts test&eacute;s et document&eacute;s ?</p><section class="chapter"><h4 id="installer-mettre-jour-revenir-en-arri-re" data-toc="installer-mettre-jour-revenir-en-arri-re">Installer, mettre &agrave; jour, revenir en arri&egrave;re</h4><p id="-pdaajr_71">Le cycle de vie d'une release Helm suit trois op&eacute;rations principales :</p><div class="code-block" data-lang="bash">
+# Installation avec valeurs par défaut
+helm install ma-release bitnami/nginx \
+  --namespace web \
+  --create-namespace
+
+# Installation avec valeurs personnalisées
+helm install ma-release bitnami/nginx \
+  --namespace web \
+  --create-namespace \
+  --set replicaCount=3 \
+  --set service.type=ClusterIP
+
+# Installation depuis un fichier de valeurs
+helm install ma-release bitnami/nginx \
+  --namespace web \
+  --create-namespace \
+  -f mes-valeurs.yaml
+</div><p id="-pdaajr_73">Un fichier de valeurs personnalis&eacute; est plus lisible et versionnable qu'une s&eacute;rie de <code class="code" id="-pdaajr_79">--set</code>:</p><div class="code-block" data-lang="yaml">
+# mes-valeurs.yaml
+replicaCount: 3
+service:
+  type: ClusterIP
+  port: 80
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+</div><p id="-pdaajr_75"><span class="control" id="-pdaajr_80">Mise &agrave; jour d'une release</span>:</p><div class="code-block" data-lang="bash">
+# Modifier les valeurs et mettre à jour
+helm upgrade ma-release bitnami/nginx \
+  -f mes-valeurs.yaml \
+  --namespace web
+
+# Voir l'historique des révisions
+helm history ma-release -n web
+
+# Revenir à la révision précédente
+helm rollback ma-release 1 -n web
+</div><p id="-pdaajr_77"><span class="control" id="-pdaajr_81">Gestion des releases</span>:</p><div class="code-block" data-lang="bash">
+# Lister les releases installées
+helm list --all-namespaces
+
+# Voir le statut d'une release
+helm status ma-release -n web
+
+# Désinstaller une release
+helm uninstall ma-release -n web
+</div></section><section class="chapter"><h4 id="exemple-pratique-helm-install" data-toc="exemple-pratique-helm-install">Exemple pratique</h4><p id="-pdaajr_82">Installons un Redis via Helm pour le projet fil rouge :</p><div class="code-block" data-lang="bash">
+# Installation de Redis avec des valeurs
+# personnalisées
+helm install redis bitnami/redis \
+  --namespace dev \
+  --set auth.password=monRedisPassword \
+  --set architecture=standalone \
+  --set master.persistence.size=1Gi
+
+# Vérifier le déploiement
+kubectl get pods -n dev -l app.kubernetes.io/\
+name=redis
+
+# Obtenir le mot de passe (stocké en Secret)
+kubectl get secret redis -n dev \
+  -o jsonpath='{.data.redis-password}' \
+  | base64 -d
+
+# Tester la connexion
+kubectl run redis-test --rm -it \
+  --image=redis:alpine -n dev -- \
+  redis-cli -h redis-master \
+  -a monRedisPassword ping
+</div></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="-pdaajr_84">Installez PostgreSQL via le chart Bitnami avec les param&egrave;tres suivants :</p><ul class="list _bullet" id="-pdaajr_85"><li class="list__item" id="-pdaajr_88"><p id="-pdaajr_94">Nom de release : <code class="code" id="-pdaajr_95">postgres-filrouge</code></p></li><li class="list__item" id="-pdaajr_89"><p id="-pdaajr_96">Namespace : <code class="code" id="-pdaajr_97">dev</code></p></li><li class="list__item" id="-pdaajr_90"><p id="-pdaajr_98">Nom de la base de donn&eacute;es : <code class="code" id="-pdaajr_99">filrouge</code></p></li><li class="list__item" id="-pdaajr_91"><p id="-pdaajr_100">Nom d'utilisateur : <code class="code" id="-pdaajr_101">appuser</code></p></li><li class="list__item" id="-pdaajr_92"><p id="-pdaajr_102">Mot de passe : <code class="code" id="-pdaajr_103">SecurePass123</code></p></li><li class="list__item" id="-pdaajr_93"><p id="-pdaajr_104">Taille du volume persistant : <code class="code" id="-pdaajr_105">2Gi</code></p></li></ul><p id="-pdaajr_86">Puis listez les releases install&eacute;es et v&eacute;rifiez que les pods sont en &eacute;tat Running.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# Ajouter le repo si ce n'est pas déjà fait
+helm repo add bitnami \
+  https://charts.bitnami.com/bitnami
+
+# Installer PostgreSQL
+helm install postgres-filrouge \
+  bitnami/postgresql \
+  --namespace dev \
+  --create-namespace \
+  --set auth.database=filrouge \
+  --set auth.username=appuser \
+  --set auth.password=SecurePass123 \
+  --set primary.persistence.size=2Gi
+
+# Lister les releases
+helm list -n dev
+
+# Vérifier les pods
+kubectl get pods -n dev \
+  -l app.kubernetes.io/name=postgresql
+
+# Tester la connexion
+kubectl run pg-test --rm -it \
+  --image=postgres:16-alpine -n dev -- \
+  psql -h postgres-filrouge-postgresql \
+  -U appuser -d filrouge
+</div><p id="-pdaajr_107"><span class="control" id="-pdaajr_109">Explication</span>: le chart <code class="code" id="-pdaajr_110">bitnami/postgresql</code> cr&eacute;e automatiquement un Deployment (ou StatefulSet), un Service, un PVC pour la persistance et un Secret pour les identifiants. Les param&egrave;tres <code class="code" id="-pdaajr_111">--set</code> surchargent les valeurs par d&eacute;faut du chart. Le nom du service est d&eacute;riv&eacute; du nom de la release par convention.</p></div></div></section></section></section><section class="chapter"><h3 id="cr-ation-d-un-chart-helm" data-toc="cr-ation-d-un-chart-helm">Cr&eacute;ation d'un chart Helm</h3><p id="-pdaajr_112">Utiliser des charts existants est un bon d&eacute;but, mais en tant que CDA, vous devrez souvent packager vos propres applications. Cr&eacute;er un chart Helm, c'est transformer vos manifestes YAML statiques en templates configurables.</p><section class="chapter"><h4 id="structure-d-un-chart" data-toc="structure-d-un-chart">Structure d'un chart</h4><div class="code-block" data-lang="bash">
+# Générer la structure d'un chart
+helm create mon-app
+</div><p id="-pdaajr_122">Cette commande cr&eacute;e l'arborescence suivante :</p><div class="code-block" data-lang="none">
+mon-app/
+  Chart.yaml          # Métadonnées du chart
+  values.yaml         # Valeurs par défaut
+  charts/             # Dépendances (sous-charts)
+  templates/          # Templates de manifestes
+    deployment.yaml
+    service.yaml
+    ingress.yaml
+    hpa.yaml
+    serviceaccount.yaml
+    _helpers.tpl      # Fonctions template
+    NOTES.txt         # Message post-installation
+    tests/
+      test-connection.yaml
+</div></section><section class="chapter"><h4 id="le-fichier-chart-yaml" data-toc="le-fichier-chart-yaml">Le fichier Chart.yaml</h4><div class="code-block" data-lang="yaml">
+apiVersion: v2
+name: filrouge
+description: &gt;-
+  Application fil rouge de la formation
+  orchestration
+type: application
+version: 0.1.0
+appVersion: &quot;1.0.0&quot;
+</div><ul class="list _bullet" id="-pdaajr_125"><li class="list__item" id="-pdaajr_126"><p id="-pdaajr_128"><code class="code" id="-pdaajr_129">version</code>: la version du chart (incr&eacute;ment&eacute;e &agrave; chaque modification du chart)</p></li><li class="list__item" id="-pdaajr_127"><p id="-pdaajr_130"><code class="code" id="-pdaajr_131">appVersion</code>: la version de l'application packag&eacute;e</p></li></ul></section><section class="chapter"><h4 id="le-fichier-values-yaml" data-toc="le-fichier-values-yaml">Le fichier values.yaml</h4><p id="-pdaajr_132">C'est le c&oelig;ur de la configurabilit&eacute; du chart. Chaque valeur d&eacute;finit un param&egrave;tre que l'utilisateur peut surcharger :</p><div class="code-block" data-lang="yaml">
+# values.yaml pour le projet fil rouge
+api:
+  replicaCount: 2
+  image:
+    repository: mon-api
+    tag: &quot;1.0.0&quot;
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: mon-front
+    tag: &quot;1.0.0&quot;
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: filrouge.local
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: api
+        - path: /
+          pathType: Prefix
+          service: frontend
+</div></section><section class="chapter"><h4 id="les-templates-go" data-toc="les-templates-go">Les templates Go</h4><p id="-pdaajr_134">Les templates Helm utilisent le langage de template Go. Les valeurs du fichier <code class="code" id="-pdaajr_138">values.yaml</code> sont accessibles via <code class="code" id="-pdaajr_139">.Values</code>:</p><div class="code-block" data-lang="yaml">
+# templates/deployment-api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include &quot;filrouge.fullname&quot; . }}-api
+  labels:
+    {{- include &quot;filrouge.labels&quot; . | nindent 4 }}
+    component: api
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include
+        &quot;filrouge.selectorLabels&quot; . | nindent 6 }}
+      component: api
+  template:
+    metadata:
+      labels:
+        {{- include
+          &quot;filrouge.selectorLabels&quot; . | nindent 8 }}
+        component: api
+    spec:
+      containers:
+        - name: api
+          image: &quot;{{ .Values.api.image.repository }}\
+:{{ .Values.api.image.tag }}&quot;
+          ports:
+            - containerPort: \
+{{ .Values.api.service.port }}
+          resources:
+            {{- toYaml
+              .Values.api.resources | nindent 12 }}
+</div><p id="-pdaajr_136"><span class="control" id="-pdaajr_140">Fonctions courantes dans les templates</span>:</p><ul class="list _bullet" id="-pdaajr_137"><li class="list__item" id="-pdaajr_141"><p id="-pdaajr_147"><code class="code" id="-pdaajr_148">{{ .Values.x }}</code>: acc&egrave;de &agrave; une valeur du fichier values.yaml</p></li><li class="list__item" id="-pdaajr_142"><p id="-pdaajr_149"><code class="code" id="-pdaajr_150">{{ include &quot;nom&quot; . }}</code>: appelle un template nomm&eacute; d&eacute;fini dans <code class="code" id="-pdaajr_151">_helpers.tpl</code></p></li><li class="list__item" id="-pdaajr_143"><p id="-pdaajr_152"><code class="code" id="-pdaajr_153">{{ toYaml .Values.x | nindent N }}</code>: convertit une structure en YAML et l'indente de N espaces</p></li><li class="list__item" id="-pdaajr_144"><p id="-pdaajr_154"><code class="code" id="-pdaajr_155">{{- ... }}</code>: le tiret supprime les espaces blancs avant le tag</p></li><li class="list__item" id="-pdaajr_145"><p id="-pdaajr_156"><code class="code" id="-pdaajr_157">{{ if .Values.x }}...{{ end }}</code>: inclusion conditionnelle</p></li><li class="list__item" id="-pdaajr_146"><p id="-pdaajr_158"><code class="code" id="-pdaajr_159">{{ range .Values.list }}...{{ end }}</code>: it&eacute;ration sur une liste</p></li></ul></section><section class="chapter"><h4 id="tester-et-empaqueter-un-chart" data-toc="tester-et-empaqueter-un-chart">Tester et empaqueter un chart</h4><div class="code-block" data-lang="bash">
+# Vérifier la syntaxe du chart
+helm lint mon-app/
+
+# Générer les manifestes sans installer
+# (debug)
+helm template ma-release mon-app/ \
+  -f values-dev.yaml
+
+# Installer le chart local
+helm install ma-release mon-app/ \
+  --namespace dev \
+  --create-namespace \
+  -f values-dev.yaml
+
+# Empaqueter le chart en archive
+helm package mon-app/
+# Produit : mon-app-0.1.0.tgz
+</div><p id="-pdaajr_161">La commande <code class="code" id="-pdaajr_162">helm template</code> est particuli&egrave;rement utile pendant le d&eacute;veloppement : elle affiche les manifestes YAML g&eacute;n&eacute;r&eacute;s sans rien installer sur le cluster, ce qui permet de v&eacute;rifier que les templates produisent le r&eacute;sultat attendu.</p></section><section class="chapter"><h4 id="fichiers-de-valeurs-par-environnement" data-toc="fichiers-de-valeurs-par-environnement">Fichiers de valeurs par environnement</h4><p id="-pdaajr_163">Un des grands avantages de Helm est la possibilit&eacute; de maintenir des fichiers de valeurs diff&eacute;rents par environnement :</p><div class="code-block" data-lang="yaml">
+# values-dev.yaml
+api:
+  replicaCount: 1
+  image:
+    tag: &quot;latest&quot;
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+ingress:
+  hosts:
+    - host: dev.filrouge.local
+</div><div class="code-block" data-lang="yaml">
+# values-prod.yaml
+api:
+  replicaCount: 3
+  image:
+    tag: &quot;1.0.0&quot;
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+ingress:
+  hosts:
+    - host: filrouge.example.com
+</div><div class="code-block" data-lang="bash">
+# Déploiement en dev
+helm install filrouge-dev ./filrouge \
+  -f values-dev.yaml -n dev
+
+# Déploiement en production
+helm install filrouge-prod ./filrouge \
+  -f values-prod.yaml -n production
+</div></section><section class="chapter"><h4 id="exemple-pratique-chart-creation" data-toc="exemple-pratique-chart-creation">Exemple pratique</h4><p id="-pdaajr_167">Cr&eacute;ons un chart minimal pour une application web :</p><div class="code-block" data-lang="bash">
+# Créer la structure
+helm create webapp
+
+# Nettoyer les templates par défaut
+rm webapp/templates/tests/*
+</div><p id="-pdaajr_169">Modifiez <code class="code" id="-pdaajr_173">webapp/values.yaml</code>:</p><div class="code-block" data-lang="yaml">
+replicaCount: 2
+image:
+  repository: nginx
+  tag: &quot;1.25-alpine&quot;
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 80
+</div><p id="-pdaajr_171">Testez et installez :</p><div class="code-block" data-lang="bash">
+# Vérifier
+helm lint webapp/
+
+# Prévisualiser
+helm template test webapp/
+
+# Installer
+helm install webapp ./webapp \
+  -n dev --create-namespace
+
+# Vérifier
+kubectl get all -n dev
+</div></section><section class="chapter"><h4 id="exercice-3" data-toc="exercice-3">Exercice 3</h4><p id="-pdaajr_174">Cr&eacute;ez un chart Helm nomm&eacute; <code class="code" id="-pdaajr_178">filrouge</code> qui contient :</p><ol class="list _decimal" id="-pdaajr_175" type="1"><li class="list__item" id="-pdaajr_179"><p id="-pdaajr_182">Un fichier <code class="code" id="-pdaajr_183">Chart.yaml</code> avec les m&eacute;tadonn&eacute;es du projet</p></li><li class="list__item" id="-pdaajr_180"><p id="-pdaajr_184">Un fichier <code class="code" id="-pdaajr_185">values.yaml</code> avec les param&egrave;tres pour l'API (image, r&eacute;plicas, port, ressources)</p></li><li class="list__item" id="-pdaajr_181"><p id="-pdaajr_186">Un template <code class="code" id="-pdaajr_187">deployment-api.yaml</code> qui utilise les valeurs</p></li></ol><p id="-pdaajr_176">&Eacute;crivez le contenu de ces trois fichiers.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-3" data-toc="correction-exercice-3">Correction exercice 3</h5></div><div class="collapse__content"><p id="-pdaajr_188"><span class="control" id="-pdaajr_195">Chart.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v2
+name: filrouge
+description: &gt;-
+  Application fil rouge - formation
+  orchestration conteneurs
+type: application
+version: 0.1.0
+appVersion: &quot;1.0.0&quot;
+</div><p id="-pdaajr_190"><span class="control" id="-pdaajr_196">values.yaml</span>:</p><div class="code-block" data-lang="yaml">
+api:
+  replicaCount: 2
+  image:
+    repository: mon-api
+    tag: &quot;1.0.0&quot;
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+</div><p id="-pdaajr_192"><span class="control" id="-pdaajr_197">templates/deployment-api.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    app: {{ .Release.Name }}-api
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-api
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-api
+    spec:
+      containers:
+        - name: api
+          image: &gt;-
+            {{ .Values.api.image.repository }}:
+            {{- .Values.api.image.tag }}
+          imagePullPolicy: &gt;-
+            {{ .Values.api.image.pullPolicy }}
+          ports:
+            - containerPort: \
+{{ .Values.api.service.port }}
+          resources:
+            {{- toYaml
+              .Values.api.resources
+              | nindent 12 }}
+</div><p id="-pdaajr_194"><span class="control" id="-pdaajr_198">Explication</span>: <code class="code" id="-pdaajr_199">{{ .Release.Name }}</code> est une variable fournie par Helm qui contient le nom de la release. Cela garantit l'unicit&eacute; des noms de ressources m&ecirc;me si le chart est install&eacute; plusieurs fois. <code class="code" id="-pdaajr_200">toYaml</code> convertit la structure Go en YAML valide, et <code class="code" id="-pdaajr_201">nindent 12</code> l'indente correctement dans le manifeste.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-pdaajr_202">Cr&eacute;ez un chart Helm complet pour l'application fil rouge qui comprend :</p><ol class="list _decimal" id="-pdaajr_203" type="1"><li class="list__item" id="-pdaajr_206"><p id="-pdaajr_211">Le fichier <code class="code" id="-pdaajr_212">Chart.yaml</code> avec les m&eacute;tadonn&eacute;es</p></li><li class="list__item" id="-pdaajr_207"><p id="-pdaajr_213">Un fichier <code class="code" id="-pdaajr_214">values.yaml</code> avec des param&egrave;tres pour l'API et le frontend (images, r&eacute;plicas, ports, ressources)</p></li><li class="list__item" id="-pdaajr_208"><p id="-pdaajr_215">Deux fichiers de valeurs par environnement : <code class="code" id="-pdaajr_216">values-dev.yaml</code> (1 r&eacute;plica API, tag latest) et <code class="code" id="-pdaajr_217">values-prod.yaml</code> (3 r&eacute;plicas API, tag 1.0.0)</p></li><li class="list__item" id="-pdaajr_209"><p id="-pdaajr_218">Un template de Deployment pour l'API</p></li><li class="list__item" id="-pdaajr_210"><p id="-pdaajr_219">Un template de Service pour l'API</p></li></ol><p id="-pdaajr_204">Testez votre chart avec <code class="code" id="-pdaajr_220">helm lint</code> et <code class="code" id="-pdaajr_221">helm template</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="-pdaajr_222"><span class="control" id="-pdaajr_237">Chart.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v2
+name: filrouge
+description: &gt;-
+  Application micro-services fil rouge
+type: application
+version: 0.1.0
+appVersion: &quot;1.0.0&quot;
+</div><p id="-pdaajr_224"><span class="control" id="-pdaajr_238">values.yaml</span> (valeurs par d&eacute;faut) :</p><div class="code-block" data-lang="yaml">
+api:
+  replicaCount: 2
+  image:
+    repository: mon-api
+    tag: &quot;1.0.0&quot;
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: mon-front
+    tag: &quot;1.0.0&quot;
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+</div><p id="-pdaajr_226"><span class="control" id="-pdaajr_239">values-dev.yaml</span>:</p><div class="code-block" data-lang="yaml">
+api:
+  replicaCount: 1
+  image:
+    tag: &quot;latest&quot;
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+frontend:
+  replicaCount: 1
+  image:
+    tag: &quot;latest&quot;
+</div><p id="-pdaajr_228"><span class="control" id="-pdaajr_240">values-prod.yaml</span>:</p><div class="code-block" data-lang="yaml">
+api:
+  replicaCount: 3
+  image:
+    tag: &quot;1.0.0&quot;
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+frontend:
+  replicaCount: 2
+  image:
+    tag: &quot;1.0.0&quot;
+</div><p id="-pdaajr_230"><span class="control" id="-pdaajr_241">templates/deployment-api.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    app: {{ .Release.Name }}
+    component: api
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+      component: api
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        component: api
+    spec:
+      containers:
+        - name: api
+          image: &gt;-
+            {{ .Values.api.image.repository }}:
+            {{- .Values.api.image.tag }}
+          imagePullPolicy: &gt;-
+            {{ .Values.api.image.pullPolicy }}
+          ports:
+            - containerPort: \
+{{ .Values.api.service.port }}
+          resources:
+            {{- toYaml
+              .Values.api.resources
+              | nindent 12 }}
+</div><p id="-pdaajr_232"><span class="control" id="-pdaajr_242">templates/service-api.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    app: {{ .Release.Name }}
+    component: api
+spec:
+  type: {{ .Values.api.service.type }}
+  ports:
+    - port: {{ .Values.api.service.port }}
+      targetPort: {{ .Values.api.service.port }}
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}
+    component: api
+</div><p id="-pdaajr_234"><span class="control" id="-pdaajr_243">Validation</span>:</p><div class="code-block" data-lang="bash">
+# Vérifier la syntaxe
+helm lint filrouge/
+
+# Prévisualiser avec les valeurs dev
+helm template filrouge-dev filrouge/ \
+  -f values-dev.yaml
+
+# Prévisualiser avec les valeurs prod
+helm template filrouge-prod filrouge/ \
+  -f values-prod.yaml
+</div><p id="-pdaajr_236"><span class="control" id="-pdaajr_244">Explication</span>: les labels <code class="code" id="-pdaajr_245">app</code> et <code class="code" id="-pdaajr_246">component</code> permettent de distinguer les diff&eacute;rents composants de l'application tout en les regroupant sous un m&ecirc;me nom d'application. Les fichiers <code class="code" id="-pdaajr_247">values-dev.yaml</code> et <code class="code" id="-pdaajr_248">values-prod.yaml</code> ne contiennent que les valeurs qui diff&egrave;rent des valeurs par d&eacute;faut, ce qui &eacute;vite la duplication. La commande <code class="code" id="-pdaajr_249">helm template</code> avec chaque fichier de valeurs permet de v&eacute;rifier visuellement que les manifestes g&eacute;n&eacute;r&eacute;s sont corrects avant d'installer.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-pdaajr_250">Helm simplifie consid&eacute;rablement le cycle de vie des applications Kubernetes. En tant qu'utilisateur, vous pouvez installer des applications complexes en une commande, les configurer via des fichiers de valeurs et les mettre &agrave; jour ou les annuler facilement. En tant que cr&eacute;ateur de charts, vous transformez vos manifestes statiques en packages r&eacute;utilisables et configurables par environnement. La combinaison de templates Go, de fichiers de valeurs par environnement et du versionnage int&eacute;gr&eacute; fait de Helm un outil incontournable dans la bo&icirc;te &agrave; outils du CDA travaillant avec Kubernetes.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-12-02.html" class="navigation-links__prev">S&eacute;curit&eacute; de base dans Kubernetes</a><a href="module-12-98-tp.html" class="navigation-links__next">TP : Observabilit&eacute;, s&eacute;curit&eacute; et packaging Helm du projet fil rouge</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

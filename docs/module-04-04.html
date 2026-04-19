@@ -1,0 +1,344 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:33.316761"><title>Stacks et fichiers Compose pour Swarm | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Stacks et fichiers Compose pour Swarm | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-04-04.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Stacks et fichiers Compose pour Swarm | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-04-04.html#webpage",
+    "url": "writerside-documentation/module-04-04.html",
+    "name": "Stacks et fichiers Compose pour Swarm | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-04-04" data-main-title="Stacks et fichiers Compose pour Swarm" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-04-00.md|Docker Swarm : déploiement et services"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-04-04" id="module-04-04.md">Stacks et fichiers Compose pour Swarm</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-ou3k6d_6">Jusqu'&agrave; pr&eacute;sent, vous avez cr&eacute;&eacute; chaque service individuellement avec <code class="code" id="-ou3k6d_12">docker service create</code>. C'est un peu comme monter un meuble IKEA en devinant les &eacute;tapes au fur et &agrave; mesure, sans consulter la notice. &Ccedil;a fonctionne, mais c'est fastidieux, sujet aux erreurs, et impossible &agrave; reproduire fid&egrave;lement.</p><p id="-ou3k6d_7">Les stacks Docker Swarm r&eacute;solvent ce probl&egrave;me en vous permettant de d&eacute;crire l'int&eacute;gralit&eacute; de votre application multi-services dans un seul fichier YAML, le fameux <code class="code" id="-ou3k6d_13">docker-compose.yml</code>. Une seule commande suffit ensuite pour d&eacute;ployer, mettre &agrave; jour ou supprimer l'ensemble. C'est le passage de l'artisanat &agrave; l'industrialisation du d&eacute;ploiement.</p><p id="-ou3k6d_8">Si vous avez d&eacute;j&agrave; utilis&eacute; Docker Compose en d&eacute;veloppement, vous retrouverez la m&ecirc;me syntaxe avec quelques sections suppl&eacute;mentaires propres &agrave; l'orchestration. Cette partie va vous permettre de capitaliser sur vos connaissances Compose et de les transposer dans un contexte de production.</p><section class="chapter"><h3 id="la-section-deploy-le-pont-entre-compose-et-swarm" data-toc="la-section-deploy-le-pont-entre-compose-et-swarm">La section <code class="code" id="-ou3k6d_24">deploy</code>: le pont entre Compose et Swarm</h3><p id="-ou3k6d_15">Vous connaissez probablement d&eacute;j&agrave; la structure d'un fichier <code class="code" id="-ou3k6d_25">docker-compose.yml</code>: services, r&eacute;seaux, volumes. Ce qui change en mode Swarm, c'est l'ajout d'une section <code class="code" id="-ou3k6d_26">deploy</code> &agrave; chaque service. Cette section contient toutes les directives d'orchestration que vous avez apprises dans les parties pr&eacute;c&eacute;dentes : r&eacute;plicas, contraintes, ressources, strat&eacute;gie de mise &agrave; jour.</p><p id="-ou3k6d_16">Pensez-y comme la diff&eacute;rence entre un plan de maison et un permis de construire. Le plan d&eacute;crit ce que vous voulez b&acirc;tir (les services, leurs images, leurs ports). Le permis ajoute les contraintes r&eacute;glementaires (o&ugrave; construire, combien d'&eacute;tages, quels mat&eacute;riaux). La section <code class="code" id="-ou3k6d_27">deploy</code> est ce permis de construire.</p><p id="-ou3k6d_17">Voici la structure d'un fichier Compose avec les directives Swarm :</p><div class="code-block" data-lang="yaml">
+# docker-compose.yml
+version: &quot;3.8&quot;
+
+services:
+  api:
+    image: mon-api:1.0
+    ports:
+      - &quot;8080:3000&quot;
+    environment:
+      - NODE_ENV=production
+    networks:
+      - app-network
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+      placement:
+        constraints:
+          - node.role == worker
+      resources:
+        limits:
+          cpus: &quot;0.50&quot;
+          memory: 256M
+        reservations:
+          cpus: &quot;0.25&quot;
+          memory: 128M
+
+networks:
+  app-network:
+    driver: overlay
+
+volumes:
+  db-data:
+</div><p id="-ou3k6d_19">D&eacute;taillons les sous-sections de <code class="code" id="-ou3k6d_28">deploy</code>:</p><div class="table-wrapper"><table class="wide" id="-ou3k6d_20"><thead><tr class="ijRowHead" id="-ou3k6d_29"><th id="-ou3k6d_37"><p>Directive</p></th><th id="-ou3k6d_38"><p>Description</p></th></tr></thead><tbody><tr id="-ou3k6d_30"><td id="-ou3k6d_39"><p><code class="code" id="-ou3k6d_41">replicas</code></p></td><td id="-ou3k6d_40"><p>Nombre de r&eacute;plicas du service</p></td></tr><tr id="-ou3k6d_31"><td id="-ou3k6d_42"><p><code class="code" id="-ou3k6d_44">update_config</code></p></td><td id="-ou3k6d_43"><p>Strat&eacute;gie de rolling update</p></td></tr><tr id="-ou3k6d_32"><td id="-ou3k6d_45"><p><code class="code" id="-ou3k6d_47">rollback_config</code></p></td><td id="-ou3k6d_46"><p>Strat&eacute;gie de rollback</p></td></tr><tr id="-ou3k6d_33"><td id="-ou3k6d_48"><p><code class="code" id="-ou3k6d_50">restart_policy</code></p></td><td id="-ou3k6d_49"><p>Politique de red&eacute;marrage en cas d'&eacute;chec</p></td></tr><tr id="-ou3k6d_34"><td id="-ou3k6d_51"><p><code class="code" id="-ou3k6d_53">placement</code></p></td><td id="-ou3k6d_52"><p>Contraintes et pr&eacute;f&eacute;rences de placement</p></td></tr><tr id="-ou3k6d_35"><td id="-ou3k6d_54"><p><code class="code" id="-ou3k6d_56">resources</code></p></td><td id="-ou3k6d_55"><p>Limites et r&eacute;servations de ressources</p></td></tr><tr id="-ou3k6d_36"><td id="-ou3k6d_57"><p><code class="code" id="-ou3k6d_59">mode</code></p></td><td id="-ou3k6d_58"><p><code class="code" id="-ou3k6d_60">replicated</code> (d&eacute;faut) ou <code class="code" id="-ou3k6d_61">global</code></p></td></tr></tbody></table></div><aside class="prompt" data-type="note" data-title="" id="-ou3k6d_21"><p>Certaines directives du fichier Compose sont ignor&eacute;es en mode Swarm : `build`, `container_name`, `depends_on`, `restart`. Swarm utilise ses propres m&eacute;canismes pour g&eacute;rer les d&eacute;pendances et les red&eacute;marrages via la section `deploy`.</p></aside><section class="chapter"><h4 id="exemple-pratique-compose-swarm" data-toc="exemple-pratique-compose-swarm">Exemple pratique</h4><p id="-ou3k6d_62">Voici un fichier Compose complet pour une application web avec API et base de donn&eacute;es :</p><div class="code-block" data-lang="yaml">
+# docker-compose.yml
+version: &quot;3.8&quot;
+
+services:
+  frontend:
+    image: nginx:alpine
+    ports:
+      - &quot;80:80&quot;
+    networks:
+      - front-network
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == worker
+
+  api:
+    image: hashicorp/http-echo
+    command: [&quot;-text=API OK&quot;, &quot;-listen=:5678&quot;]
+    ports:
+      - &quot;8080:5678&quot;
+    networks:
+      - front-network
+      - back-network
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 15s
+        failure_action: rollback
+      resources:
+        limits:
+          cpus: &quot;0.50&quot;
+          memory: 256M
+      placement:
+        constraints:
+          - node.role == worker
+
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: secret123
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - back-network
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.db == true
+
+networks:
+  front-network:
+    driver: overlay
+  back-network:
+    driver: overlay
+
+volumes:
+  db-data:
+</div><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 707.51953125 673"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="707.51953125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_U_FE_0" d="M585.625,99.5L593.823,111.917C602.022,124.333,618.419,149.167,626.618,164.667C634.816,180.167,634.816,186.333,634.816,191.833C634.816,197.333,634.816,202.167,634.816,204.583L634.816,207"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_U_API_1" d="M549.969,99.5L541.77,111.917C533.572,124.333,517.175,149.167,508.976,176.25C500.777,203.333,500.777,232.667,500.777,262C500.777,291.333,500.777,320.667,503.126,338.417C505.474,356.167,510.17,362.333,514.463,367.97C518.755,373.606,522.644,378.712,524.588,381.265L526.532,383.818"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_API_DB_2" d="M567.797,489L567.797,495.167C567.797,501.333,567.797,513.667,567.797,522.917C567.797,532.167,567.797,538.333,567.797,543.833C567.797,549.333,567.797,554.167,567.797,556.583L567.797,559"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_FE_API_3" d="M634.816,313L634.816,319.167C634.816,325.333,634.816,337.667,632.468,346.917C630.12,356.167,625.424,362.333,621.131,367.97C616.838,373.606,612.95,378.712,611.006,381.265L609.061,383.818"></path></g><g class="edgeLabels"><g transform="translate(634.81640625, 174)" class="edgeLabel"><g transform="translate(-25.921875, -12)" class="label"><foreignObject height="24" width="51.84375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>port 80</p></span></div></foreignObject></g></g><g transform="translate(500.77734375, 262)" class="edgeLabel"><g transform="translate(-34.3359375, -12)" class="label"><foreignObject height="24" width="68.671875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>port 8080</p></span></div></foreignObject></g></g><g transform="translate(567.796875, 526)" class="edgeLabel"><g transform="translate(-49.0390625, -12)" class="label"><foreignObject height="24" width="98.078125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>back-network</p></span></div></foreignObject></g></g><g transform="translate(634.81640625, 350)" class="edgeLabel"><g transform="translate(-50.296875, -12)" class="label"><foreignObject height="24" width="100.59375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>front-network</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(0, 0)" class="root"><g class="clusters"><g data-look="classic" id="subGraph0" class="cluster"><rect height="129" width="438.671875" y="8" x="8" style=""></rect><g transform="translate(169.34375, 8)" class="cluster-label"><foreignObject height="24" width="115.984375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Réseaux overlay</p></span></div></foreignObject></g></g></g><g class="edgePaths"></g><g class="edgeLabels"></g><g class="nodes"><g transform="translate(123.296875, 72.5)" id="flowchart-FN-7412" class="node default"><rect height="54" width="160.59375" y="-27" x="-80.296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-50.296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="100.59375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>front-network</p></span></div></foreignObject></g></g><g transform="translate(332.6328125, 72.5)" id="flowchart-BN-7413" class="node default"><rect height="54" width="158.078125" y="-27" x="-79.0390625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-49.0390625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="98.078125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>back-network</p></span></div></foreignObject></g></g></g></g><g transform="translate(567.796875, 72.5)" id="flowchart-U-7404" class="node default"><rect height="54" width="142.25" y="-27" x="-71.125" data-et="node" data-id="abc" style="fill:#e2e8f0 !important;stroke:#a0aec0 !important" class="basic label-container"></rect><g transform="translate(-41.125, -12)" style="color:#4a5568 !important" class="label"><rect></rect><foreignObject height="24" width="82.25"><div xmlns="http://www.w3.org/1999/xhtml" style="color: rgb(74, 85, 104) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel" style="color:#4a5568 !important"><p>Utilisateurs</p></span></div></foreignObject></g></g><g transform="translate(634.81640625, 262)" id="flowchart-FE-7405" class="node default"><rect height="102" width="129.40625" y="-51" x="-64.703125" data-et="node" data-id="abc" style="fill:#4a90d9 !important;stroke:#2c5282 !important" class="basic label-container"></rect><g transform="translate(-34.703125, -36)" style="color:#fff !important" class="label"><rect></rect><foreignObject height="72" width="69.40625"><div xmlns="http://www.w3.org/1999/xhtml" style="color: rgb(255, 255, 255) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel" style="color:#fff !important"><p>frontend<br>2 réplicas<br>nginx</p></span></div></foreignObject></g></g><g transform="translate(567.796875, 438)" id="flowchart-API-7407" class="node default"><rect height="102" width="130.421875" y="-51" x="-65.2109375" data-et="node" data-id="abc" style="fill:#48bb78 !important;stroke:#276749 !important" class="basic label-container"></rect><g transform="translate(-35.2109375, -36)" style="color:#fff !important" class="label"><rect></rect><foreignObject height="72" width="70.421875"><div xmlns="http://www.w3.org/1999/xhtml" style="color: rgb(255, 255, 255) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel" style="color:#fff !important"><p>api<br>3 réplicas<br>http-echo</p></span></div></foreignObject></g></g><g transform="translate(567.796875, 614)" id="flowchart-DB-7409" class="node default"><rect height="102" width="139.40625" y="-51" x="-69.703125" data-et="node" data-id="abc" style="fill:#ed8936 !important;stroke:#c05621 !important" class="basic label-container"></rect><g transform="translate(-39.703125, -36)" style="color:#fff !important" class="label"><rect></rect><foreignObject height="72" width="79.40625"><div xmlns="http://www.w3.org/1999/xhtml" style="color: rgb(255, 255, 255) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel" style="color:#fff !important"><p>database<br>1 réplica<br>PostgreSQL</p></span></div></foreignObject></g></g></g></g></g></svg></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="-ou3k6d_65">&Eacute;crivez un fichier <code class="code" id="-ou3k6d_69">docker-compose.yml</code> pour d&eacute;ployer les services suivants en mode Swarm :</p><ul class="list _bullet" id="-ou3k6d_66"><li class="list__item" id="-ou3k6d_70"><p id="-ou3k6d_72">Un service <code class="code" id="-ou3k6d_73">redis</code> bas&eacute; sur <code class="code" id="-ou3k6d_74">redis:7-alpine</code>, sans port publi&eacute; (accessible uniquement en interne), avec 1 r&eacute;plica et une limite m&eacute;moire de 128M</p></li><li class="list__item" id="-ou3k6d_71"><p id="-ou3k6d_75">Un service <code class="code" id="-ou3k6d_76">worker</code> bas&eacute; sur <code class="code" id="-ou3k6d_77">alpine</code> (commande : <code class="code" id="-ou3k6d_78">sleep infinity</code>), avec 2 r&eacute;plicas, contraint aux workers, connect&eacute; au m&ecirc;me r&eacute;seau overlay que Redis</p></li></ul><p id="-ou3k6d_67">Pensez &agrave; d&eacute;clarer le r&eacute;seau overlay.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+# docker-compose.yml
+version: &quot;3.8&quot;
+
+services:
+  redis:
+    image: redis:7-alpine
+    networks:
+      - app-internal
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 128M
+
+  worker:
+    image: alpine
+    command: [&quot;sleep&quot;, &quot;infinity&quot;]
+    networks:
+      - app-internal
+    deploy:
+      replicas: 2
+      placement:
+        constraints:
+          - node.role == worker
+
+networks:
+  app-internal:
+    driver: overlay
+</div><p id="-ou3k6d_80"><span class="control" id="-ou3k6d_82">Points cl&eacute;s</span>:</p><ul class="list _bullet" id="-ou3k6d_81"><li class="list__item" id="-ou3k6d_83"><p id="-ou3k6d_86">Redis n'a pas de section <code class="code" id="-ou3k6d_87">ports</code> car il n'a pas besoin d'&ecirc;tre accessible depuis l'ext&eacute;rieur du cluster. Les autres services du m&ecirc;me r&eacute;seau overlay peuvent y acc&eacute;der via le nom DNS <code class="code" id="-ou3k6d_88">redis</code>.</p></li><li class="list__item" id="-ou3k6d_84"><p id="-ou3k6d_89">Le r&eacute;seau <code class="code" id="-ou3k6d_90">app-internal</code> est de type <code class="code" id="-ou3k6d_91">overlay</code> pour permettre la communication entre conteneurs situ&eacute;s sur des n&oelig;uds diff&eacute;rents.</p></li><li class="list__item" id="-ou3k6d_85"><p id="-ou3k6d_92">La commande <code class="code" id="-ou3k6d_93">sleep infinity</code> du worker est un placeholder. En production, ce serait un vrai processus de traitement.</p></li></ul></div></div></section></section></section><section class="chapter"><h3 id="d-ploiement-avec-docker-stack-deploy" data-toc="d-ploiement-avec-docker-stack-deploy">D&eacute;ploiement avec <code class="code" id="-ou3k6d_103">docker stack deploy</code></h3><p id="-ou3k6d_95">La commande <code class="code" id="-ou3k6d_104">docker stack deploy</code> est l'&eacute;quivalent Swarm de <code class="code" id="-ou3k6d_105">docker compose up</code>. Elle lit le fichier Compose et cr&eacute;e tous les services, r&eacute;seaux et volumes d&eacute;crits :</p><div class="code-block" data-lang="bash">
+# Déploiement d'une stack
+docker stack deploy \
+  -c docker-compose.yml \
+  mon-app
+</div><p id="-ou3k6d_97">Le dernier argument (<code class="code" id="-ou3k6d_106">mon-app</code>) est le nom de la stack. Il sert de pr&eacute;fixe pour tous les objets cr&eacute;&eacute;s : les services s'appelleront <code class="code" id="-ou3k6d_107">mon-app_frontend</code>, <code class="code" id="-ou3k6d_108">mon-app_api</code>, etc. Les r&eacute;seaux et volumes suivent la m&ecirc;me convention.</p><p id="-ou3k6d_98">Les commandes de gestion des stacks sont les suivantes :</p><div class="code-block" data-lang="bash">
+# Lister les stacks déployées
+docker stack ls
+
+# Lister les services d'une stack
+docker stack services mon-app
+
+# Lister toutes les tâches d'une stack
+docker stack ps mon-app
+
+# Supprimer une stack (tous les services)
+docker stack rm mon-app
+</div><svg aria-roledescription="sequence" role="graphics-document document" viewBox="-50 -10 1101 681" style="max-width: 1101px;" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid"><g><rect class="actor actor-bottom" ry="3" rx="3" name="C" height="65" width="150" stroke="#666" fill="#eaeaea" y="595" x="851"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="627.5" x="926"><tspan dy="0" x="926">Cluster</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="M" height="65" width="150" stroke="#666" fill="#eaeaea" y="595" x="421"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="627.5" x="496"><tspan dy="0" x="496">Manager Swarm</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="U" height="65" width="150" stroke="#666" fill="#eaeaea" y="595" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="627.5" x="75"><tspan dy="0" x="75">Utilisateur</tspan></text></g><g><line name="C" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="595" x2="926" y1="5" x1="926" id="actor1258"></line><g id="root-1258"><rect class="actor actor-top" ry="3" rx="3" name="C" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="851"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="926"><tspan dy="0" x="926">Cluster</tspan></text></g></g><g><line name="M" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="595" x2="496" y1="5" x1="496" id="actor1257"></line><g id="root-1257"><rect class="actor actor-top" ry="3" rx="3" name="M" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="421"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="496"><tspan dy="0" x="496">Manager Swarm</tspan></text></g></g><g><line name="U" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="595" x2="75" y1="5" x1="75" id="actor1256"></line><g id="root-1256"><rect class="actor actor-top" ry="3" rx="3" name="U" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="75"><tspan dy="0" x="75">Utilisateur</tspan></text></g></g><g></g><defs><symbol height="24" width="24" id="computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto-start-reverse" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="7.9" id="arrowhead"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refY="4.5" refX="4" orient="auto" markerHeight="8" markerWidth="15" id="crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="15.5" id="filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="40" markerWidth="60" refY="15" refX="15" id="sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="284">docker stack deploy -c compose.yml mon-app</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="113" x2="492" y1="113" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="128" x="497">Lecture du fichier YAML</text><path style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" d="M 497,161 C 557,151 557,191 497,181"></path><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="206" x="710">Création réseau mon-app_front-network</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="239" x2="922" y1="239" x1="497"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="254" x="710">Création réseau mon-app_back-network</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="287" x2="922" y1="287" x1="497"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="302" x="710">Création volume mon-app_db-data</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="335" x2="922" y1="335" x1="497"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="350" x="710">Création service mon-app_frontend (2 réplicas)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="383" x2="922" y1="383" x1="497"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="398" x="710">Création service mon-app_api (3 réplicas)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="431" x2="922" y1="431" x1="497"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="446" x="710">Création service mon-app_database (1 réplica)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="479" x2="922" y1="479" x1="497"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="494" x="713">Stack déployée</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="527" x2="500" y1="527" x1="925"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="542" x="287">Stack mon-app déployée</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="575" x2="79" y1="575" x1="495"></line></svg><section class="chapter"><h4 id="exemple-pratique-stack-deploy" data-toc="exemple-pratique-stack-deploy">Exemple pratique</h4><p id="-ou3k6d_109">D&eacute;ployons la stack de l'exemple pr&eacute;c&eacute;dent et explorons les r&eacute;sultats :</p><div class="code-block" data-lang="bash">
+# Assurez-vous d'être sur un nœud manager
+# Préparez le label pour la base de données
+docker node update --label-add db=true worker-2
+
+# Déploiement
+docker stack deploy \
+  -c docker-compose.yml \
+  mon-app
+
+# Explorer la stack
+docker stack ls
+# NAME      SERVICES   ORCHESTRATOR
+# mon-app   3          Swarm
+
+docker stack services mon-app
+# ID       NAME              MODE        REPLICAS  IMAGE
+# ...      mon-app_frontend  replicated  2/2       nginx:alpine
+# ...      mon-app_api       replicated  3/3       hashicorp/http-echo
+# ...      mon-app_database  replicated  1/1       postgres:16-alpine
+
+docker stack ps mon-app
+# Affiche toutes les tâches de tous les services
+
+# Test d'accès
+curl http://localhost:80
+curl http://localhost:8080
+</div></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="-ou3k6d_111">Vous avez une stack <code class="code" id="-ou3k6d_114">mon-app</code> d&eacute;ploy&eacute;e avec 3 services. L'&eacute;quipe d&eacute;veloppement livre une nouvelle version de l'API. Pour mettre &agrave; jour, il suffit de modifier l'image dans le fichier <code class="code" id="-ou3k6d_115">docker-compose.yml</code> et de relancer <code class="code" id="-ou3k6d_116">docker stack deploy</code>.</p><ol class="list _decimal" id="-ou3k6d_112" type="1"><li class="list__item" id="-ou3k6d_117"><p id="-ou3k6d_121">Modifiez le fichier pour changer la commande du service <code class="code" id="-ou3k6d_122">api</code> (simulant une nouvelle version)</p></li><li class="list__item" id="-ou3k6d_118"><p id="-ou3k6d_123">Red&eacute;ployez la stack avec la m&ecirc;me commande <code class="code" id="-ou3k6d_124">docker stack deploy</code></p></li><li class="list__item" id="-ou3k6d_119"><p id="-ou3k6d_125">Observez le rolling update en cours</p></li><li class="list__item" id="-ou3k6d_120"><p id="-ou3k6d_126">V&eacute;rifiez que les autres services n'ont pas &eacute;t&eacute; affect&eacute;s</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+# Modification dans docker-compose.yml
+# Changez la ligne command du service api :
+  api:
+    image: hashicorp/http-echo
+    command: [&quot;-text=API v2.0&quot;, &quot;-listen=:5678&quot;]
+    # ... reste identique
+</div><div class="code-block" data-lang="bash">
+# Redéploiement (même commande)
+docker stack deploy \
+  -c docker-compose.yml \
+  mon-app
+
+# Observer le rolling update
+watch docker stack ps mon-app
+# Les tâches de mon-app_api sont remplacées
+# progressivement
+
+# Vérification
+curl http://localhost:8080
+# Résultat : API v2.0
+
+# Les autres services n'ont pas changé
+docker service ps mon-app_frontend
+docker service ps mon-app_database
+# Aucune tâche redémarrée
+</div><p id="-ou3k6d_129"><span class="control" id="-ou3k6d_130">Point important</span>: <code class="code" id="-ou3k6d_131">docker stack deploy</code> est idempotent. Si vous le relancez avec le m&ecirc;me fichier sans modification, rien ne change. Swarm compare l'&eacute;tat d&eacute;sir&eacute; (fichier YAML) avec l'&eacute;tat actuel (cluster) et n'intervient que sur les diff&eacute;rences. Les services non modifi&eacute;s ne sont pas touch&eacute;s.</p></div></div></section></section></section><section class="chapter"><h3 id="bonnes-pratiques-pour-les-fichiers-compose-en-production" data-toc="bonnes-pratiques-pour-les-fichiers-compose-en-production">Bonnes pratiques pour les fichiers Compose en production</h3><p id="-ou3k6d_132">Apr&egrave;s avoir vu la m&eacute;canique, voici les pratiques recommand&eacute;es pour vos d&eacute;ploiements :</p><p id="-ou3k6d_133"><span class="control" id="-ou3k6d_140">Versionner vos fichiers Compose</span>: stockez-les dans Git avec votre code source. Chaque d&eacute;ploiement est ainsi tra&ccedil;able et reproductible.</p><p id="-ou3k6d_134"><span class="control" id="-ou3k6d_141">Ne jamais utiliser le tag <code class="code" id="-ou3k6d_144">latest</code></span>: sp&eacute;cifiez toujours une version pr&eacute;cise de l'image (<code class="code" id="-ou3k6d_142">nginx:1.25-alpine</code> plut&ocirc;t que <code class="code" id="-ou3k6d_143">nginx:latest</code>). En production, vous devez savoir exactement quelle version tourne.</p><p id="-ou3k6d_135"><span class="control" id="-ou3k6d_145">Configurer les healthchecks</span>: ils permettent &agrave; Swarm de v&eacute;rifier que vos conteneurs fonctionnent r&eacute;ellement, pas seulement qu'ils tournent.</p><div class="code-block" data-lang="yaml">
+services:
+  api:
+    image: mon-api:1.2.3
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;curl&quot;, &quot;-f&quot;, &quot;http://localhost:3000/health&quot;]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      replicas: 3
+</div><p id="-ou3k6d_137"><span class="control" id="-ou3k6d_146">S&eacute;parer les r&eacute;seaux par responsabilit&eacute;</span>: le frontend n'a pas besoin d'acc&eacute;der directement &agrave; la base de donn&eacute;es. Utilisez des r&eacute;seaux overlay distincts pour isoler les couches.</p><p id="-ou3k6d_138"><span class="control" id="-ou3k6d_147">Externaliser les donn&eacute;es sensibles</span>: nous verrons dans le module suivant comment utiliser les secrets et les configs Docker pour &eacute;viter de mettre les mots de passe en clair dans le fichier Compose.</p><aside class="prompt" data-type="warning" data-title="" id="-ou3k6d_139"><p>Ne commitez jamais de mots de passe ou de cl&eacute;s d'API dans vos fichiers Compose. Utilisez les secrets Docker (abord&eacute;s dans le module 5) ou des variables d'environnement inject&eacute;es au d&eacute;ploiement. Le fichier Compose de cet exemple utilise un mot de passe en clair &agrave; des fins p&eacute;dagogiques uniquement.</p></aside></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-ou3k6d_148">Vous devez d&eacute;ployer l'application fil rouge de la formation en stack Swarm. L'application comprend :</p><ul class="list _bullet" id="-ou3k6d_149"><li class="list__item" id="-ou3k6d_152"><p id="-ou3k6d_156"><span class="control" id="-ou3k6d_157">Frontend</span> (<code class="code" id="-ou3k6d_158">nginx:alpine</code>) : 2 r&eacute;plicas, port 80, r&eacute;seau <code class="code" id="-ou3k6d_159">front-net</code>, limit&eacute; &agrave; 0.25 CPU et 128M, rolling update 1 par 1 avec 10s de d&eacute;lai</p></li><li class="list__item" id="-ou3k6d_153"><p id="-ou3k6d_160"><span class="control" id="-ou3k6d_161">API</span> (<code class="code" id="-ou3k6d_162">hashicorp/http-echo</code> avec texte &quot;Fil rouge API v1&quot;) : 3 r&eacute;plicas, port 8080 (interne 5678), r&eacute;seaux <code class="code" id="-ou3k6d_163">front-net</code> et <code class="code" id="-ou3k6d_164">back-net</code>, contraint aux workers, r&eacute;servation 0.1 CPU et 64M, rolling update 1 par 1 avec 15s de d&eacute;lai et rollback automatique</p></li><li class="list__item" id="-ou3k6d_154"><p id="-ou3k6d_165"><span class="control" id="-ou3k6d_166">PostgreSQL</span> (<code class="code" id="-ou3k6d_167">postgres:16-alpine</code>) : 1 r&eacute;plica, pas de port publi&eacute;, r&eacute;seau <code class="code" id="-ou3k6d_168">back-net</code>, volume <code class="code" id="-ou3k6d_169">pg-data</code>, contraint au n&oelig;ud labellis&eacute; <code class="code" id="-ou3k6d_170">db=true</code>, r&eacute;servation 0.5 CPU et 256M</p></li><li class="list__item" id="-ou3k6d_155"><p id="-ou3k6d_171"><span class="control" id="-ou3k6d_172">Redis</span> (<code class="code" id="-ou3k6d_173">redis:7-alpine</code>) : 1 r&eacute;plica, pas de port publi&eacute;, r&eacute;seau <code class="code" id="-ou3k6d_174">back-net</code>, limite m&eacute;moire 128M</p></li></ul><p id="-ou3k6d_150">R&eacute;digez le fichier <code class="code" id="-ou3k6d_175">docker-compose.yml</code> complet, d&eacute;ployez-le en stack nomm&eacute;e <code class="code" id="-ou3k6d_176">filrouge</code>, puis v&eacute;rifiez le bon fonctionnement de chaque service.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="-ou3k6d_177">Voici le fichier Compose complet :</p><div class="code-block" data-lang="yaml">
+# docker-compose.yml - Stack fil rouge Swarm
+version: &quot;3.8&quot;
+
+services:
+  frontend:
+    image: nginx:alpine
+    ports:
+      - &quot;80:80&quot;
+    networks:
+      - front-net
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: &quot;0.25&quot;
+          memory: 128M
+
+  api:
+    image: hashicorp/http-echo
+    command: [&quot;-text=Fil rouge API v1&quot;, &quot;-listen=:5678&quot;]
+    ports:
+      - &quot;8080:5678&quot;
+    networks:
+      - front-net
+      - back-net
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 15s
+        failure_action: rollback
+      resources:
+        reservations:
+          cpus: &quot;0.10&quot;
+          memory: 64M
+      placement:
+        constraints:
+          - node.role == worker
+
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: filrouge
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: changeme
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - back-net
+    deploy:
+      replicas: 1
+      resources:
+        reservations:
+          cpus: &quot;0.50&quot;
+          memory: 256M
+      placement:
+        constraints:
+          - node.labels.db == true
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - back-net
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 128M
+
+networks:
+  front-net:
+    driver: overlay
+  back-net:
+    driver: overlay
+
+volumes:
+  pg-data:
+</div><p id="-ou3k6d_179">Commandes de d&eacute;ploiement et v&eacute;rification :</p><div class="code-block" data-lang="bash">
+# Préparation : label pour la BDD
+docker node update --label-add db=true worker-2
+
+# Déploiement de la stack
+docker stack deploy -c docker-compose.yml filrouge
+
+# Vérification globale
+docker stack ls
+docker stack services filrouge
+
+# Vérification détaillée par service
+docker stack ps filrouge
+
+# Tests d'accès
+curl http://localhost:80    # Frontend Nginx
+curl http://localhost:8080  # API
+
+# Vérification des réseaux créés
+docker network ls | grep filrouge
+# filrouge_front-net   overlay
+# filrouge_back-net    overlay
+
+# Vérification du volume
+docker volume ls | grep filrouge
+# filrouge_pg-data
+</div><p id="-ou3k6d_181"><span class="control" id="-ou3k6d_184">Points de v&eacute;rification</span>:</p><ul class="list _bullet" id="-ou3k6d_182"><li class="list__item" id="-ou3k6d_185"><p id="-ou3k6d_191"><code class="code" id="-ou3k6d_192">filrouge_frontend</code>: 2/2 r&eacute;plicas sur les workers</p></li><li class="list__item" id="-ou3k6d_186"><p id="-ou3k6d_193"><code class="code" id="-ou3k6d_194">filrouge_api</code>: 3/3 r&eacute;plicas exclusivement sur les workers</p></li><li class="list__item" id="-ou3k6d_187"><p id="-ou3k6d_195"><code class="code" id="-ou3k6d_196">filrouge_database</code>: 1/1 r&eacute;plica sur le n&oelig;ud avec label <code class="code" id="-ou3k6d_197">db=true</code></p></li><li class="list__item" id="-ou3k6d_188"><p id="-ou3k6d_198"><code class="code" id="-ou3k6d_199">filrouge_redis</code>: 1/1 r&eacute;plica sur n'importe quel n&oelig;ud</p></li><li class="list__item" id="-ou3k6d_189"><p id="-ou3k6d_200">Les r&eacute;seaux overlay <code class="code" id="-ou3k6d_201">front-net</code> et <code class="code" id="-ou3k6d_202">back-net</code> sont cr&eacute;&eacute;s automatiquement</p></li><li class="list__item" id="-ou3k6d_190"><p id="-ou3k6d_203">Le volume <code class="code" id="-ou3k6d_204">pg-data</code> est cr&eacute;&eacute; automatiquement</p></li></ul><p id="-ou3k6d_183">Ce fichier Compose constitue la base de votre infrastructure fil rouge. Dans les modules suivants, nous l'enrichirons avec les secrets, les configs, les healthchecks avanc&eacute;s et le monitoring.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-ou3k6d_205">Vous savez maintenant d&eacute;crire une application multi-services compl&egrave;te dans un fichier Compose et la d&eacute;ployer en une seule commande avec <code class="code" id="-ou3k6d_206">docker stack deploy</code>. Cette approche d&eacute;clarative et versionn&eacute;e est la pierre angulaire d'un d&eacute;ploiement professionnel : chaque modification est tra&ccedil;able, chaque d&eacute;ploiement est reproductible, et la mise &agrave; jour se fait par simple red&eacute;ploiement du fichier modifi&eacute;. Combin&eacute;e aux comp&eacute;tences acquises sur les services, le scaling, les contraintes et les rolling updates, vous disposez d&eacute;sormais de tous les outils n&eacute;cessaires pour orchestrer des applications en production avec Docker Swarm.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-04-03.html" class="navigation-links__prev">Modes de d&eacute;ploiement et contraintes de placement</a><a href="module-04-98-tp.html" class="navigation-links__next">TP : D&eacute;ploiement d'une application micro-services sur Docker Swarm</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

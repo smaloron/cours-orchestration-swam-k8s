@@ -1,0 +1,542 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:31.933494"><title>TP : d&eacute;ploiement s&eacute;curis&eacute; de l'application fil rouge avec r&eacute;seau, stockage et configuration | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-pr-paration-du-namespace-et-du-stockage","level":0,"title":"Étape 1 : préparation du namespace et du stockage","anchor":"#tape-1-pr-paration-du-namespace-et-du-stockage"},{"id":"tape-2-configuration-externalis-e","level":0,"title":"Étape 2 : configuration externalisée","anchor":"#tape-2-configuration-externalis-e"},{"id":"tape-3-d-ploiement-des-services","level":0,"title":"Étape 3 : déploiement des services","anchor":"#tape-3-d-ploiement-des-services"},{"id":"tape-4-ingress-et-networkpolicies","level":0,"title":"Étape 4 : Ingress et NetworkPolicies","anchor":"#tape-4-ingress-et-networkpolicies"},{"id":"tape-5-validation-et-tests","level":0,"title":"Étape 5 : validation et tests","anchor":"#tape-5-validation-et-tests"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : d&eacute;ploiement s&eacute;curis&eacute; de l'application fil rouge avec r&eacute;seau, stockage et configuration | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-11-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : d&eacute;ploiement s&eacute;curis&eacute; de l'application fil rouge avec r&eacute;seau, stockage et configuration | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-11-98-tp.html#webpage",
+    "url": "writerside-documentation/module-11-98-tp.html",
+    "name": "TP : d&eacute;ploiement s&eacute;curis&eacute; de l'application fil rouge avec r&eacute;seau, stockage et configuration | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-11-98-TP" data-main-title="TP : déploiement sécurisé de l'application fil rouge avec réseau, stockage et configuration" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-11-00.md|Kubernetes : réseau, stockage et configuration"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-11-98-TP" id="module-11-98-TP.md">TP : déploiement sécurisé de l'application fil rouge avec réseau, stockage et configuration</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-kleazf_14">Votre &eacute;quipe vient de terminer le d&eacute;veloppement de l'application fil rouge : un frontend React, une API Node.js, une base de donn&eacute;es PostgreSQL et un cache Redis. Jusqu'ici, les d&eacute;ploiements de test utilisaient des configurations en dur dans les manifestes, pas de stockage persistant, et un r&eacute;seau grand ouvert.</p><p id="-kleazf_15">Le chef de projet vous demande de pr&eacute;parer le d&eacute;ploiement pour l'environnement de pr&eacute;-production. Les exigences sont claires : configuration externalis&eacute;e, donn&eacute;es persistantes, acc&egrave;s r&eacute;seau s&eacute;curis&eacute; et point d'entr&eacute;e HTTP unique via Ingress. Vous allez assembler toutes les comp&eacute;tences acquises dans ce module pour livrer une infrastructure Kubernetes pr&ecirc;te pour la production.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-kleazf_16"><li class="list__item" id="-kleazf_17"><p id="-kleazf_22">Configurer un stockage NFS persistant pour PostgreSQL et Redis</p></li><li class="list__item" id="-kleazf_18"><p id="-kleazf_23">Externaliser la configuration applicative dans des ConfigMaps et Secrets</p></li><li class="list__item" id="-kleazf_19"><p id="-kleazf_24">Mettre en place un Ingress pour l'exposition HTTP</p></li><li class="list__item" id="-kleazf_20"><p id="-kleazf_25">S&eacute;curiser les communications avec des NetworkPolicies</p></li><li class="list__item" id="-kleazf_21"><p id="-kleazf_26">Valider le bon fonctionnement de bout en bout</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-kleazf_27">2 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-kleazf_28"><li class="list__item" id="-kleazf_29"><p id="-kleazf_35">Cluster Kubernetes multi-n&oelig;uds op&eacute;rationnel sur Multipass (1 control-plane + 2 workers)</p></li><li class="list__item" id="-kleazf_30"><p id="-kleazf_36">CNI Calico install&eacute; (n&eacute;cessaire pour les NetworkPolicies)</p></li><li class="list__item" id="-kleazf_31"><p id="-kleazf_37">NGINX Ingress Controller install&eacute;</p></li><li class="list__item" id="-kleazf_32"><p id="-kleazf_38">Serveur NFS configur&eacute; sur le n&oelig;ud control-plane</p></li><li class="list__item" id="-kleazf_33"><p id="-kleazf_39"><code class="code" id="-kleazf_40">kubectl</code> configur&eacute; sur la machine h&ocirc;te</p></li><li class="list__item" id="-kleazf_34"><p id="-kleazf_41">Images Docker disponibles : <code class="code" id="-kleazf_42">nginx:alpine</code>, <code class="code" id="-kleazf_43">node:20-alpine</code> (ou toute API de test), <code class="code" id="-kleazf_44">postgres:16</code>, <code class="code" id="-kleazf_45">redis:7-alpine</code></p></li></ul></section></section><section class="chapter"><h2 id="tape-1-pr-paration-du-namespace-et-du-stockage" data-toc="tape-1-pr-paration-du-namespace-et-du-stockage">&Eacute;tape 1 : pr&eacute;paration du namespace et du stockage</h2><section class="chapter"><h3 id="1-1-cr-ation-du-namespace" data-toc="1-1-cr-ation-du-namespace">1.1 Cr&eacute;ation du namespace</h3><p id="-kleazf_49">Cr&eacute;ez un namespace <code class="code" id="-kleazf_52">preprod</code> d&eacute;di&eacute; &agrave; ce d&eacute;ploiement. Ajoutez les labels suivants au namespace :</p><ul class="list _bullet" id="-kleazf_50"><li class="list__item" id="-kleazf_53"><p id="-kleazf_55"><code class="code" id="-kleazf_56">env: preprod</code></p></li><li class="list__item" id="-kleazf_54"><p id="-kleazf_57"><code class="code" id="-kleazf_58">team: filrouge</code></p></li></ul><p id="-kleazf_51">V&eacute;rifiez la cr&eacute;ation avec <code class="code" id="-kleazf_59">kubectl get namespace preprod --show-labels</code>.</p></section><section class="chapter"><h3 id="1-2-configuration-nfs" data-toc="1-2-configuration-nfs">1.2 Configuration NFS</h3><p id="-kleazf_60">Sur le n&oelig;ud <code class="code" id="-kleazf_63">control-plane</code>, cr&eacute;ez les r&eacute;pertoires NFS suivants si ce n'est pas d&eacute;j&agrave; fait :</p><ul class="list _bullet" id="-kleazf_61"><li class="list__item" id="-kleazf_64"><p id="-kleazf_66"><code class="code" id="-kleazf_67">/srv/nfs/preprod/postgres</code></p></li><li class="list__item" id="-kleazf_65"><p id="-kleazf_68"><code class="code" id="-kleazf_69">/srv/nfs/preprod/redis</code></p></li></ul><p id="-kleazf_62">Assurez-vous que les exports NFS sont correctement configur&eacute;s et actifs.</p></section><section class="chapter"><h3 id="1-3-cr-ation-des-persistentvolumes-et-persistentvolumeclaims" data-toc="1-3-cr-ation-des-persistentvolumes-et-persistentvolumeclaims">1.3 Cr&eacute;ation des PersistentVolumes et PersistentVolumeClaims</h3><p id="-kleazf_70">Cr&eacute;ez les ressources de stockage suivantes :</p><ul class="list _bullet" id="-kleazf_71"><li class="list__item" id="-kleazf_73"><p id="-kleazf_77">PV <code class="code" id="-kleazf_78">pv-preprod-postgres</code>: 5 Gi, RWO, Retain, chemin NFS <code class="code" id="-kleazf_79">/srv/nfs/preprod/postgres</code></p></li><li class="list__item" id="-kleazf_74"><p id="-kleazf_80">PVC <code class="code" id="-kleazf_81">postgres-data</code> dans le namespace <code class="code" id="-kleazf_82">preprod</code>: 5 Gi, RWO</p></li><li class="list__item" id="-kleazf_75"><p id="-kleazf_83">PV <code class="code" id="-kleazf_84">pv-preprod-redis</code>: 1 Gi, RWO, Retain, chemin NFS <code class="code" id="-kleazf_85">/srv/nfs/preprod/redis</code></p></li><li class="list__item" id="-kleazf_76"><p id="-kleazf_86">PVC <code class="code" id="-kleazf_87">redis-data</code> dans le namespace <code class="code" id="-kleazf_88">preprod</code>: 1 Gi, RWO</p></li></ul><p id="-kleazf_72">V&eacute;rifiez que les PVC passent en statut <code class="code" id="-kleazf_89">Bound</code>.</p></section></section><section class="chapter"><h2 id="tape-2-configuration-externalis-e" data-toc="tape-2-configuration-externalis-e">&Eacute;tape 2 : configuration externalis&eacute;e</h2><section class="chapter"><h3 id="2-1-configmap-applicative" data-toc="2-1-configmap-applicative">2.1 ConfigMap applicative</h3><p id="-kleazf_93">Cr&eacute;ez une ConfigMap <code class="code" id="-kleazf_95">app-config</code> dans le namespace <code class="code" id="-kleazf_96">preprod</code> contenant :</p><div class="table-wrapper"><table class="wide" id="-kleazf_94"><thead><tr class="ijRowHead" id="-kleazf_97"><th id="-kleazf_104"><p>Cl&eacute;</p></th><th id="-kleazf_105"><p>Valeur</p></th></tr></thead><tbody><tr id="-kleazf_98"><td id="-kleazf_106"><p><code class="code" id="-kleazf_108">DATABASE_HOST</code></p></td><td id="-kleazf_107"><p><code class="code" id="-kleazf_109">postgres</code></p></td></tr><tr id="-kleazf_99"><td id="-kleazf_110"><p><code class="code" id="-kleazf_112">DATABASE_PORT</code></p></td><td id="-kleazf_111"><p><code class="code" id="-kleazf_113">5432</code></p></td></tr><tr id="-kleazf_100"><td id="-kleazf_114"><p><code class="code" id="-kleazf_116">DATABASE_NAME</code></p></td><td id="-kleazf_115"><p><code class="code" id="-kleazf_117">filrouge_preprod</code></p></td></tr><tr id="-kleazf_101"><td id="-kleazf_118"><p><code class="code" id="-kleazf_120">REDIS_HOST</code></p></td><td id="-kleazf_119"><p><code class="code" id="-kleazf_121">redis</code></p></td></tr><tr id="-kleazf_102"><td id="-kleazf_122"><p><code class="code" id="-kleazf_124">REDIS_PORT</code></p></td><td id="-kleazf_123"><p><code class="code" id="-kleazf_125">6379</code></p></td></tr><tr id="-kleazf_103"><td id="-kleazf_126"><p><code class="code" id="-kleazf_128">NODE_ENV</code></p></td><td id="-kleazf_127"><p><code class="code" id="-kleazf_129">preprod</code></p></td></tr></tbody></table></div></section><section class="chapter"><h3 id="2-2-configmap-nginx" data-toc="2-2-configmap-nginx">2.2 ConfigMap Nginx</h3><p id="-kleazf_130">Cr&eacute;ez une ConfigMap <code class="code" id="-kleazf_132">nginx-config</code> contenant un fichier <code class="code" id="-kleazf_133">default.conf</code> qui :</p><ul class="list _bullet" id="-kleazf_131"><li class="list__item" id="-kleazf_134"><p id="-kleazf_137">Sert les fichiers statiques du frontend sur <code class="code" id="-kleazf_138">/</code></p></li><li class="list__item" id="-kleazf_135"><p id="-kleazf_139">Proxifie les requ&ecirc;tes <code class="code" id="-kleazf_140">/api</code> vers le service <code class="code" id="-kleazf_141">api</code> sur le port 3000</p></li><li class="list__item" id="-kleazf_136"><p id="-kleazf_142">Ajoute les en-t&ecirc;tes <code class="code" id="-kleazf_143">X-Real-IP</code> et <code class="code" id="-kleazf_144">Host</code> au proxy</p></li></ul></section><section class="chapter"><h3 id="2-3-secret" data-toc="2-3-secret">2.3 Secret</h3><p id="-kleazf_145">Cr&eacute;ez un Secret <code class="code" id="-kleazf_148">app-secrets</code> dans le namespace <code class="code" id="-kleazf_149">preprod</code> contenant :</p><div class="table-wrapper"><table class="wide" id="-kleazf_146"><thead><tr class="ijRowHead" id="-kleazf_150"><th id="-kleazf_154"><p>Cl&eacute;</p></th><th id="-kleazf_155"><p>Valeur</p></th></tr></thead><tbody><tr id="-kleazf_151"><td id="-kleazf_156"><p><code class="code" id="-kleazf_158">DATABASE_USER</code></p></td><td id="-kleazf_157"><p><code class="code" id="-kleazf_159">preprod_user</code></p></td></tr><tr id="-kleazf_152"><td id="-kleazf_160"><p><code class="code" id="-kleazf_162">DATABASE_PASSWORD</code></p></td><td id="-kleazf_161"><p><code class="code" id="-kleazf_163">Pr3pr0d!S3cure2025</code></p></td></tr><tr id="-kleazf_153"><td id="-kleazf_164"><p><code class="code" id="-kleazf_166">REDIS_PASSWORD</code></p></td><td id="-kleazf_165"><p><code class="code" id="-kleazf_167">R3d1sPr3pr0d</code></p></td></tr></tbody></table></div><p id="-kleazf_147">Utilisez la m&eacute;thode de votre choix (imp&eacute;rative ou d&eacute;clarative avec <code class="code" id="-kleazf_168">stringData</code>).</p></section></section><section class="chapter"><h2 id="tape-3-d-ploiement-des-services" data-toc="tape-3-d-ploiement-des-services">&Eacute;tape 3 : d&eacute;ploiement des services</h2><section class="chapter"><h3 id="3-1-postgresql" data-toc="3-1-postgresql">3.1 PostgreSQL</h3><p id="-kleazf_173">D&eacute;ployez PostgreSQL avec les sp&eacute;cifications suivantes :</p><ul class="list _bullet" id="-kleazf_174"><li class="list__item" id="-kleazf_175"><p id="-kleazf_180">1 r&eacute;plica</p></li><li class="list__item" id="-kleazf_176"><p id="-kleazf_181">Image <code class="code" id="-kleazf_182">postgres:16</code></p></li><li class="list__item" id="-kleazf_177"><p id="-kleazf_183">Variables d'environnement <code class="code" id="-kleazf_184">POSTGRES_USER</code>, <code class="code" id="-kleazf_185">POSTGRES_PASSWORD</code> et <code class="code" id="-kleazf_186">POSTGRES_DB</code> inject&eacute;es depuis le Secret et la ConfigMap</p></li><li class="list__item" id="-kleazf_178"><p id="-kleazf_187">Volume persistant mont&eacute; sur <code class="code" id="-kleazf_188">/var/lib/postgresql/data</code> avec <code class="code" id="-kleazf_189">subPath: pgdata</code></p></li><li class="list__item" id="-kleazf_179"><p id="-kleazf_190">Service ClusterIP sur le port 5432</p></li></ul></section><section class="chapter"><h3 id="3-2-redis" data-toc="3-2-redis">3.2 Redis</h3><p id="-kleazf_191">D&eacute;ployez Redis avec les sp&eacute;cifications suivantes :</p><ul class="list _bullet" id="-kleazf_192"><li class="list__item" id="-kleazf_193"><p id="-kleazf_199">1 r&eacute;plica</p></li><li class="list__item" id="-kleazf_194"><p id="-kleazf_200">Image <code class="code" id="-kleazf_201">redis:7-alpine</code></p></li><li class="list__item" id="-kleazf_195"><p id="-kleazf_202">Commande de d&eacute;marrage avec authentification : <code class="code" id="-kleazf_203">redis-server --requirepass $(REDIS_PASSWORD)</code></p></li><li class="list__item" id="-kleazf_196"><p id="-kleazf_204">Variable <code class="code" id="-kleazf_205">REDIS_PASSWORD</code> inject&eacute;e depuis le Secret</p></li><li class="list__item" id="-kleazf_197"><p id="-kleazf_206">Volume persistant mont&eacute; sur <code class="code" id="-kleazf_207">/data</code></p></li><li class="list__item" id="-kleazf_198"><p id="-kleazf_208">Service ClusterIP sur le port 6379</p></li></ul></section><section class="chapter"><h3 id="3-3-api" data-toc="3-3-api">3.3 API</h3><p id="-kleazf_209">D&eacute;ployez l'API avec les sp&eacute;cifications suivantes :</p><ul class="list _bullet" id="-kleazf_210"><li class="list__item" id="-kleazf_211"><p id="-kleazf_215">2 r&eacute;plicas</p></li><li class="list__item" id="-kleazf_212"><p id="-kleazf_216">Image de votre choix (par exemple <code class="code" id="-kleazf_217">node:20-alpine</code> avec une commande simple ou une image d'API de test)</p></li><li class="list__item" id="-kleazf_213"><p id="-kleazf_218">Toutes les variables de la ConfigMap <code class="code" id="-kleazf_219">app-config</code> et du Secret <code class="code" id="-kleazf_220">app-secrets</code> inject&eacute;es via <code class="code" id="-kleazf_221">envFrom</code></p></li><li class="list__item" id="-kleazf_214"><p id="-kleazf_222">Service ClusterIP sur le port 3000</p></li></ul></section><section class="chapter"><h3 id="3-4-frontend" data-toc="3-4-frontend">3.4 Frontend</h3><p id="-kleazf_223">D&eacute;ployez le frontend avec les sp&eacute;cifications suivantes :</p><ul class="list _bullet" id="-kleazf_224"><li class="list__item" id="-kleazf_225"><p id="-kleazf_229">1 r&eacute;plica</p></li><li class="list__item" id="-kleazf_226"><p id="-kleazf_230">Image <code class="code" id="-kleazf_231">nginx:alpine</code></p></li><li class="list__item" id="-kleazf_227"><p id="-kleazf_232">Fichier de configuration Nginx mont&eacute; depuis la ConfigMap <code class="code" id="-kleazf_233">nginx-config</code></p></li><li class="list__item" id="-kleazf_228"><p id="-kleazf_234">Service ClusterIP sur le port 80</p></li></ul></section></section><section class="chapter"><h2 id="tape-4-ingress-et-networkpolicies" data-toc="tape-4-ingress-et-networkpolicies">&Eacute;tape 4 : Ingress et NetworkPolicies</h2><section class="chapter"><h3 id="4-1-ingress" data-toc="4-1-ingress">4.1 Ingress</h3><p id="-kleazf_237">Cr&eacute;ez un Ingress <code class="code" id="-kleazf_241">filrouge-ingress</code> dans le namespace <code class="code" id="-kleazf_242">preprod</code> qui :</p><ul class="list _bullet" id="-kleazf_238"><li class="list__item" id="-kleazf_243"><p id="-kleazf_246">Utilise le host <code class="code" id="-kleazf_247">filrouge.preprod.local</code></p></li><li class="list__item" id="-kleazf_244"><p id="-kleazf_248">Route <code class="code" id="-kleazf_249">/api</code> vers le service <code class="code" id="-kleazf_250">api</code> (port 3000)</p></li><li class="list__item" id="-kleazf_245"><p id="-kleazf_251">Route <code class="code" id="-kleazf_252">/</code> vers le service <code class="code" id="-kleazf_253">front</code> (port 80)</p></li></ul><p id="-kleazf_239">Ajoutez l'entr&eacute;e correspondante dans votre fichier <code class="code" id="-kleazf_254">/etc/hosts</code>.</p><p id="-kleazf_240">Testez l'acc&egrave;s au frontend et &agrave; l'API via le navigateur ou <code class="code" id="-kleazf_255">curl</code>.</p></section><section class="chapter"><h3 id="4-2-networkpolicies" data-toc="4-2-networkpolicies">4.2 NetworkPolicies</h3><p id="-kleazf_256">S&eacute;curisez le namespace <code class="code" id="-kleazf_259">preprod</code> en appliquant le principe du moindre privil&egrave;ge :</p><ol class="list _decimal" id="-kleazf_257" type="1"><li class="list__item" id="-kleazf_260"><p id="-kleazf_265">Politique &quot;deny all&quot; pour tout le trafic Ingress et Egress</p></li><li class="list__item" id="-kleazf_261"><p id="-kleazf_266">Autorisation du DNS pour tous les pods</p></li><li class="list__item" id="-kleazf_262"><p id="-kleazf_267">L'Ingress Controller (namespace <code class="code" id="-kleazf_268">ingress-nginx</code>) peut acc&eacute;der au frontend (port 80) et &agrave; l'API (port 3000)</p></li><li class="list__item" id="-kleazf_263"><p id="-kleazf_269">L'API peut acc&eacute;der &agrave; PostgreSQL (port 5432) et Redis (port 6379)</p></li><li class="list__item" id="-kleazf_264"><p id="-kleazf_270">Aucune autre communication n'est autoris&eacute;e</p></li></ol><p id="-kleazf_258">Testez les flux autoris&eacute;s et refus&eacute;s pour valider vos politiques.</p></section></section><section class="chapter"><h2 id="tape-5-validation-et-tests" data-toc="tape-5-validation-et-tests">&Eacute;tape 5 : validation et tests</h2><section class="chapter"><h3 id="5-1-tests-fonctionnels" data-toc="5-1-tests-fonctionnels">5.1 Tests fonctionnels</h3><p id="-kleazf_274">V&eacute;rifiez le bon fonctionnement de chaque composant :</p><div class="code-block" data-lang="bash">
+# PostgreSQL : connexion depuis l'API
+kubectl exec -it deploy/api -n preprod \
+  -- nc -zv postgres 5432
+
+# Redis : connexion depuis l'API
+kubectl exec -it deploy/api -n preprod \
+  -- nc -zv redis 6379
+
+# Frontend : accès via Ingress
+curl http://filrouge.preprod.local:&lt;nodeport&gt;/
+
+# API : accès via Ingress
+curl http://filrouge.preprod.local:&lt;nodeport&gt;/api
+</div></section><section class="chapter"><h3 id="5-2-tests-de-s-curit" data-toc="5-2-tests-de-s-curit">5.2 Tests de s&eacute;curit&eacute;</h3><p id="-kleazf_276">V&eacute;rifiez que les NetworkPolicies bloquent les flux non autoris&eacute;s :</p><div class="code-block" data-lang="bash">
+# Le frontend NE DOIT PAS pouvoir accéder à PostgreSQL
+kubectl exec -it deploy/front -n preprod \
+  -- wget -qO- --timeout=3 postgres:5432
+
+# Un pod de test NE DOIT PAS pouvoir accéder à l'API
+kubectl run test --rm -it \
+  --image=busybox \
+  --restart=Never \
+  -n default \
+  -- wget -qO- --timeout=3 \
+  http://api.preprod.svc.cluster.local:3000
+</div></section><section class="chapter"><h3 id="5-3-test-de-persistance" data-toc="5-3-test-de-persistance">5.3 Test de persistance</h3><p id="-kleazf_278">V&eacute;rifiez la persistance des donn&eacute;es PostgreSQL :</p><div class="code-block" data-lang="bash">
+# Insérer des données de test
+kubectl exec -it deploy/postgres -n preprod \
+  -- psql -U preprod_user -d filrouge_preprod \
+  -c &quot;CREATE TABLE test(id serial, msg text);&quot;
+kubectl exec -it deploy/postgres -n preprod \
+  -- psql -U preprod_user -d filrouge_preprod \
+  -c &quot;INSERT INTO test(msg) VALUES('persistant');&quot;
+
+# Supprimer le pod PostgreSQL
+kubectl delete pod -l app=postgres -n preprod
+
+# Attendre le redémarrage, puis vérifier
+kubectl exec -it deploy/postgres -n preprod \
+  -- psql -U preprod_user -d filrouge_preprod \
+  -c &quot;SELECT * FROM test;&quot;
+</div><p id="-kleazf_280">Les donn&eacute;es doivent &ecirc;tre pr&eacute;sentes apr&egrave;s le red&eacute;marrage du pod.</p></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-namespace-et-stockage" data-toc="tape-1-namespace-et-stockage">&Eacute;tape 1 : namespace et stockage</h3><div class="code-block" data-lang="yaml">
+# namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: preprod
+  labels:
+    env: preprod
+    team: filrouge
+---
+# storage.yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-preprod-postgres
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.64.10
+    path: /srv/nfs/preprod/postgres
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-preprod-redis
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.64.10
+    path: /srv/nfs/preprod/redis
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: preprod
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: preprod
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+</div></section><section class="chapter"><h3 id="tape-2-configuration" data-toc="tape-2-configuration">&Eacute;tape 2 : configuration</h3><div class="code-block" data-lang="yaml">
+# configmaps.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: preprod
+data:
+  DATABASE_HOST: &quot;postgres&quot;
+  DATABASE_PORT: &quot;5432&quot;
+  DATABASE_NAME: &quot;filrouge_preprod&quot;
+  REDIS_HOST: &quot;redis&quot;
+  REDIS_PORT: &quot;6379&quot;
+  NODE_ENV: &quot;preprod&quot;
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: preprod
+data:
+  default.conf: |
+    server {
+        listen 80;
+        server_name localhost;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+            try_files $uri $uri/ /index.html;
+        }
+
+        location /api {
+            proxy_pass http://api:3000;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP
+              $remote_addr;
+        }
+    }
+---
+# secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  namespace: preprod
+type: Opaque
+stringData:
+  DATABASE_USER: &quot;preprod_user&quot;
+  DATABASE_PASSWORD: &quot;Pr3pr0d!S3cure2025&quot;
+  REDIS_PASSWORD: &quot;R3d1sPr3pr0d&quot;
+</div></section><section class="chapter"><h3 id="tape-3-d-ploiements-et-services" data-toc="tape-3-d-ploiements-et-services">&Eacute;tape 3 : d&eacute;ploiements et services</h3><div class="code-block" data-lang="yaml">
+# postgres.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: preprod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DATABASE_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DATABASE_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: DATABASE_NAME
+          volumeMounts:
+            - name: pg-data
+              mountPath: /var/lib/postgresql/data
+              subPath: pgdata
+      volumes:
+        - name: pg-data
+          persistentVolumeClaim:
+            claimName: postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: preprod
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+# redis.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: preprod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          command:
+            - &quot;redis-server&quot;
+          args:
+            - &quot;--requirepass&quot;
+            - &quot;$(REDIS_PASSWORD)&quot;
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: REDIS_PASSWORD
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: redis-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: preprod
+spec:
+  type: ClusterIP
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+# api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: preprod
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: node:20-alpine
+          ports:
+            - containerPort: 3000
+          command:
+            - &quot;node&quot;
+            - &quot;-e&quot;
+            - |
+              const http = require('http');
+              const server = http.createServer(
+                (req, res) =&gt; {
+                  res.writeHead(200);
+                  res.end(JSON.stringify({
+                    status: 'ok',
+                    env: process.env.NODE_ENV
+                  }));
+                }
+              );
+              server.listen(3000);
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: preprod
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+# front.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: front
+  namespace: preprod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: front
+  template:
+    metadata:
+      labels:
+        app: front
+    spec:
+      containers:
+        - name: front
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: nginx-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: front
+  namespace: preprod
+spec:
+  type: ClusterIP
+  selector:
+    app: front
+  ports:
+    - port: 80
+      targetPort: 80
+</div></section><section class="chapter"><h3 id="tape-4-ingress-et-networkpolicies" data-toc="tape-4-ingress-et-networkpolicies">&Eacute;tape 4 : Ingress et NetworkPolicies</h3><div class="code-block" data-lang="yaml">
+# ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: filrouge-ingress
+  namespace: preprod
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: filrouge.preprod.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 3000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: front
+                port:
+                  number: 80
+---
+# network-policies.yaml
+# 1. Deny all
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: preprod
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# 2. Allow DNS
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: preprod
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+---
+# 3. Ingress Controller vers front et API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-controller
+  namespace: preprod
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - front
+          - api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - port: 80
+          protocol: TCP
+        - port: 3000
+          protocol: TCP
+---
+# 4. API vers PostgreSQL et Redis (ingress)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-datastores
+  namespace: preprod
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - postgres
+          - redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - port: 5432
+          protocol: TCP
+        - port: 6379
+          protocol: TCP
+---
+# 5. API egress vers datastores
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-egress
+  namespace: preprod
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - port: 5432
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - port: 6379
+          protocol: TCP
+</div></section><section class="chapter"><h3 id="commandes-de-d-ploiement" data-toc="commandes-de-d-ploiement">Commandes de d&eacute;ploiement</h3><div class="code-block" data-lang="bash">
+# Appliquer dans l'ordre
+kubectl apply -f namespace.yaml
+kubectl apply -f storage.yaml
+kubectl apply -f configmaps.yaml
+kubectl apply -f secrets.yaml
+kubectl apply -f postgres.yaml
+kubectl apply -f redis.yaml
+kubectl apply -f api.yaml
+kubectl apply -f front.yaml
+kubectl apply -f ingress.yaml
+kubectl apply -f network-policies.yaml
+
+# Vérifier l'état global
+kubectl get all -n preprod
+kubectl get pvc -n preprod
+kubectl get ingress -n preprod
+kubectl get networkpolicy -n preprod
+</div></section><section class="chapter"><h3 id="r-sultats-attendus" data-toc="r-sultats-attendus">R&eacute;sultats attendus</h3><p id="-kleazf_292">Tous les pods doivent &ecirc;tre en statut <code class="code" id="-kleazf_293">Running</code>, les PVC en <code class="code" id="-kleazf_294">Bound</code>, et l'Ingress doit afficher l'adresse du contr&ocirc;leur. Les tests de s&eacute;curit&eacute; (&eacute;tape 5.2) doivent montrer un timeout pour les connexions non autoris&eacute;es et un succ&egrave;s pour les connexions autoris&eacute;es. Le test de persistance (&eacute;tape 5.3) doit confirmer que les donn&eacute;es survivent au red&eacute;marrage du pod PostgreSQL.</p></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-11-04.html" class="navigation-links__prev">ConfigMaps et Secrets</a><a href="module-11-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

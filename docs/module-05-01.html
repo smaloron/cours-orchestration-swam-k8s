@@ -1,0 +1,273 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.018122"><title>R&eacute;seau overlay | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="R&eacute;seau overlay | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-05-01.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="R&eacute;seau overlay | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-05-01.html#webpage",
+    "url": "writerside-documentation/module-05-01.html",
+    "name": "R&eacute;seau overlay | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-05-01" data-main-title="Réseau overlay" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-05-00.md|Docker Swarm : réseau, volumes et sécurité"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-05-01" id="module-05-01.md">Réseau overlay</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-a5r6wx_6">Dans les modules pr&eacute;c&eacute;dents, vos services Swarm tournaient d&eacute;j&agrave; et communiquaient entre eux. Mais vous &ecirc;tes-vous demand&eacute; <span class="emphasis" id="-a5r6wx_12">comment</span> un conteneur sur le n&oelig;ud <code class="code" id="-a5r6wx_13">worker-1</code> parvient &agrave; joindre un conteneur sur <code class="code" id="-a5r6wx_14">worker-2</code>, alors qu'ils n'ont aucune connaissance l'un de l'autre ? La r&eacute;ponse tient en deux mots : r&eacute;seau overlay.</p><p id="-a5r6wx_7">Pensez &agrave; un r&eacute;seau overlay comme &agrave; un r&eacute;seau t&eacute;l&eacute;phonique interne d'entreprise. Chaque collaborateur a un num&eacute;ro court (le nom du service), et le standard (le DNS interne de Swarm) se charge de router l'appel vers le bon poste, peu importe dans quel b&acirc;timent il se trouve. Les collaborateurs n'ont pas besoin de conna&icirc;tre l'adresse physique du b&acirc;timent de leur interlocuteur : le r&eacute;seau interne s'en occupe. C'est exactement ce que fait un r&eacute;seau overlay dans Docker Swarm : il cr&eacute;e un r&eacute;seau virtuel qui s'&eacute;tend sur tous les n&oelig;uds du cluster, rendant la communication inter-n&oelig;uds transparente pour les conteneurs.</p><section class="chapter"><h3 id="rappel-des-drivers-r-seau-docker" data-toc="rappel-des-drivers-r-seau-docker">Rappel des drivers r&eacute;seau Docker</h3><p id="-a5r6wx_15">Avant de plonger dans l'overlay, avez-vous encore en t&ecirc;te les diff&eacute;rents types de r&eacute;seaux Docker que vous avez utilis&eacute;s en mode standalone ? Un rapide rappel s'impose pour bien comprendre ce que l'overlay apporte de nouveau.</p><p id="-a5r6wx_16">En mode Docker classique (hors Swarm), vous avez travaill&eacute; avec trois drivers r&eacute;seau principaux. Le driver <span class="control" id="-a5r6wx_20">bridge</span> cr&eacute;e un r&eacute;seau local isol&eacute; sur un seul h&ocirc;te : les conteneurs connect&eacute;s au m&ecirc;me bridge peuvent communiquer entre eux, mais pas avec les conteneurs d'un autre h&ocirc;te. Le driver <span class="control" id="-a5r6wx_21">host</span> supprime l'isolation r&eacute;seau et le conteneur partage directement la pile r&eacute;seau de l'h&ocirc;te. Le driver <span class="control" id="-a5r6wx_22">none</span> d&eacute;sactive compl&egrave;tement le r&eacute;seau du conteneur.</p><p id="-a5r6wx_17">Ces trois drivers partagent une limite fondamentale : ils ne fonctionnent que sur un seul h&ocirc;te. Or, dans un cluster Swarm, vos conteneurs sont r&eacute;partis sur plusieurs n&oelig;uds. C'est l&agrave; qu'intervient le driver <span class="control" id="-a5r6wx_23">overlay</span>: il cr&eacute;e un r&eacute;seau virtuel distribu&eacute; qui relie des conteneurs ex&eacute;cut&eacute;s sur des n&oelig;uds diff&eacute;rents, comme s'ils &eacute;taient sur le m&ecirc;me r&eacute;seau local.</p><div class="code-block" data-lang="none">
+Mode standalone (bridge)        Mode Swarm (overlay)
+┌─────────────────────┐         ┌──────────────────────────────┐
+│ Hôte unique         │         │ Cluster multi-nœuds          │
+│ ┌─────┐   ┌─────┐  │         │ ┌─────────┐  ┌─────────┐    │
+│ │ C1  │───│ C2  │  │         │ │ Nœud 1  │  │ Nœud 2  │    │
+│ └─────┘   └─────┘  │         │ │ ┌────┐  │  │ ┌────┐  │    │
+│     bridge          │         │ │ │ C1 │  │  │ │ C2 │  │    │
+└─────────────────────┘         │ │ └──┬─┘  │  │ └──┬─┘  │    │
+                                │ └────┼────┘  └────┼────┘    │
+                                │      └──overlay───┘         │
+                                └──────────────────────────────┘
+</div><section class="chapter"><h4 id="exemple-drivers-reseau" data-toc="exemple-drivers-reseau">Exemple pratique</h4><p id="-a5r6wx_24">Pour bien visualiser la diff&eacute;rence, voici comment lister les r&eacute;seaux disponibles sur un n&oelig;ud Swarm et identifier ceux cr&eacute;&eacute;s automatiquement :</p><div class="code-block" data-lang="bash">
+# Sur le nœud manager, lister tous les réseaux
+docker network ls
+</div><p id="-a5r6wx_26">Vous obtiendrez une sortie similaire &agrave; :</p><div class="code-block" data-lang="none">
+NETWORK ID     NAME              DRIVER    SCOPE
+a1b2c3d4e5f6   bridge            bridge    local
+f6e5d4c3b2a1   docker_gwbridge   bridge    local
+9a8b7c6d5e4f   host              host      local
+1f2e3d4c5b6a   ingress           overlay   swarm
+7b8c9d0e1f2a   none              null      local
+</div><p id="-a5r6wx_28">Remarquez deux r&eacute;seaux sp&eacute;cifiques au mode Swarm : <code class="code" id="-a5r6wx_29">ingress</code> (le r&eacute;seau overlay par d&eacute;faut pour le routage mesh) et <code class="code" id="-a5r6wx_30">docker_gwbridge</code> (le bridge qui connecte les r&eacute;seaux overlay au r&eacute;seau physique du n&oelig;ud).</p></section></section><section class="chapter"><h3 id="cr-ation-d-un-r-seau-overlay" data-toc="cr-ation-d-un-r-seau-overlay">Cr&eacute;ation d'un r&eacute;seau overlay</h3><p id="-a5r6wx_31">Comment cr&eacute;er votre propre r&eacute;seau overlay pour isoler la communication entre vos services ? C'est plus simple que vous ne le pensez, et c'est une pratique essentielle pour toute architecture micro-services en production.</p><p id="-a5r6wx_32">Par d&eacute;faut, quand vous d&eacute;ployez une stack Swarm, Docker utilise le r&eacute;seau <code class="code" id="-a5r6wx_41">ingress</code> pour le routage externe. Mais pour la communication <span class="emphasis" id="-a5r6wx_42">interne</span> entre vos services, vous devez cr&eacute;er des r&eacute;seaux overlay d&eacute;di&eacute;s. Cela vous donne deux avantages majeurs : l'isolation (seuls les services attach&eacute;s au r&eacute;seau peuvent communiquer) et la clart&eacute; architecturale (vous d&eacute;finissez explicitement quels services peuvent se parler).</p><p id="-a5r6wx_33">La cr&eacute;ation d'un r&eacute;seau overlay se fait avec une commande simple :</p><div class="code-block" data-lang="bash">
+# Créer un réseau overlay
+docker network create \
+  --driver overlay \
+  --subnet 10.0.10.0/24 \
+  my-app-network
+</div><p id="-a5r6wx_35">Le param&egrave;tre <code class="code" id="-a5r6wx_43">--subnet</code> est optionnel : si vous ne le sp&eacute;cifiez pas, Docker attribue automatiquement un sous-r&eacute;seau. Cependant, le d&eacute;finir explicitement est une bonne pratique quand vous g&eacute;rez plusieurs r&eacute;seaux overlay pour &eacute;viter les conflits d'adresses.</p><p id="-a5r6wx_36">Un point important &agrave; comprendre : un r&eacute;seau overlay n'est r&eacute;ellement instanci&eacute; sur un n&oelig;ud worker que lorsqu'un service connect&eacute; &agrave; ce r&eacute;seau y est planifi&eacute;. Si aucun conteneur n'utilise le r&eacute;seau sur <code class="code" id="-a5r6wx_44">worker-2</code>, le r&eacute;seau n'y existe pas encore physiquement. C'est une optimisation de Swarm.</p><p id="-a5r6wx_37">Dans un fichier Compose pour stack, vous d&eacute;clarez vos r&eacute;seaux dans la section <code class="code" id="-a5r6wx_45">networks</code>:</p><div class="code-block" data-lang="yaml">
+# docker-compose.yml
+version: &quot;3.8&quot;
+
+services:
+  api:
+    image: my-api:1.0
+    networks:
+      - backend
+
+  frontend:
+    image: my-front:1.0
+    networks:
+      - backend
+    ports:
+      - &quot;80:80&quot;
+
+  db:
+    image: postgres:16
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: overlay
+</div><section class="chapter"><h4 id="exemple-creation-overlay" data-toc="exemple-creation-overlay">Exemple pratique</h4><p id="-a5r6wx_46">Mettons en place un r&eacute;seau overlay d&eacute;di&eacute; et v&eacute;rifions son fonctionnement sur notre cluster de 3 n&oelig;uds :</p><div class="code-block" data-lang="bash">
+# Sur le manager : créer le réseau overlay
+docker network create \
+  --driver overlay \
+  --attachable \
+  test-overlay
+
+# Déployer deux services sur ce réseau
+docker service create \
+  --name web \
+  --network test-overlay \
+  --replicas 2 \
+  nginx:alpine
+
+docker service create \
+  --name api \
+  --network test-overlay \
+  --replicas 2 \
+  httpd:alpine
+
+# Vérifier que les services sont sur le réseau
+docker network inspect test-overlay \
+  --format '{{range .Containers}}{{.Name}} {{end}}'
+</div><p id="-a5r6wx_48">Le flag <code class="code" id="-a5r6wx_49">--attachable</code> est utile en d&eacute;veloppement : il permet &agrave; des conteneurs standalone (non g&eacute;r&eacute;s par Swarm) de se connecter au r&eacute;seau overlay, ce qui facilite le d&eacute;bogage.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="-a5r6wx_50">Cr&eacute;ez un r&eacute;seau overlay nomm&eacute; <code class="code" id="-a5r6wx_52">app-net</code> avec le sous-r&eacute;seau <code class="code" id="-a5r6wx_53">10.0.20.0/24</code>. D&eacute;ployez ensuite un service <code class="code" id="-a5r6wx_54">web-test</code> (image <code class="code" id="-a5r6wx_55">nginx:alpine</code>, 2 r&eacute;plicas) et un service <code class="code" id="-a5r6wx_56">app-test</code> (image <code class="code" id="-a5r6wx_57">httpd:alpine</code>, 1 r&eacute;plica) sur ce r&eacute;seau. V&eacute;rifiez que les deux services sont bien connect&eacute;s au r&eacute;seau en inspectant celui-ci.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="-a5r6wx_58">Voici la d&eacute;marche &eacute;tape par &eacute;tape :</p><ol class="list _decimal" id="-a5r6wx_59" type="1"><li class="list__item" id="-a5r6wx_67"><p id="-a5r6wx_68"><span class="control" id="-a5r6wx_69">Cr&eacute;er le r&eacute;seau overlay</span> avec le sous-r&eacute;seau sp&eacute;cifi&eacute; :</p></li></ol><div class="code-block" data-lang="bash">
+docker network create \
+  --driver overlay \
+  --subnet 10.0.20.0/24 \
+  app-net
+</div><ol class="list _decimal" id="-a5r6wx_61" type="1" start="2"><li class="list__item" id="-a5r6wx_70"><p id="-a5r6wx_71"><span class="control" id="-a5r6wx_72">D&eacute;ployer les deux services</span> sur ce r&eacute;seau :</p></li></ol><div class="code-block" data-lang="bash">
+docker service create \
+  --name web-test \
+  --network app-net \
+  --replicas 2 \
+  nginx:alpine
+
+docker service create \
+  --name app-test \
+  --network app-net \
+  --replicas 1 \
+  httpd:alpine
+</div><ol class="list _decimal" id="-a5r6wx_63" type="1" start="3"><li class="list__item" id="-a5r6wx_73"><p id="-a5r6wx_74"><span class="control" id="-a5r6wx_75">V&eacute;rifier la connexion</span> au r&eacute;seau :</p></li></ol><div class="code-block" data-lang="bash">
+docker network inspect app-net \
+  --format '{{json .Containers}}' | python3 -m json.tool
+</div><p id="-a5r6wx_65">Vous devriez voir les conteneurs des deux services list&eacute;s. Notez que seuls les conteneurs pr&eacute;sents sur le n&oelig;ud manager apparaissent dans l'inspection locale. Pour voir tous les conteneurs du r&eacute;seau, vous pouvez inspecter le service directement :</p><div class="code-block" data-lang="bash">
+docker service inspect web-test \
+  --format '{{json .Spec.TaskTemplate.Networks}}'
+</div></div></div></section></section></section><section class="chapter"><h3 id="service-discovery-la-r-solution-dns-interne" data-toc="service-discovery-la-r-solution-dns-interne">Service discovery : la r&eacute;solution DNS interne</h3><p id="-a5r6wx_76">Vous venez de connecter deux services au m&ecirc;me r&eacute;seau overlay. Mais comment le frontend sait-il &agrave; quelle adresse IP joindre l'API, sachant que ces adresses changent &agrave; chaque red&eacute;ploiement ? La r&eacute;ponse est le service discovery int&eacute;gr&eacute; de Docker Swarm.</p><p id="-a5r6wx_77">Imaginez un annuaire t&eacute;l&eacute;phonique automatique dans une entreprise. Vous ne composez pas le num&eacute;ro direct de votre coll&egrave;gue (qui peut changer de bureau), vous appelez simplement &quot;Service Comptabilit&eacute;&quot; et le standard vous connecte automatiquement &agrave; un membre disponible. Docker Swarm fonctionne de la m&ecirc;me mani&egrave;re : chaque service est enregistr&eacute; dans un DNS interne, et vous pouvez le joindre simplement par son nom.</p><p id="-a5r6wx_78">Concr&egrave;tement, quand vous cr&eacute;ez un service nomm&eacute; <code class="code" id="-a5r6wx_86">api</code> sur un r&eacute;seau overlay, Docker enregistre automatiquement une entr&eacute;e DNS <code class="code" id="-a5r6wx_87">api</code> qui r&eacute;sout vers une adresse IP virtuelle (VIP). Cette VIP distribue ensuite le trafic entre tous les r&eacute;plicas du service gr&acirc;ce &agrave; un load balancer int&eacute;gr&eacute; bas&eacute; sur IPVS.</p><div class="code-block" data-lang="none">
+┌──────────────────────────────────────────────┐
+│           Réseau overlay &quot;backend&quot;           │
+│                                              │
+│  frontend ──DNS──▶ &quot;api&quot; ──▶ VIP 10.0.1.5   │
+│                              │               │
+│                    ┌─────────┼─────────┐     │
+│                    ▼         ▼         ▼     │
+│                 api.1     api.2     api.3    │
+│               (worker1) (worker2) (worker1)  │
+└──────────────────────────────────────────────┘
+</div><p id="-a5r6wx_80">Pour v&eacute;rifier le fonctionnement du DNS interne, vous pouvez ex&eacute;cuter des commandes depuis l'int&eacute;rieur d'un conteneur :</p><div class="code-block" data-lang="bash">
+# Entrer dans un conteneur du service frontend
+docker exec -it $(docker ps -q \
+  -f name=frontend) sh
+
+# Résoudre le nom du service API
+nslookup api
+
+# Tester la connectivité
+wget -qO- http://api:8080/health
+</div><p id="-a5r6wx_82">Il existe aussi un mode DNS round-robin (DNSRR) comme alternative au mode VIP. En mode DNSRR, la requ&ecirc;te DNS renvoie directement la liste des adresses IP de tous les r&eacute;plicas, sans passer par une VIP. Ce mode est utile pour certains clients qui g&egrave;rent eux-m&ecirc;mes le load balancing :</p><div class="code-block" data-lang="bash">
+docker service create \
+  --name api \
+  --network backend \
+  --endpoint-mode dnsrr \
+  --replicas 3 \
+  my-api:1.0
+</div><section class="chapter"><h4 id="exemple-dns-discovery" data-toc="exemple-dns-discovery">Exemple pratique</h4><p id="-a5r6wx_88">V&eacute;rifions concr&egrave;tement la r&eacute;solution DNS entre deux services :</p><div class="code-block" data-lang="bash">
+# Créer un réseau et deux services
+docker network create --driver overlay demo-net
+
+docker service create \
+  --name server \
+  --network demo-net \
+  nginx:alpine
+
+docker service create \
+  --name client \
+  --network demo-net \
+  alpine sleep 3600
+
+# Attendre que les services démarrent
+sleep 10
+
+# Depuis le conteneur client, résoudre &quot;server&quot;
+docker exec $(docker ps -q -f name=client) \
+  nslookup server
+
+# Tester l'accès HTTP par nom de service
+docker exec $(docker ps -q -f name=client) \
+  wget -qO- http://server
+</div><p id="-a5r6wx_90">La r&eacute;solution DNS renverra l'adresse VIP du service <code class="code" id="-a5r6wx_91">server</code>, et la requ&ecirc;te HTTP sera automatiquement rout&eacute;e vers un r&eacute;plica disponible.</p></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="-a5r6wx_92">D&eacute;ployez trois services sur un m&ecirc;me r&eacute;seau overlay <code class="code" id="-a5r6wx_94">micro-net</code>: un service <code class="code" id="-a5r6wx_95">gateway</code> (nginx:alpine), un service <code class="code" id="-a5r6wx_96">users-api</code> (httpd:alpine, 2 r&eacute;plicas) et un service <code class="code" id="-a5r6wx_97">orders-api</code> (httpd:alpine, 2 r&eacute;plicas). Depuis un conteneur du service <code class="code" id="-a5r6wx_98">gateway</code>, v&eacute;rifiez que vous pouvez r&eacute;soudre les noms DNS des deux autres services et acc&eacute;der &agrave; leur port 80.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><ol class="list _decimal" id="-a5r6wx_99" type="1"><li class="list__item" id="-a5r6wx_105"><p id="-a5r6wx_106"><span class="control" id="-a5r6wx_107">Cr&eacute;er le r&eacute;seau et les services</span>:</p></li></ol><div class="code-block" data-lang="bash">
+docker network create --driver overlay micro-net
+
+docker service create \
+  --name gateway \
+  --network micro-net \
+  nginx:alpine
+
+docker service create \
+  --name users-api \
+  --network micro-net \
+  --replicas 2 \
+  httpd:alpine
+
+docker service create \
+  --name orders-api \
+  --network micro-net \
+  --replicas 2 \
+  httpd:alpine
+</div><ol class="list _decimal" id="-a5r6wx_101" type="1" start="2"><li class="list__item" id="-a5r6wx_108"><p id="-a5r6wx_109"><span class="control" id="-a5r6wx_110">V&eacute;rifier la r&eacute;solution DNS</span> depuis le gateway :</p></li></ol><div class="code-block" data-lang="bash">
+# Identifier un conteneur du service gateway
+GATEWAY_ID=$(docker ps -q -f name=gateway)
+
+# Résoudre les noms DNS
+docker exec $GATEWAY_ID nslookup users-api
+docker exec $GATEWAY_ID nslookup orders-api
+
+# Tester la connectivité HTTP
+docker exec $GATEWAY_ID \
+  wget -qO- http://users-api
+docker exec $GATEWAY_ID \
+  wget -qO- http://orders-api
+</div><p id="-a5r6wx_103">Les deux commandes <code class="code" id="-a5r6wx_111">nslookup</code> doivent renvoyer des adresses IP (VIP) dans le sous-r&eacute;seau du r&eacute;seau overlay. Les commandes <code class="code" id="-a5r6wx_112">wget</code> doivent renvoyer le contenu HTML par d&eacute;faut de chaque service.</p><p id="-a5r6wx_104"><span class="control" id="-a5r6wx_113">Point important</span>: vous n'avez jamais sp&eacute;cifi&eacute; d'adresse IP. Le DNS interne de Swarm a tout g&eacute;r&eacute; automatiquement. Si vous recr&eacute;ez un service avec le m&ecirc;me nom, l'entr&eacute;e DNS sera mise &agrave; jour sans intervention de votre part.</p></div></div></section></section></section><section class="chapter"><h3 id="r-seau-overlay-chiffr" data-toc="r-seau-overlay-chiffr">R&eacute;seau overlay chiffr&eacute;</h3><p id="-a5r6wx_114">Les donn&eacute;es qui transitent sur un r&eacute;seau overlay traversent le r&eacute;seau physique entre les n&oelig;uds. Par d&eacute;faut, ces donn&eacute;es ne sont pas chiffr&eacute;es. Dans un environnement de production, surtout si vos n&oelig;uds communiquent via un r&eacute;seau non s&eacute;curis&eacute;, le chiffrement du trafic overlay est une mesure de s&eacute;curit&eacute; importante.</p><p id="-a5r6wx_115">Docker Swarm permet d'activer le chiffrement IPsec sur un r&eacute;seau overlay avec une simple option :</p><div class="code-block" data-lang="bash">
+docker network create \
+  --driver overlay \
+  --opt encrypted \
+  secure-net
+</div><p id="-a5r6wx_117">Avec cette option, tout le trafic de donn&eacute;es entre les n&oelig;uds sur ce r&eacute;seau est chiffr&eacute; via IPsec (protocole ESP). Le trafic de contr&ocirc;le du cluster Swarm (entre les managers) est d&eacute;j&agrave; chiffr&eacute; par d&eacute;faut avec TLS, mais le trafic de donn&eacute;es applicatives ne l'est que si vous activez cette option.</p><p id="-a5r6wx_118">En fichier Compose :</p><div class="code-block" data-lang="yaml">
+networks:
+  secure-backend:
+    driver: overlay
+    driver_opts:
+      encrypted: &quot;true&quot;
+</div><aside class="prompt" data-type="tip" data-title="" id="-a5r6wx_120"><p id="-a5r6wx_121"><span class="control" id="-a5r6wx_122">Note</span>: le chiffrement ajoute une surcharge en termes de performance (environ 10-15 % de latence suppl&eacute;mentaire selon la charge). Activez-le quand la s&eacute;curit&eacute; des donn&eacute;es en transit est critique, mais &eacute;valuez l'impact sur les performances dans votre contexte.</p></aside></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-a5r6wx_123">Vous travaillez sur une application compos&eacute;e de trois micro-services : un service <code class="code" id="-a5r6wx_127">web-app</code> (frontend), un service <code class="code" id="-a5r6wx_128">api-server</code> (backend) et un service <code class="code" id="-a5r6wx_129">database</code> (PostgreSQL). Votre mission est de concevoir l'architecture r&eacute;seau overlay de cette application en respectant les contraintes suivantes :</p><ul class="list _bullet" id="-a5r6wx_124"><li class="list__item" id="-a5r6wx_130"><p id="-a5r6wx_135">Le frontend et le backend doivent pouvoir communiquer entre eux</p></li><li class="list__item" id="-a5r6wx_131"><p id="-a5r6wx_136">Le backend doit pouvoir communiquer avec la base de donn&eacute;es</p></li><li class="list__item" id="-a5r6wx_132"><p id="-a5r6wx_137">Le frontend ne doit <span class="control" id="-a5r6wx_138">pas</span> pouvoir communiquer directement avec la base de donn&eacute;es</p></li><li class="list__item" id="-a5r6wx_133"><p id="-a5r6wx_139">Le trafic entre le backend et la base de donn&eacute;es doit &ecirc;tre chiffr&eacute;</p></li><li class="list__item" id="-a5r6wx_134"><p id="-a5r6wx_140">Le frontend doit &ecirc;tre accessible depuis l'ext&eacute;rieur sur le port 80</p></li></ul><p id="-a5r6wx_125">Cr&eacute;ez les r&eacute;seaux overlay n&eacute;cessaires et d&eacute;ployez les trois services avec la configuration r&eacute;seau appropri&eacute;e.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="-a5r6wx_141">Pour isoler la base de donn&eacute;es du frontend tout en permettant au backend de communiquer avec les deux, nous avons besoin de <span class="control" id="-a5r6wx_149">deux r&eacute;seaux overlay</span>:</p><ul class="list _bullet" id="-a5r6wx_142"><li class="list__item" id="-a5r6wx_150"><p id="-a5r6wx_152"><code class="code" id="-a5r6wx_153">frontend-net</code>: relie le frontend et le backend</p></li><li class="list__item" id="-a5r6wx_151"><p id="-a5r6wx_154"><code class="code" id="-a5r6wx_155">backend-net</code>: relie le backend et la base de donn&eacute;es (chiffr&eacute;)</p></li></ul><p id="-a5r6wx_143">Le backend est connect&eacute; aux deux r&eacute;seaux, servant de pont contr&ocirc;l&eacute;.</p><div class="code-block" data-lang="none">
+┌───────────────────────────────────────────────┐
+│              frontend-net (overlay)            │
+│  ┌──────────┐         ┌──────────────┐        │
+│  │ web-app  │◄───────►│  api-server  │        │
+│  │ :80      │  DNS    │              │        │
+│  └──────────┘         └──────┬───────┘        │
+└──────────────────────────────┼────────────────┘
+                               │
+┌──────────────────────────────┼────────────────┐
+│        backend-net (overlay, chiffré)         │
+│                       ┌──────┴───────┐        │
+│                       │  api-server  │        │
+│                       │              │        │
+│                       └──────┬───────┘        │
+│                              │ DNS            │
+│                       ┌──────┴───────┐        │
+│                       │   database   │        │
+│                       │  PostgreSQL  │        │
+│                       └──────────────┘        │
+└───────────────────────────────────────────────┘
+</div><p id="-a5r6wx_145">Voici les commandes :</p><div class="code-block" data-lang="bash">
+# Créer les deux réseaux overlay
+docker network create \
+  --driver overlay \
+  frontend-net
+
+docker network create \
+  --driver overlay \
+  --opt encrypted \
+  backend-net
+
+# Déployer la base de données (backend-net uniquement)
+docker service create \
+  --name database \
+  --network backend-net \
+  -e POSTGRES_PASSWORD=secret \
+  postgres:16-alpine
+
+# Déployer l'API (les deux réseaux)
+docker service create \
+  --name api-server \
+  --network frontend-net \
+  --network backend-net \
+  --replicas 2 \
+  httpd:alpine
+
+# Déployer le frontend (frontend-net + port)
+docker service create \
+  --name web-app \
+  --network frontend-net \
+  --publish 80:80 \
+  nginx:alpine
+</div><p id="-a5r6wx_147"><span class="control" id="-a5r6wx_156">V&eacute;rification</span>: depuis un conteneur <code class="code" id="-a5r6wx_157">web-app</code>, la r&eacute;solution de <code class="code" id="-a5r6wx_158">database</code> doit &eacute;chouer (pas sur le m&ecirc;me r&eacute;seau), tandis que la r&eacute;solution de <code class="code" id="-a5r6wx_159">api-server</code> doit fonctionner. Depuis un conteneur <code class="code" id="-a5r6wx_160">api-server</code>, les deux r&eacute;solutions doivent fonctionner.</p><div class="code-block" data-lang="bash">
+# Test depuis web-app (doit échouer pour database)
+docker exec $(docker ps -q -f name=web-app) \
+  nslookup database
+# -&gt; ** server can't find database: NXDOMAIN
+
+# Test depuis api-server (doit réussir pour les deux)
+docker exec $(docker ps -q -f name=api-server) \
+  nslookup database
+# -&gt; Name: database  Address: 10.0.x.x
+</div></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-a5r6wx_161">Dans cette partie, vous avez d&eacute;couvert comment le r&eacute;seau overlay permet &agrave; des conteneurs r&eacute;partis sur diff&eacute;rents n&oelig;uds de communiquer comme s'ils &eacute;taient sur le m&ecirc;me r&eacute;seau local. Vous avez appris &agrave; cr&eacute;er des r&eacute;seaux overlay d&eacute;di&eacute;s, &agrave; exploiter le service discovery DNS int&eacute;gr&eacute; de Swarm pour r&eacute;soudre les noms de services en adresses IP virtuelles, et &agrave; chiffrer le trafic inter-n&oelig;uds avec l'option <code class="code" id="-a5r6wx_162">encrypted</code>. Vous avez &eacute;galement vu comment utiliser plusieurs r&eacute;seaux overlay pour segmenter les communications et isoler les services sensibles comme les bases de donn&eacute;es. Ces fondamentaux r&eacute;seau sont la colonne vert&eacute;brale de toute architecture micro-services sur Swarm.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-05-00.html" class="navigation-links__prev">Docker Swarm : r&eacute;seau, volumes et s&eacute;curit&eacute;</a><a href="module-05-02.html" class="navigation-links__next">Routage mesh (ingress)</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

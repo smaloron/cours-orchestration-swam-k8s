@@ -1,0 +1,380 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:31.937636"><title>Mise &agrave; jour du cluster et maintenance | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Mise &agrave; jour du cluster et maintenance | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-06-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Mise &agrave; jour du cluster et maintenance | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-06-03.html#webpage",
+    "url": "writerside-documentation/module-06-03.html",
+    "name": "Mise &agrave; jour du cluster et maintenance | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-06-03" data-main-title="Mise à jour du cluster et maintenance" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-06-00.md|Docker Swarm : monitoring, maintenance et projet fil rouge"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-06-03" id="module-06-03.md">Mise à jour du cluster et maintenance</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="z4ioda6_6">Un cluster en production n'est pas un syst&egrave;me fig&eacute;. Les images applicatives &eacute;voluent, des correctifs de s&eacute;curit&eacute; doivent &ecirc;tre appliqu&eacute;s, et les ressources inutilis&eacute;es s'accumulent avec le temps. La maintenance est une activit&eacute; continue qui, si elle est n&eacute;glig&eacute;e, peut transformer un cluster performant en un syst&egrave;me fragile et impr&eacute;visible.</p><p id="z4ioda6_7">Pensez &agrave; l'entretien d'un immeuble. M&ecirc;me si tout fonctionne parfaitement &agrave; la livraison, il faut r&eacute;guli&egrave;rement v&eacute;rifier la plomberie, repeindre les fa&ccedil;ades, nettoyer les parties communes et mettre aux normes les installations &eacute;lectriques. Un immeuble mal entretenu finit par poser des probl&egrave;mes bien plus co&ucirc;teux que la maintenance r&eacute;guli&egrave;re aurait pu pr&eacute;venir. Un cluster Docker Swarm suit la m&ecirc;me logique : la maintenance proactive &eacute;vite les incidents majeurs.</p><p id="z4ioda6_8">Dans cette partie, vous apprendrez les proc&eacute;dures de maintenance essentielles : mise &agrave; jour de Docker Engine sur un noeud sans interruption de service, d&eacute;ploiement de nouvelles versions applicatives en rolling update, nettoyage des ressources obsol&egrave;tes, et sauvegarde de l'&eacute;tat du cluster.</p><section class="chapter"><h3 id="mise-jour-d-un-noeud-sans-interruption" data-toc="mise-jour-d-un-noeud-sans-interruption">Mise &agrave; jour d'un noeud sans interruption</h3><p id="z4ioda6_12">Comment mettre &agrave; jour Docker Engine sur un noeud de production sans interrompre les services ? Si vous red&eacute;marrez brutalement un serveur pour appliquer une mise &agrave; jour, tous les conteneurs qui y tournent seront arr&ecirc;t&eacute;s. Les utilisateurs subiront une coupure, m&ecirc;me br&egrave;ve.</p><p id="z4ioda6_13">La proc&eacute;dure recommand&eacute;e repose sur trois &eacute;tapes que vous avez d&eacute;j&agrave; crois&eacute;es individuellement dans les modules pr&eacute;c&eacute;dents. Ici, vous les combinez dans un workflow coh&eacute;rent :</p><ol class="list _decimal" id="z4ioda6_14" type="1"><li class="list__item" id="z4ioda6_21"><p id="z4ioda6_24"><span class="control" id="z4ioda6_25">Drain</span>: retirer le noeud du pool de t&acirc;ches actives. Swarm redistribue les conteneurs du noeud vers les autres noeuds.</p></li><li class="list__item" id="z4ioda6_22"><p id="z4ioda6_26"><span class="control" id="z4ioda6_27">Mise &agrave; jour</span>: appliquer les mises &agrave; jour syst&egrave;me et Docker sur le noeud vid&eacute;, en toute s&eacute;curit&eacute;.</p></li><li class="list__item" id="z4ioda6_23"><p id="z4ioda6_28"><span class="control" id="z4ioda6_29">R&eacute;activation</span>: remettre le noeud en service. Swarm peut &agrave; nouveau lui confier des t&acirc;ches.</p></li></ol><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="529px" preserveAspectRatio="none" style="width:601px;height:529px;" version="1.1" viewBox="0 0 601 529" width="601px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="Verdana" font-size="22" font-weight="bold" lengthAdjust="spacing" textLength="461" x="68.75" y="37.1182">Proc&#233;dure de mise &#224; jour d'un noeud</text><rect fill="#FFFFFF" height="21.876" style="stroke:#FFFFFF;stroke-width:1.0;" width="578.5" x="10" y="55.0166"/><ellipse cx="96.5" cy="91.8926" fill="#FFFFFF" rx="10" ry="10" style="stroke:#000000;stroke-width:1.0;"/><path d="M187.5,118.3853 L187.5,135.1846 L167.5,139.1846 L187.5,143.1846 L187.5,159.9839 A0,0 0 0 0 187.5,159.9839 L399.5,159.9839 A0,0 0 0 0 399.5,159.9839 L399.5,128.3853 L389.5,118.3853 L187.5,118.3853 A0,0 0 0 0 187.5,118.3853 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M389.5,118.3853 L389.5,128.3853 L399.5,128.3853 L389.5,118.3853 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="132" x="193.5" y="136.4551">docker node update</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="191" x="193.5" y="152.2544">--availability drain &lt;noeud&gt;</text><rect fill="#FFFFFF" height="34.584" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="142" x="25.5" y="121.8926"/><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="122" x="35.5" y="143.957">Drain du noeud cible</text><path d="M181.5,369.3965 L181.5,386.1958 L161.5,390.1958 L181.5,394.1958 L181.5,410.9951 A0,0 0 0 0 181.5,410.9951 L399.5,410.9951 A0,0 0 0 0 399.5,410.9951 L399.5,379.3965 L389.5,369.3965 L181.5,369.3965 A0,0 0 0 0 181.5,369.3965 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M389.5,369.3965 L389.5,379.3965 L399.5,379.3965 L389.5,369.3965 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="132" x="187.5" y="387.4663">docker node update</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="197" x="187.5" y="403.2656">--availability active &lt;noeud&gt;</text><rect fill="#FFFFFF" height="34.584" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="130" x="31.5" y="372.9038"/><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="110" x="41.5" y="394.9683">R&#233;activer le noeud</text><path d="M197,434.7798 L197,451.5791 L177,455.5791 L197,459.5791 L197,476.3784 A0,0 0 0 0 197,476.3784 L366,476.3784 A0,0 0 0 0 366,476.3784 L366,444.7798 L356,434.7798 L197,434.7798 A0,0 0 0 0 197,434.7798 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M356,434.7798 L356,444.7798 L366,444.7798 L356,434.7798 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="148" x="203" y="452.8496">docker service update</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="121" x="203" y="468.6489">--force &lt;service&gt;</text><rect fill="#FFFFFF" height="49.168" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="161" x="16" y="430.9951"/><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="141" x="26" y="453.0596">R&#233;&#233;quilibrer les services</text><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="65" x="26" y="467.6436">(optionnel)</text><ellipse cx="96.5" cy="511.1631" fill="none" rx="11" ry="11" style="stroke:#000000;stroke-width:1.0;"/><ellipse cx="96.5" cy="511.1631" fill="#FFFFFF" rx="6" ry="6" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="10" x2="10" y1="55.0166" y2="522.1631"/><rect fill="#FFFFFF" height="49.168" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="169" x="412" y="179.9839"/><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="149" x="422" y="202.0483">Attendre la redistribution</text><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="63" x="422" y="216.6323">des t&#226;ches</text><rect fill="#FFFFFF" height="49.168" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="172" x="410.5" y="249.1519"/><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="152" x="420.5" y="271.2163">Appliquer les mises &#224; jour</text><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="111" x="420.5" y="285.8003">syst&#232;me et Docker</text><rect fill="#FFFFFF" height="34.584" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="169" x="412" y="318.3198"/><text fill="#000000" font-family="Verdana" font-size="12" lengthAdjust="spacing" textLength="149" x="422" y="340.3843">Red&#233;marrer si n&#233;cessaire</text><line style="stroke:#000000;stroke-width:1.0;" x1="404.5" x2="404.5" y1="55.0166" y2="522.1631"/><line style="stroke:#000000;stroke-width:1.0;" x1="586.5" x2="586.5" y1="55.0166" y2="522.1631"/><line style="stroke:#000000;stroke-width:1.0;" x1="96.5" x2="96.5" y1="101.8926" y2="121.8926"/><polygon fill="#000000" points="92.5,111.8926,96.5,121.8926,100.5,111.8926,96.5,115.8926" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="96.5" x2="96.5" y1="407.4878" y2="430.9951"/><polygon fill="#000000" points="92.5,420.9951,96.5,430.9951,100.5,420.9951,96.5,424.9951" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="96.5" x2="96.5" y1="480.1631" y2="500.1631"/><polygon fill="#000000" points="92.5,490.1631,96.5,500.1631,100.5,490.1631,96.5,494.1631" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="496.5" x2="496.5" y1="229.1519" y2="249.1519"/><polygon fill="#000000" points="492.5,239.1519,496.5,249.1519,500.5,239.1519,496.5,243.1519" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="496.5" x2="496.5" y1="298.3198" y2="318.3198"/><polygon fill="#000000" points="492.5,308.3198,496.5,318.3198,500.5,308.3198,496.5,312.3198" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="96.5" x2="96.5" y1="156.4766" y2="164.9839"/><line style="stroke:#000000;stroke-width:1.0;" x1="96.5" x2="496.5" y1="164.9839" y2="164.9839"/><line style="stroke:#000000;stroke-width:1.0;" x1="496.5" x2="496.5" y1="164.9839" y2="179.9839"/><polygon fill="#000000" points="492.5,169.9839,496.5,179.9839,500.5,169.9839,496.5,173.9839" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="496.5" x2="496.5" y1="352.9038" y2="357.9038"/><line style="stroke:#000000;stroke-width:1.0;" x1="496.5" x2="96.5" y1="357.9038" y2="357.9038"/><line style="stroke:#000000;stroke-width:1.0;" x1="96.5" x2="96.5" y1="357.9038" y2="372.9038"/><polygon fill="#000000" points="92.5,362.9038,96.5,372.9038,100.5,362.9038,96.5,366.9038" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="18" lengthAdjust="spacing" textLength="78" x="168.25" y="73.1133">Manager</text><text fill="#000000" font-family="Verdana" font-size="18" lengthAdjust="spacing" textLength="104" x="443.5" y="73.1133">Noeud cible</text><!--SRC=[dP11JWCn34NtEOLP0Gikq5P8Y6v1gEjkCXFJccQSgUDKgjJ385RCEN8nt6aHbM35rlvvtozNkiOEeO-UsEKDSU_5Tz3uThEIL3WyffW4L3ndMo6hSqeQ4LuajNK8HH02GaSPeRx3Moe2uRemSC8Id3iyUVOhb8FBwaNTP2vM1Q6S0j1I4t7gE2c2q6gj3Y2aTeDY0GENFdX56zxT-Psdw1kAf7i88sOsGkuTSe0ZmlgUVx07DtbGjPtT63q81iegr1Ibn4iEc47hHxl6FBLatqVQ5kkDDZ_wv6-X9UTzrlff7uKAy_4wUx70K8VEYzYRJC1rQ35dJs8-5zwJHHrygxGRqIVjVmYV4B-DZ_WwR8kb6ZbVdr5sPCSi-IRrHrd6UFjtvpbwMVkQn0Qpy-QYAclglm00]--></g></svg></div><p id="z4ioda6_16">Voici la s&eacute;quence compl&egrave;te de commandes :</p><div class="code-block" data-lang="bash">
+# Étape 1 : Drain du noeud
+docker node update --availability drain worker1
+
+# Vérifier que les tâches ont été redistribuées
+docker node ps worker1
+# Toutes les tâches doivent être &quot;Shutdown&quot;
+
+# Étape 2 : Mise à jour sur le noeud
+# (se connecter au noeud)
+multipass shell worker1
+
+# Mettre à jour le système
+sudo apt-get update &amp;&amp; sudo apt-get upgrade -y
+
+# Mettre à jour Docker
+sudo apt-get install --only-upgrade docker-ce \
+  docker-ce-cli containerd.io -y
+
+# Vérifier la version
+docker --version
+
+# Redémarrer Docker si nécessaire
+sudo systemctl restart docker
+
+# Étape 3 : Réactivation
+# (depuis le manager)
+docker node update --availability active worker1
+
+# Vérifier le statut
+docker node ls
+# worker1 doit être &quot;Ready&quot; et &quot;Active&quot;
+
+# Rééquilibrer si nécessaire
+docker service update --force web-test
+</div><p id="z4ioda6_18">Un point de vigilance : apr&egrave;s le drain, attendez que toutes les t&acirc;ches soient effectivement redistribu&eacute;es avant de lancer la mise &agrave; jour. Vous pouvez v&eacute;rifier avec <code class="code" id="z4ioda6_30">docker service ps &lt;service&gt; --filter desired-state=running</code> que toutes les t&acirc;ches actives tournent sur d'autres noeuds.</p><section class="chapter"><h4 id="exemple-pratique-maj-noeud" data-toc="exemple-pratique-maj-noeud">Exemple pratique</h4><p id="z4ioda6_31">Proc&eacute;dons &agrave; une mise &agrave; jour simul&eacute;e de <code class="code" id="z4ioda6_34">worker2</code>. L'objectif est de v&eacute;rifier que le service reste disponible &agrave; chaque &eacute;tape :</p><div class="code-block" data-lang="bash">
+# Préparer un service de test
+docker service create \
+  --name maint-test \
+  --replicas 6 \
+  --publish 8083:80 \
+  nginx:alpine
+
+# Vérifier la répartition
+docker service ps maint-test \
+  --filter desired-state=running
+
+# Drain de worker2
+docker node update --availability drain worker2
+
+# Attendre la redistribution (10-15 secondes)
+sleep 15
+
+# Vérifier : aucune tâche active sur worker2
+docker node ps worker2
+
+# Tester que le service répond toujours
+curl http://&lt;ip-manager&gt;:8083
+# Le service doit répondre normalement
+
+# Simuler la mise à jour
+multipass shell worker2
+sudo apt-get update
+# (pas de vraie mise à jour nécessaire ici)
+exit
+
+# Réactiver worker2
+docker node update --availability active worker2
+
+# Forcer le rééquilibrage
+docker service update --force maint-test
+
+# Vérifier la répartition finale
+docker service ps maint-test \
+  --filter desired-state=running
+</div><p id="z4ioda6_33">L'essentiel est de constater que le <code class="code" id="z4ioda6_35">curl</code> fonctionne pendant toute la proc&eacute;dure : le service n'a subi aucune interruption.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="z4ioda6_36">R&eacute;digez un script bash <code class="code" id="z4ioda6_38">maintenance-noeud.sh</code> qui automatise la proc&eacute;dure de maintenance d'un noeud. Le script doit prendre en param&egrave;tre le nom du noeud, le drainer, attendre 15 secondes, afficher la liste des t&acirc;ches actives sur le noeud (pour v&eacute;rifier qu'il est vide), puis demander confirmation avant de r&eacute;activer le noeud.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+#!/bin/bash
+# maintenance-noeud.sh
+# Usage : ./maintenance-noeud.sh &lt;nom-du-noeud&gt;
+
+NOEUD=$1
+
+if [ -z &quot;$NOEUD&quot; ]; then
+  echo &quot;Usage : $0 &lt;nom-du-noeud&gt;&quot;
+  exit 1
+fi
+
+echo &quot;=== Maintenance du noeud : $NOEUD ===&quot;
+
+# Étape 1 : Drain
+echo &quot;[1/4] Drain du noeud...&quot;
+docker node update --availability drain &quot;$NOEUD&quot;
+
+# Étape 2 : Attendre la redistribution
+echo &quot;[2/4] Attente de la redistribution&quot; \
+  &quot;(15 secondes)...&quot;
+sleep 15
+
+# Étape 3 : Vérifier que le noeud est vide
+echo &quot;[3/4] Tâches restantes sur $NOEUD :&quot;
+docker node ps &quot;$NOEUD&quot; \
+  --filter desired-state=running 2&gt;/dev/null
+
+TASKS=$(docker node ps &quot;$NOEUD&quot; \
+  --filter desired-state=running \
+  --format &quot;{{.ID}}&quot; 2&gt;/dev/null | wc -l)
+
+if [ &quot;$TASKS&quot; -gt 0 ]; then
+  echo &quot;ATTENTION : $TASKS tâches encore actives&quot;
+  echo &quot;Attente supplémentaire recommandée&quot;
+fi
+
+echo &quot;&quot;
+echo &quot;Le noeud est prêt pour la maintenance.&quot;
+echo &quot;Effectuez vos opérations sur le noeud.&quot;
+echo &quot;&quot;
+
+# Étape 4 : Réactivation
+read -p &quot;Réactiver le noeud ? (o/n) : &quot; REPONSE
+if [ &quot;$REPONSE&quot; = &quot;o&quot; ]; then
+  docker node update \
+    --availability active &quot;$NOEUD&quot;
+  echo &quot;Noeud $NOEUD réactivé.&quot;
+  echo &quot;Pensez à rééquilibrer vos services :&quot;
+  echo &quot;  docker service update --force &lt;service&gt;&quot;
+else
+  echo &quot;Le noeud reste en drain.&quot;
+  echo &quot;Réactivez-le manuellement avec :&quot;
+  echo &quot;  docker node update&quot; \
+    &quot;--availability active $NOEUD&quot;
+fi
+</div><p id="z4ioda6_40">Le script v&eacute;rifie qu'un argument est fourni, draine le noeud, attend la redistribution, v&eacute;rifie l'&eacute;tat du noeud et demande confirmation avant la r&eacute;activation. En production, vous pourriez ajouter des v&eacute;rifications suppl&eacute;mentaires : tester la connectivit&eacute; r&eacute;seau du noeud, v&eacute;rifier l'espace disque, ou envoyer une notification &agrave; l'&eacute;quipe.</p></div></div></section></section></section><section class="chapter"><h3 id="nettoyage-des-ressources" data-toc="nettoyage-des-ressources">Nettoyage des ressources</h3><p id="z4ioda6_41">Avec le temps, un cluster Docker accumule des ressources inutilis&eacute;es : images orphelines t&eacute;l&eacute;charg&eacute;es lors de mises &agrave; jour pr&eacute;c&eacute;dentes, conteneurs arr&ecirc;t&eacute;s, volumes non rattach&eacute;s, r&eacute;seaux abandonn&eacute;s. Ce &quot;bruit&quot; consomme de l'espace disque et peut cr&eacute;er de la confusion lors du diagnostic de probl&egrave;mes.</p><p id="z4ioda6_42">Avez-vous d&eacute;j&agrave; fait le m&eacute;nage dans un garage apr&egrave;s des ann&eacute;es d'accumulation ? Des outils rouill&eacute;s, des cartons jamais ouverts, des pi&egrave;ces d&eacute;tach&eacute;es pour une voiture que vous ne poss&eacute;dez plus. Le nettoyage d'un cluster Docker suit le m&ecirc;me principe : identifier ce qui n'est plus utile et le supprimer.</p><p id="z4ioda6_43">Docker fournit la commande <code class="code" id="z4ioda6_50">docker system prune</code> qui nettoie en une seule op&eacute;ration les conteneurs arr&ecirc;t&eacute;s, les r&eacute;seaux non utilis&eacute;s, les images orphelines et le cache de build.</p><div class="code-block" data-lang="bash">
+# Nettoyage standard (interactif)
+docker system prune
+
+# Nettoyage complet (inclut les images
+# non référencées par un conteneur)
+docker system prune -a
+
+# Nettoyage sans confirmation
+docker system prune -f
+
+# Voir l'espace utilisé avant nettoyage
+docker system df
+</div><p id="z4ioda6_45">La commande <code class="code" id="z4ioda6_51">docker system df</code> est particuli&egrave;rement utile pour &eacute;valuer l'espace disque consomm&eacute; avant de d&eacute;cider quoi nettoyer :</p><div class="code-block" data-lang="bash">
+docker system df
+# TYPE          TOTAL   ACTIVE   SIZE     RECLAIMABLE
+# Images        15      4        3.2GB    2.1GB (65%)
+# Containers    8       3        120MB    85MB (70%)
+# Local Volumes 6       2        1.5GB    900MB (60%)
+# Build Cache   0       0        0B       0B
+</div><p id="z4ioda6_47">Dans un cluster Swarm, le nettoyage doit &ecirc;tre effectu&eacute; sur <span class="control" id="z4ioda6_52">chaque noeud individuellement</span>. Il n'existe pas de commande centralis&eacute;e pour nettoyer tout le cluster d'un coup. Vous pouvez automatiser cela avec un script qui se connecte successivement &agrave; chaque noeud.</p><p id="z4ioda6_48">En production, planifiez un nettoyage r&eacute;gulier (hebdomadaire ou mensuel) via un CronJob ou un script de maintenance. Attention cependant &agrave; ne pas utiliser <code class="code" id="z4ioda6_53">prune -a</code> aveugl&eacute;ment : cette commande supprime toutes les images non utilis&eacute;es par un conteneur actif, ce qui inclut les images &quot;de secours&quot; que vous pourriez vouloir garder pour un rollback rapide.</p><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="z4ioda6_54">Connectez-vous successivement &agrave; chaque noeud de votre cluster et ex&eacute;cutez <code class="code" id="z4ioda6_56">docker system df</code> pour &eacute;valuer l'espace utilis&eacute;. Notez les r&eacute;sultats dans un tableau comparatif. Ensuite, effectuez un nettoyage standard (<code class="code" id="z4ioda6_57">docker system prune -f</code>) sur chaque noeud et comparez l'espace r&eacute;cup&eacute;r&eacute;.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# Pour chaque noeud du cluster
+for NODE in manager1 worker1 worker2; do
+  echo &quot;=== $NODE ===&quot;
+  multipass exec $NODE -- docker system df
+  echo &quot;&quot;
+done
+</div><p id="z4ioda6_59">Exemple de tableau comparatif avant nettoyage :</p><div class="table-wrapper"><table class="wide" id="z4ioda6_60"><thead><tr class="ijRowHead" id="z4ioda6_64"><th id="z4ioda6_68"><p>Noeud</p></th><th id="z4ioda6_69"><p>Images</p></th><th id="z4ioda6_70"><p>Conteneurs</p></th><th id="z4ioda6_71"><p>Volumes</p></th><th id="z4ioda6_72"><p>R&eacute;cup&eacute;rable</p></th></tr></thead><tbody><tr id="z4ioda6_65"><td id="z4ioda6_73"><p>manager1</p></td><td id="z4ioda6_74"><p>2.1 GB</p></td><td id="z4ioda6_75"><p>80 MB</p></td><td id="z4ioda6_76"><p>500 MB</p></td><td id="z4ioda6_77"><p>1.2 GB</p></td></tr><tr id="z4ioda6_66"><td id="z4ioda6_78"><p>worker1</p></td><td id="z4ioda6_79"><p>1.8 GB</p></td><td id="z4ioda6_80"><p>45 MB</p></td><td id="z4ioda6_81"><p>200 MB</p></td><td id="z4ioda6_82"><p>950 MB</p></td></tr><tr id="z4ioda6_67"><td id="z4ioda6_83"><p>worker2</p></td><td id="z4ioda6_84"><p>1.5 GB</p></td><td id="z4ioda6_85"><p>30 MB</p></td><td id="z4ioda6_86"><p>150 MB</p></td><td id="z4ioda6_87"><p>800 MB</p></td></tr></tbody></table></div><p id="z4ioda6_61">Nettoyage :</p><div class="code-block" data-lang="bash">
+for NODE in manager1 worker1 worker2; do
+  echo &quot;=== Nettoyage $NODE ===&quot;
+  multipass exec $NODE -- docker system prune -f
+  echo &quot;&quot;
+done
+</div><p id="z4ioda6_63">Apr&egrave;s nettoyage, relancez <code class="code" id="z4ioda6_88">docker system df</code> sur chaque noeud pour constater l'espace r&eacute;cup&eacute;r&eacute;. Les valeurs &quot;Reclaimable&quot; doivent avoir diminu&eacute; significativement.</p></div></div></section></section></section><section class="chapter"><h3 id="sauvegardes-du-cluster-swarm" data-toc="sauvegardes-du-cluster-swarm">Sauvegardes du cluster Swarm</h3><p id="z4ioda6_89">La perte de donn&eacute;es de configuration d'un cluster peut &ecirc;tre catastrophique. Imaginez que tous vos managers tombent simultan&eacute;ment et que le disque dur du dernier est corrompu. Sans sauvegarde, vous perdez la d&eacute;finition de tous vos services, r&eacute;seaux, secrets et configurations.</p><p id="z4ioda6_90">L'&eacute;tat du cluster Swarm (le Raft log) est stock&eacute; dans le r&eacute;pertoire <code class="code" id="z4ioda6_99">/var/lib/docker/swarm</code> sur chaque manager. Ce r&eacute;pertoire contient les certificats TLS, les tokens d'acc&egrave;s, et surtout le journal Raft qui enregistre toutes les d&eacute;cisions du cluster.</p><p id="z4ioda6_91">Pour sauvegarder cet &eacute;tat, il faut :</p><ol class="list _decimal" id="z4ioda6_92" type="1"><li class="list__item" id="z4ioda6_100"><p id="z4ioda6_103">Arr&ecirc;ter Docker sur le manager (pour garantir la coh&eacute;rence)</p></li><li class="list__item" id="z4ioda6_101"><p id="z4ioda6_104">Copier le r&eacute;pertoire <code class="code" id="z4ioda6_105">/var/lib/docker/swarm</code></p></li><li class="list__item" id="z4ioda6_102"><p id="z4ioda6_106">Red&eacute;marrer Docker</p></li></ol><div class="code-block" data-lang="bash">
+# Sur un noeud manager (PAS le leader
+# si possible, pour ne pas déclencher
+# d'élection inutile)
+
+# 1. Arrêter Docker
+sudo systemctl stop docker
+
+# 2. Sauvegarder le répertoire Swarm
+sudo tar czf /tmp/swarm-backup-$(date +%Y%m%d).tar.gz \
+  /var/lib/docker/swarm
+
+# 3. Redémarrer Docker
+sudo systemctl start docker
+
+# 4. Copier la sauvegarde vers la machine hôte
+# (depuis la machine hôte)
+multipass transfer manager1:/tmp/swarm-backup-*.tar.gz .
+</div><p id="z4ioda6_94">En production, automatisez cette sauvegarde avec un cron job et stockez les archives sur un support externe (NFS, S3, etc.). Testez r&eacute;guli&egrave;rement la restauration pour vous assurer que vos sauvegardes sont exploitables.</p><p id="z4ioda6_95">La restauration se fait en restaurant le r&eacute;pertoire <code class="code" id="z4ioda6_107">/var/lib/docker/swarm</code> sur un manager et en r&eacute;initialisant le cluster avec <code class="code" id="z4ioda6_108">docker swarm init --force-new-cluster</code>.</p><div class="code-block" data-lang="bash">
+# Sur un manager frais (Docker installé)
+
+# 1. Arrêter Docker
+sudo systemctl stop docker
+
+# 2. Restaurer la sauvegarde
+sudo tar xzf swarm-backup-20240115.tar.gz -C /
+
+# 3. Redémarrer Docker
+sudo systemctl start docker
+
+# 4. Réinitialiser le cluster
+docker swarm init --force-new-cluster \
+  --advertise-addr &lt;ip-du-manager&gt;
+</div><section class="chapter"><h4 id="exemple-pratique-sauvegarde" data-toc="exemple-pratique-sauvegarde">Exemple pratique</h4><p id="z4ioda6_109">Effectuons une sauvegarde compl&egrave;te de l'&eacute;tat du cluster, puis v&eacute;rifions que l'archive est exploitable :</p><div class="code-block" data-lang="bash">
+# Se connecter au manager
+multipass shell manager1
+
+# Vérifier l'état actuel du cluster
+docker service ls
+docker node ls
+
+# Arrêter Docker pour une sauvegarde cohérente
+sudo systemctl stop docker
+
+# Créer l'archive
+sudo tar czf \
+  /tmp/swarm-backup-$(date +%Y%m%d).tar.gz \
+  /var/lib/docker/swarm
+
+# Redémarrer Docker
+sudo systemctl start docker
+
+# Vérifier que le cluster est intact
+docker node ls
+docker service ls
+
+# Vérifier le contenu de l'archive
+tar tzf /tmp/swarm-backup-*.tar.gz | head -20
+
+# Copier vers la machine hôte
+exit
+multipass transfer \
+  manager1:/tmp/swarm-backup-*.tar.gz ./
+</div><p id="z4ioda6_111">L'archive contient les fichiers de configuration du Raft log, les certificats et les tokens. Ne la laissez jamais sur un support non s&eacute;curis&eacute; : elle contient des informations sensibles qui permettraient de prendre le contr&ocirc;le du cluster.</p></section><section class="chapter"><h4 id="exercice-3" data-toc="exercice-3">Exercice 3</h4><p id="z4ioda6_112">&Eacute;crivez un script <code class="code" id="z4ioda6_114">sauvegarde-swarm.sh</code> qui automatise la sauvegarde de l'&eacute;tat Swarm. Le script doit v&eacute;rifier que l'utilisateur est bien root, arr&ecirc;ter Docker, cr&eacute;er une archive dat&eacute;e dans <code class="code" id="z4ioda6_115">/opt/backups/</code>, red&eacute;marrer Docker, et afficher la taille de l'archive cr&eacute;&eacute;e.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-3" data-toc="correction-exercice-3">Correction exercice 3</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+#!/bin/bash
+# sauvegarde-swarm.sh
+# Usage : sudo ./sauvegarde-swarm.sh
+
+# Vérifier les droits root
+if [ &quot;$EUID&quot; -ne 0 ]; then
+  echo &quot;Erreur : ce script doit être&quot; \
+    &quot;exécuté en root&quot;
+  echo &quot;Usage : sudo $0&quot;
+  exit 1
+fi
+
+# Variables
+BACKUP_DIR=&quot;/opt/backups&quot;
+DATE=$(date +%Y%m%d-%H%M%S)
+BACKUP_FILE=&quot;$BACKUP_DIR/swarm-backup-$DATE.tar.gz&quot;
+SWARM_DIR=&quot;/var/lib/docker/swarm&quot;
+
+# Créer le répertoire de sauvegarde
+mkdir -p &quot;$BACKUP_DIR&quot;
+
+# Vérifier que le répertoire Swarm existe
+if [ ! -d &quot;$SWARM_DIR&quot; ]; then
+  echo &quot;Erreur : répertoire $SWARM_DIR introuvable&quot;
+  echo &quot;Ce noeud n'est peut-être pas un manager&quot;
+  exit 1
+fi
+
+echo &quot;=== Sauvegarde Swarm - $DATE ===&quot;
+
+# Arrêter Docker
+echo &quot;[1/4] Arrêt de Docker...&quot;
+systemctl stop docker
+
+# Créer l'archive
+echo &quot;[2/4] Création de l'archive...&quot;
+tar czf &quot;$BACKUP_FILE&quot; &quot;$SWARM_DIR&quot;
+
+# Redémarrer Docker
+echo &quot;[3/4] Redémarrage de Docker...&quot;
+systemctl start docker
+
+# Afficher le résultat
+echo &quot;[4/4] Sauvegarde terminée :&quot;
+ls -lh &quot;$BACKUP_FILE&quot;
+
+# Nettoyage : garder les 7 dernières sauvegardes
+echo &quot;&quot;
+echo &quot;Nettoyage des anciennes sauvegardes...&quot;
+ls -t &quot;$BACKUP_DIR&quot;/swarm-backup-*.tar.gz \
+  | tail -n +8 | xargs rm -f 2&gt;/dev/null
+
+echo &quot;Sauvegardes disponibles :&quot;
+ls -lh &quot;$BACKUP_DIR&quot;/swarm-backup-*.tar.gz
+</div><p id="z4ioda6_117">Le script inclut une rotation automatique qui conserve les 7 derni&egrave;res sauvegardes. C'est une bonne pratique pour &eacute;viter que les archives ne saturent le disque. En production, vous pourriez ajouter l'envoi de l'archive vers un stockage distant (NFS, S3) et une notification par email ou Slack en cas d'&eacute;chec.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="z4ioda6_118">Vous &ecirc;tes charg&eacute; de la maintenance mensuelle d'un cluster Swarm de production (1 manager, 2 workers). La proc&eacute;dure compl&egrave;te comprend les &eacute;tapes suivantes, &agrave; ex&eacute;cuter dans l'ordre :</p><ol class="list _decimal" id="z4ioda6_119" type="1"><li class="list__item" id="z4ioda6_122"><p id="z4ioda6_128">Effectuer une sauvegarde de l'&eacute;tat Swarm</p></li><li class="list__item" id="z4ioda6_123"><p id="z4ioda6_129">Nettoyer les ressources inutilis&eacute;es sur chaque noeud</p></li><li class="list__item" id="z4ioda6_124"><p id="z4ioda6_130">Mettre &agrave; jour le premier worker (drain, mise &agrave; jour simul&eacute;e, r&eacute;activation)</p></li><li class="list__item" id="z4ioda6_125"><p id="z4ioda6_131">V&eacute;rifier que les services sont intacts</p></li><li class="list__item" id="z4ioda6_126"><p id="z4ioda6_132">Mettre &agrave; jour le second worker de la m&ecirc;me mani&egrave;re</p></li><li class="list__item" id="z4ioda6_127"><p id="z4ioda6_133">V&eacute;rifier une derni&egrave;re fois l'&eacute;tat global du cluster</p></li></ol><p id="z4ioda6_120">Ex&eacute;cutez cette proc&eacute;dure compl&egrave;te sur votre cluster. &Agrave; chaque &eacute;tape, notez la commande utilis&eacute;e et la sortie obtenue. R&eacute;digez un compte-rendu de maintenance qui pourrait &ecirc;tre transmis &agrave; votre responsable.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# === COMPTE-RENDU DE MAINTENANCE ===
+# Date : [date du jour]
+# Cluster : 1 manager + 2 workers
+# Opérateur : [votre nom]
+
+# --- Étape 1 : Sauvegarde ---
+multipass shell manager1
+sudo systemctl stop docker
+sudo tar czf \
+  /tmp/swarm-backup-$(date +%Y%m%d).tar.gz \
+  /var/lib/docker/swarm
+sudo systemctl start docker
+
+# Vérification post-sauvegarde
+docker node ls
+docker service ls
+# Résultat : cluster opérationnel,
+# sauvegarde créée
+
+# --- Étape 2 : Nettoyage ---
+# Sur chaque noeud
+for NODE in manager1 worker1 worker2; do
+  echo &quot;=== Nettoyage $NODE ===&quot;
+  multipass exec $NODE -- docker system df
+  multipass exec $NODE -- docker system prune -f
+  multipass exec $NODE -- docker system df
+done
+# Résultat : X MB récupérés au total
+
+# --- Étape 3 : Mise à jour worker1 ---
+# Drain
+docker node update --availability drain worker1
+sleep 15
+docker node ps worker1
+# Vérification : aucune tâche active
+
+# Mise à jour simulée
+multipass shell worker1
+sudo apt-get update
+# (appliquer les mises à jour nécessaires)
+exit
+
+# Réactivation
+docker node update --availability active worker1
+docker service update --force maint-test
+# Résultat : worker1 mis à jour et réactivé
+
+# --- Étape 4 : Vérification intermédiaire ---
+docker node ls
+docker service ls
+docker service ps maint-test \
+  --filter desired-state=running
+# Résultat : tous les noeuds Ready,
+# services intacts
+
+# --- Étape 5 : Mise à jour worker2 ---
+docker node update --availability drain worker2
+sleep 15
+docker node ps worker2
+
+multipass shell worker2
+sudo apt-get update
+exit
+
+docker node update --availability active worker2
+docker service update --force maint-test
+
+# --- Étape 6 : Vérification finale ---
+docker node ls
+# Tous les noeuds : Ready, Active
+
+docker service ls
+# Tous les services : réplicas complets
+
+docker service ps maint-test \
+  --filter desired-state=running
+# Tâches réparties sur les 3 noeuds
+
+echo &quot;=== Maintenance terminée ===&quot;
+echo &quot;Tous les noeuds sont à jour&quot;
+echo &quot;Tous les services sont opérationnels&quot;
+</div><p id="z4ioda6_135">Ce compte-rendu suit une structure professionnelle : chaque &eacute;tape est document&eacute;e avec les commandes et les r&eacute;sultats attendus. En production, conservez ces compte-rendus dans un wiki ou un syst&egrave;me de tickets (Jira, GitLab Issues) pour assurer la tra&ccedil;abilit&eacute; des op&eacute;rations de maintenance.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="z4ioda6_136">Vous ma&icirc;trisez d&eacute;sormais les trois piliers de la maintenance d'un cluster Swarm : la mise &agrave; jour sans interruption gr&acirc;ce &agrave; la proc&eacute;dure drain/update/activate, le nettoyage r&eacute;gulier des ressources avec <code class="code" id="z4ioda6_138">docker system prune</code>, et la sauvegarde de l'&eacute;tat du cluster via l'archivage du r&eacute;pertoire Swarm.</p><p id="z4ioda6_137">Ces proc&eacute;dures peuvent sembler simples individuellement, mais c'est leur application r&eacute;guli&egrave;re et disciplin&eacute;e qui fait la diff&eacute;rence entre un cluster fiable et un cluster fragile. En tant que d&eacute;veloppeur, documenter et automatiser ces proc&eacute;dures fait partie int&eacute;grante de votre responsabilit&eacute; op&eacute;rationnelle, surtout dans une &eacute;quipe r&eacute;duite o&ugrave; vous portez aussi la casquette DevOps.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-06-02.html" class="navigation-links__prev">Haute disponibilit&eacute; et tol&eacute;rance aux pannes</a><a href="module-06-98-tp.html" class="navigation-links__next">TP : Projet fil rouge Swarm</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

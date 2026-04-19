@@ -1,0 +1,301 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.62305"><title>Cloud-init et automatisation | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Cloud-init et automatisation | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-02-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Cloud-init et automatisation | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-02-03.html#webpage",
+    "url": "writerside-documentation/module-02-03.html",
+    "name": "Cloud-init et automatisation | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-02-03" data-main-title="Cloud-init et automatisation" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-02-00.md|Multipass : mise en place de l'environnement"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-02-03" id="module-02-03.md">Cloud-init et automatisation</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="gu7ad6_6">Vous savez cr&eacute;er des VM Multipass et les personnaliser en termes de ressources. Mais imaginez devoir cr&eacute;er trois machines identiques, chacune avec Docker install&eacute;, un utilisateur configur&eacute; et des paquets sp&eacute;cifiques. Allez-vous vous connecter &agrave; chaque VM et taper les m&ecirc;mes commandes trois fois de suite ? Bien s&ucirc;r que non.</p><p id="gu7ad6_7">C'est comme pr&eacute;parer un g&acirc;teau pour trente personnes : vous n'allez pas mesurer les ingr&eacute;dients trente fois. Vous &eacute;crivez la recette une fois, et vous la suivez autant de fois que n&eacute;cessaire. Cloud-init est cette recette : un fichier de configuration qui d&eacute;crit tout ce que la VM doit installer et configurer &agrave; son premier d&eacute;marrage. Vous l'&eacute;crivez une fois, et chaque VM cr&eacute;&eacute;e avec ce fichier sera identique, sans intervention manuelle.</p><section class="chapter"><h3 id="qu-est-ce-que-cloud-init" data-toc="qu-est-ce-que-cloud-init">Qu'est-ce que cloud-init ?</h3><p id="gu7ad6_12">Avez-vous d&eacute;j&agrave; lou&eacute; une voiture et trouv&eacute; le si&egrave;ge, les r&eacute;troviseurs et la radio d&eacute;j&agrave; r&eacute;gl&eacute;s &agrave; vos pr&eacute;f&eacute;rences ? Cloud-init fait la m&ecirc;me chose pour les machines virtuelles : il personnalise une VM g&eacute;n&eacute;rique selon vos besoins d&egrave;s son premier d&eacute;marrage.</p><p id="gu7ad6_13">Cloud-init est un standard de l'industrie cloud, d&eacute;velopp&eacute; initialement par Canonical et aujourd'hui utilis&eacute; par tous les grands fournisseurs cloud (AWS, Azure, GCP). Il s'agit d'un service qui s'ex&eacute;cute automatiquement au premier d&eacute;marrage d'une VM et applique une configuration d&eacute;crite dans un fichier YAML.</p><p id="gu7ad6_14">Le principe est simple : vous d&eacute;crivez l'&eacute;tat souhait&eacute; de votre machine dans un fichier, et cloud-init se charge de l'atteindre. C'est une forme d'Infrastructure as Code &agrave; l'&eacute;chelle d'une machine.</p><svg aria-roledescription="sequence" role="graphics-document document" viewBox="-50 -10 1132 603" style="max-width: 1132px;" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid"><g><rect class="actor actor-bottom" ry="3" rx="3" name="C" height="65" width="150" stroke="#666" fill="#eaeaea" y="517" x="882"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="549.5" x="957"><tspan dy="0" x="957">Cloud-init</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="V" height="65" width="150" stroke="#666" fill="#eaeaea" y="517" x="587"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="549.5" x="662"><tspan dy="0" x="662">VM Ubuntu</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="M" height="65" width="150" stroke="#666" fill="#eaeaea" y="517" x="382"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="549.5" x="457"><tspan dy="0" x="457">Multipass</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="U" height="65" width="150" stroke="#666" fill="#eaeaea" y="517" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="549.5" x="75"><tspan dy="0" x="75">Utilisateur</tspan></text></g><g><line name="C" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="517" x2="957" y1="5" x1="957" id="actor1220"></line><g id="root-1220"><rect class="actor actor-top" ry="3" rx="3" name="C" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="882"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="957"><tspan dy="0" x="957">Cloud-init</tspan></text></g></g><g><line name="V" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="517" x2="662" y1="5" x1="662" id="actor1219"></line><g id="root-1219"><rect class="actor actor-top" ry="3" rx="3" name="V" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="587"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="662"><tspan dy="0" x="662">VM Ubuntu</tspan></text></g></g><g><line name="M" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="517" x2="457" y1="5" x1="457" id="actor1218"></line><g id="root-1218"><rect class="actor actor-top" ry="3" rx="3" name="M" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="382"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="457"><tspan dy="0" x="457">Multipass</tspan></text></g></g><g><line name="U" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="517" x2="75" y1="5" x1="75" id="actor1217"></line><g id="root-1217"><rect class="actor actor-top" ry="3" rx="3" name="U" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="75"><tspan dy="0" x="75">Utilisateur</tspan></text></g></g><g></g><defs><symbol height="24" width="24" id="computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto-start-reverse" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="7.9" id="arrowhead"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refY="4.5" refX="4" orient="auto" markerHeight="8" markerWidth="15" id="crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="15.5" id="filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="40" markerWidth="60" refY="15" refX="15" id="sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="265">multipass launch --cloud-init config.yaml</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="113" x2="453" y1="113" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="128" x="558">Création de la VM</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="161" x2="658" y1="161" x1="458"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="176" x="808">Premier démarrage</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="209" x2="953" y1="209" x1="663"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="224" x="811">Lecture du fichier config.yaml</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="257" x2="666" y1="257" x1="956"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="272" x="811">Mise à jour des paquets</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="305" x2="666" y1="305" x1="956"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="320" x="811">Installation des logiciels</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="353" x2="666" y1="353" x1="956"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="368" x="811">Exécution des commandes</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="401" x2="666" y1="401" x1="956"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="416" x="811">Écriture des fichiers</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="449" x2="666" y1="449" x1="956"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="464" x="370">VM prête et configurée</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="497" x2="79" y1="497" x1="661"></line></svg><p id="gu7ad6_16">Les avantages de cloud-init dans notre contexte sont consid&eacute;rables :</p><ul class="list _bullet" id="gu7ad6_17"><li class="list__item" id="gu7ad6_18"><p id="gu7ad6_22"><span class="control" id="gu7ad6_23">Reproductibilit&eacute;</span>: chaque VM cr&eacute;&eacute;e avec le m&ecirc;me fichier sera identique</p></li><li class="list__item" id="gu7ad6_19"><p id="gu7ad6_24"><span class="control" id="gu7ad6_25">Rapidit&eacute;</span>: plus besoin de se connecter et taper des commandes manuellement</p></li><li class="list__item" id="gu7ad6_20"><p id="gu7ad6_26"><span class="control" id="gu7ad6_27">Versionnement</span>: le fichier YAML peut &ecirc;tre stock&eacute; dans Git</p></li><li class="list__item" id="gu7ad6_21"><p id="gu7ad6_28"><span class="control" id="gu7ad6_29">Documentation</span>: le fichier d&eacute;crit l'infrastructure de mani&egrave;re lisible</p></li></ul></section><section class="chapter"><h3 id="structure-d-un-fichier-cloud-init" data-toc="structure-d-un-fichier-cloud-init">Structure d'un fichier cloud-init</h3><p id="gu7ad6_30">Comment se pr&eacute;sente un fichier cloud-init ? C'est un document YAML qui commence obligatoirement par le commentaire <code class="code" id="gu7ad6_40">#cloud-config</code> sur la premi&egrave;re ligne. Ce marqueur indique &agrave; cloud-init qu'il s'agit bien d'un fichier de configuration &agrave; traiter.</p><p id="gu7ad6_31">Voici la structure g&eacute;n&eacute;rale avec les sections les plus utilis&eacute;es :</p><div class="code-block" data-lang="yaml">
+#cloud-config
+
+# Mise à jour des paquets au démarrage
+package_update: true
+package_upgrade: true
+
+# Paquets à installer
+packages:
+  - curl
+  - git
+  - htop
+
+# Commandes à exécuter
+# (après l'installation des paquets)
+runcmd:
+  - echo &quot;VM configurée !&quot; &gt; /home/ubuntu/status.txt
+  - systemctl enable docker
+
+# Fichiers à créer
+write_files:
+  - path: /home/ubuntu/config.txt
+    content: |
+      param1=valeur1
+      param2=valeur2
+    owner: ubuntu:ubuntu
+    permissions: &quot;0644&quot;
+</div><p id="gu7ad6_33">Examinons chaque section en d&eacute;tail :</p><p id="gu7ad6_34"><span class="control" id="gu7ad6_41"><code class="code" id="gu7ad6_45">package_update</code> et <code class="code" id="gu7ad6_46">package_upgrade</code></span>: ces deux bool&eacute;ens contr&ocirc;lent la mise &agrave; jour de la liste des paquets (<code class="code" id="gu7ad6_42">apt update</code>) et la mise &agrave; niveau des paquets existants (<code class="code" id="gu7ad6_43">apt upgrade</code>). Mettre <code class="code" id="gu7ad6_44">package_update: true</code> est fortement recommand&eacute; pour s'assurer que les paquets install&eacute;s ensuite seront les plus r&eacute;cents.</p><p id="gu7ad6_35"><span class="control" id="gu7ad6_47"><code class="code" id="gu7ad6_49">packages</code></span>: une liste de noms de paquets &agrave; installer via le gestionnaire du syst&egrave;me (apt sous Ubuntu). Chaque entr&eacute;e correspond &agrave; un <code class="code" id="gu7ad6_48">apt install -y &lt;paquet&gt;</code>.</p><p id="gu7ad6_36"><span class="control" id="gu7ad6_50"><code class="code" id="gu7ad6_51">runcmd</code></span>: une liste de commandes shell ex&eacute;cut&eacute;es s&eacute;quentiellement apr&egrave;s l'installation des paquets. Chaque entr&eacute;e est une commande compl&egrave;te. C'est ici que vous placerez les scripts d'installation plus complexes qui ne se r&eacute;sument pas &agrave; un paquet.</p><p id="gu7ad6_37"><span class="control" id="gu7ad6_52"><code class="code" id="gu7ad6_55">write_files</code></span>: permet de cr&eacute;er des fichiers avec un contenu sp&eacute;cifique. Le symbole <code class="code" id="gu7ad6_53">|</code> apr&egrave;s <code class="code" id="gu7ad6_54">content:</code> indique un bloc multi-lignes en YAML. Vous pouvez sp&eacute;cifier le propri&eacute;taire et les permissions du fichier.</p><aside class="prompt" data-type="warning" data-title="" id="gu7ad6_38"><p id="gu7ad6_56">L'indentation YAML est cruciale. Utilisez des espaces (pas de tabulations) et respectez l'alignement. Une erreur d'indentation rendra le fichier cloud-init invalide, et la VM d&eacute;marrera sans appliquer la configuration &mdash; sans message d'erreur visible.</p></aside><section class="chapter"><h4 id="exemple-cloud-init-docker" data-toc="exemple-cloud-init-docker">Exemple pratique</h4><p id="gu7ad6_57">Cr&eacute;ons un fichier cloud-init qui installe Docker CE sur une VM Ubuntu. C'est exactement le fichier que nous utiliserons pour pr&eacute;parer nos n&oelig;uds Swarm :</p><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+</div><p id="gu7ad6_59">Ce fichier fait deux choses essentielles :</p><ol class="list _decimal" id="gu7ad6_60" type="1"><li class="list__item" id="gu7ad6_62"><p id="gu7ad6_64">Il installe les pr&eacute;requis n&eacute;cessaires au script d'installation de Docker (certificats, curl, etc.)</p></li><li class="list__item" id="gu7ad6_63"><p id="gu7ad6_65">Il ex&eacute;cute le script officiel d'installation de Docker (<code class="code" id="gu7ad6_66">get.docker.com</code>) puis ajoute l'utilisateur <code class="code" id="gu7ad6_67">ubuntu</code> au groupe <code class="code" id="gu7ad6_68">docker</code> pour pouvoir utiliser Docker sans <code class="code" id="gu7ad6_69">sudo</code></p></li></ol><p id="gu7ad6_61">Sauvegardez ce contenu dans un fichier nomm&eacute; <code class="code" id="gu7ad6_70">cloud-init-docker.yaml</code> sur votre machine h&ocirc;te.</p></section></section><section class="chapter"><h3 id="lancement-d-une-vm-avec-cloud-init" data-toc="lancement-d-une-vm-avec-cloud-init">Lancement d'une VM avec cloud-init</h3><p id="gu7ad6_71">L'utilisation du fichier cloud-init se fait via l'option <code class="code" id="gu7ad6_80">--cloud-init</code> de la commande <code class="code" id="gu7ad6_81">multipass launch</code>:</p><div class="code-block" data-lang="bash">
+# Lancer une VM avec cloud-init
+multipass launch \
+  --name docker-test \
+  --cpus 2 \
+  --memory 2G \
+  --disk 10G \
+  --cloud-init cloud-init-docker.yaml
+</div><aside class="prompt" data-type="note" data-title="" id="gu7ad6_73"><p id="gu7ad6_82">Le traitement cloud-init s'ex&eacute;cute en arri&egrave;re-plan apr&egrave;s le d&eacute;marrage de la VM. La commande <code class="code" id="gu7ad6_83">multipass launch</code> peut rendre la main avant que toutes les commandes <code class="code" id="gu7ad6_84">runcmd</code> soient termin&eacute;es. Pour v&eacute;rifier l'avancement, consultez le journal cloud-init dans la VM.</p></aside><p id="gu7ad6_74">Pour v&eacute;rifier que cloud-init a termin&eacute; son travail :</p><div class="code-block" data-lang="bash">
+# Se connecter à la VM
+multipass shell docker-test
+
+# Vérifier le statut de cloud-init
+cloud-init status --wait
+# Résultat attendu : status: done
+
+# Vérifier que Docker est installé
+docker --version
+# Résultat : Docker version 2x.x.x
+
+# Vérifier que l'utilisateur ubuntu
+# est dans le groupe docker
+groups ubuntu
+# Résultat : ubuntu ... docker
+
+# Tester Docker sans sudo
+docker run hello-world
+</div><p id="gu7ad6_76">Si toutes ces commandes fonctionnent, votre fichier cloud-init est correct et votre VM est pr&ecirc;te &agrave; h&eacute;berger des conteneurs.</p><p id="gu7ad6_77">En cas de probl&egrave;me, consultez les logs cloud-init :</p><div class="code-block" data-lang="bash">
+# Journal complet de cloud-init
+sudo cat /var/log/cloud-init-output.log
+
+# Résumé des erreurs éventuelles
+sudo cat /var/log/cloud-init.log | grep -i error
+</div><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="gu7ad6_85">&Eacute;crivez un fichier cloud-init nomm&eacute; <code class="code" id="gu7ad6_89">cloud-init-web.yaml</code> qui :</p><ol class="list _decimal" id="gu7ad6_86" type="1"><li class="list__item" id="gu7ad6_90"><p id="gu7ad6_94">Met &agrave; jour les paquets</p></li><li class="list__item" id="gu7ad6_91"><p id="gu7ad6_95">Installe <code class="code" id="gu7ad6_96">nginx</code> et <code class="code" id="gu7ad6_97">curl</code></p></li><li class="list__item" id="gu7ad6_92"><p id="gu7ad6_98">Cr&eacute;e un fichier <code class="code" id="gu7ad6_99">/var/www/html/index.html</code> contenant <code class="code" id="gu7ad6_100">&lt;h1&gt;Serveur provisionn&eacute; par cloud-init&lt;/h1&gt;</code></p></li><li class="list__item" id="gu7ad6_93"><p id="gu7ad6_101">S'assure que nginx est d&eacute;marr&eacute;</p></li></ol><p id="gu7ad6_87">Lancez une VM avec ce fichier et v&eacute;rifiez que le serveur web r&eacute;pond correctement.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="gu7ad6_102">Voici le fichier <code class="code" id="gu7ad6_108">cloud-init-web.yaml</code>:</p><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - nginx
+  - curl
+write_files:
+  - path: /var/www/html/index.html
+    content: |
+      &lt;h1&gt;Serveur provisionné par cloud-init&lt;/h1&gt;
+    owner: www-data:www-data
+    permissions: &quot;0644&quot;
+runcmd:
+  - systemctl enable nginx
+  - systemctl start nginx
+</div><p id="gu7ad6_104">Et les commandes pour tester :</p><div class="code-block" data-lang="bash">
+# Lancer la VM
+multipass launch \
+  --name web-ci \
+  --cpus 1 \
+  --memory 1G \
+  --disk 5G \
+  --cloud-init cloud-init-web.yaml
+
+# Attendre que cloud-init termine
+multipass exec web-ci -- \
+  cloud-init status --wait
+
+# Tester le serveur web depuis la VM
+multipass exec web-ci -- \
+  curl -s http://localhost
+# Résultat attendu :
+# &lt;h1&gt;Serveur provisionné par cloud-init&lt;/h1&gt;
+
+# Récupérer l'IP de la VM
+multipass info web-ci | grep IPv4
+
+# Tester depuis l'hôte (avec l'IP obtenue)
+curl http://192.168.x.x
+# Résultat attendu : la même page HTML
+
+# Nettoyage
+multipass delete web-ci &amp;&amp; multipass purge
+</div><p id="gu7ad6_106"><span class="control" id="gu7ad6_109">Points cl&eacute;s</span>:</p><ul class="list _bullet" id="gu7ad6_107"><li class="list__item" id="gu7ad6_110"><p id="gu7ad6_112">L'ordre des sections dans le YAML n'est pas anodin : <code class="code" id="gu7ad6_113">write_files</code> est ex&eacute;cut&eacute; avant <code class="code" id="gu7ad6_114">runcmd</code>, ce qui garantit que la page HTML est en place avant que nginx ne d&eacute;marre.</p></li><li class="list__item" id="gu7ad6_111"><p id="gu7ad6_115">Le propri&eacute;taire <code class="code" id="gu7ad6_116">www-data:www-data</code> est l'utilisateur sous lequel tourne nginx &mdash; cela &eacute;vite les probl&egrave;mes de permissions.</p></li></ul></div></div></section></section></section><section class="chapter"><h3 id="provisionnement-multi-n-uds" data-toc="provisionnement-multi-n-uds">Provisionnement multi-n&oelig;uds</h3><p id="gu7ad6_117">L'int&eacute;r&ecirc;t majeur de cloud-init se r&eacute;v&egrave;le quand vous devez cr&eacute;er plusieurs machines identiques. Au lieu de r&eacute;p&eacute;ter les m&ecirc;mes &eacute;tapes manuellement, vous utilisez le m&ecirc;me fichier cloud-init pour chaque VM et vous automatisez le tout dans un script shell.</p><p id="gu7ad6_118">Voici le script qui provisionne notre environnement de travail pour Docker Swarm &mdash; trois VM avec Docker pr&eacute;-install&eacute; :</p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# provision-swarm.sh
+# Provisionne 3 VM pour un cluster Docker Swarm
+
+CLOUD_INIT=&quot;cloud-init-docker.yaml&quot;
+
+# Création des VM
+for NODE in manager1 worker1 worker2; do
+  echo &quot;Creation de ${NODE}...&quot;
+  multipass launch \
+    --name &quot;${NODE}&quot; \
+    --cpus 2 \
+    --memory 2G \
+    --disk 10G \
+    --cloud-init &quot;${CLOUD_INIT}&quot;
+done
+
+# Attente de la fin de cloud-init
+for NODE in manager1 worker1 worker2; do
+  echo &quot;Attente de cloud-init sur ${NODE}...&quot;
+  multipass exec &quot;${NODE}&quot; -- \
+    cloud-init status --wait
+done
+
+# Vérification
+echo &quot;&quot;
+echo &quot;=== Etat des VM ===&quot;
+multipass list
+
+echo &quot;&quot;
+echo &quot;=== Verification Docker ===&quot;
+for NODE in manager1 worker1 worker2; do
+  VERSION=$(multipass exec &quot;${NODE}&quot; -- \
+    docker --version 2&gt;/dev/null)
+  echo &quot;${NODE}: ${VERSION}&quot;
+done
+</div><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 639.78125 326"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="639.78125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M319.891,62L319.891,66.167C319.891,70.333,319.891,78.667,319.891,84.917C319.891,91.167,319.891,95.333,319.891,98.833C319.891,102.333,319.891,105.167,319.891,106.583L319.891,108"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_C_1" d="M208.961,164.683L190.017,169.07C171.073,173.456,133.185,182.228,114.241,188.697C95.297,195.167,95.297,199.333,95.297,202.833C95.297,206.333,95.297,209.167,95.297,210.583L95.297,212"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_D_2" d="M319.891,166L319.891,170.167C319.891,174.333,319.891,182.667,319.891,188.917C319.891,195.167,319.891,199.333,319.891,202.833C319.891,206.333,319.891,209.167,319.891,210.583L319.891,212"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_E_3" d="M430.82,164.683L449.764,169.07C468.708,173.456,506.596,182.228,525.54,188.697C544.484,195.167,544.484,199.333,544.484,202.833C544.484,206.333,544.484,209.167,544.484,210.583L544.484,212"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(319.890625, 35)" id="flowchart-A-6939" class="node default"><rect height="54" width="244.828125" y="-27" x="-122.4140625" data-et="node" data-id="abc" style="fill:#f0f0f0 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-92.4140625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="184.828125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Script provision-swarm.sh</p></span></div></foreignObject></g></g><g transform="translate(319.890625, 139)" id="flowchart-B-6940" class="node default"><rect height="54" width="221.859375" y="-27" x="-110.9296875" data-et="node" data-id="abc" style="fill:#fff3cd !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-80.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="161.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>cloud-init-docker.yaml</p></span></div></foreignObject></g></g><g transform="translate(95.296875, 267)" id="flowchart-C-6942" class="node default"><rect height="102" width="174.59375" y="-51" x="-87.296875" data-et="node" data-id="abc" style="fill:#d4edda !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-57.296875, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="114.59375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>manager1<br>2 CPU / 2G RAM<br>Docker installé</p></span></div></foreignObject></g></g><g transform="translate(319.890625, 267)" id="flowchart-D-6944" class="node default"><rect height="102" width="174.59375" y="-51" x="-87.296875" data-et="node" data-id="abc" style="fill:#d4edda !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-57.296875, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="114.59375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>worker1<br>2 CPU / 2G RAM<br>Docker installé</p></span></div></foreignObject></g></g><g transform="translate(544.484375, 267)" id="flowchart-E-6946" class="node default"><rect height="102" width="174.59375" y="-51" x="-87.296875" data-et="node" data-id="abc" style="fill:#d4edda !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-57.296875, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="114.59375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>worker2<br>2 CPU / 2G RAM<br>Docker installé</p></span></div></foreignObject></g></g></g></g></g></svg><p id="gu7ad6_121">Pour lancer le provisionnement :</p><div class="code-block" data-lang="bash">
+# Rendre le script exécutable
+chmod +x provision-swarm.sh
+
+# Lancer le provisionnement
+./provision-swarm.sh
+</div><p id="gu7ad6_123">Le script prend environ 2 &agrave; 5 minutes selon votre connexion internet (t&eacute;l&eacute;chargement de Docker) et la puissance de votre machine. &Agrave; la fin, vous disposez de trois VM Ubuntu identiques, chacune avec Docker install&eacute; et pr&ecirc;t &agrave; l'emploi.</p><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="gu7ad6_125">Modifiez le script <code class="code" id="gu7ad6_128">provision-swarm.sh</code> pour qu'il accepte un param&egrave;tre optionnel indiquant le nombre de workers souhait&eacute;. Par d&eacute;faut, il cr&eacute;e 2 workers. Exemple d'utilisation :</p><div class="code-block" data-lang="bash">
+# 2 workers (défaut)
+./provision-swarm.sh
+
+# 4 workers
+./provision-swarm.sh 4
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+#!/bin/bash
+# provision-swarm.sh
+# Provisionne un cluster Swarm avec N workers
+
+CLOUD_INIT=&quot;cloud-init-docker.yaml&quot;
+NUM_WORKERS=${1:-2}
+
+# Construction de la liste de nœuds
+NODES=&quot;manager1&quot;
+for i in $(seq 1 &quot;${NUM_WORKERS}&quot;); do
+  NODES=&quot;${NODES} worker${i}&quot;
+done
+
+echo &quot;Provisionnement : ${NODES}&quot;
+echo &quot;Nombre de workers : ${NUM_WORKERS}&quot;
+
+# Création des VM
+for NODE in ${NODES}; do
+  echo &quot;Creation de ${NODE}...&quot;
+  multipass launch \
+    --name &quot;${NODE}&quot; \
+    --cpus 2 \
+    --memory 2G \
+    --disk 10G \
+    --cloud-init &quot;${CLOUD_INIT}&quot;
+done
+
+# Attente de cloud-init
+for NODE in ${NODES}; do
+  echo &quot;Attente cloud-init ${NODE}...&quot;
+  multipass exec &quot;${NODE}&quot; -- \
+    cloud-init status --wait
+done
+
+# Vérification
+echo &quot;&quot;
+echo &quot;=== Etat des VM ===&quot;
+multipass list
+
+echo &quot;&quot;
+echo &quot;=== Verification Docker ===&quot;
+for NODE in ${NODES}; do
+  VERSION=$(multipass exec &quot;${NODE}&quot; -- \
+    docker --version 2&gt;/dev/null)
+  echo &quot;${NODE}: ${VERSION}&quot;
+done
+</div><p id="gu7ad6_130">La cl&eacute; de cette solution est l'utilisation de <code class="code" id="gu7ad6_131">${1:-2}</code> qui assigne la valeur du premier argument au script, ou <code class="code" id="gu7ad6_132">2</code> par d&eacute;faut si aucun argument n'est fourni. La boucle <code class="code" id="gu7ad6_133">seq 1 N</code> g&eacute;n&egrave;re ensuite la liste des noms de workers.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="gu7ad6_134">Vous &ecirc;tes charg&eacute; de pr&eacute;parer un environnement de d&eacute;veloppement pour votre &eacute;quipe. Chaque d&eacute;veloppeur a besoin d'une VM avec :</p><ul class="list _bullet" id="gu7ad6_135"><li class="list__item" id="gu7ad6_138"><p id="gu7ad6_143">Docker install&eacute;</p></li><li class="list__item" id="gu7ad6_139"><p id="gu7ad6_144">Git install&eacute;</p></li><li class="list__item" id="gu7ad6_140"><p id="gu7ad6_145">Un r&eacute;pertoire <code class="code" id="gu7ad6_146">/home/ubuntu/projets</code> cr&eacute;&eacute;</p></li><li class="list__item" id="gu7ad6_141"><p id="gu7ad6_147">Un fichier <code class="code" id="gu7ad6_149">/home/ubuntu/.bashrc.d/aliases.sh</code> contenant les alias suivants :</p><ul class="list _bullet" id="gu7ad6_148"><li class="list__item" id="gu7ad6_150"><p id="gu7ad6_153"><code class="code" id="gu7ad6_154">alias dk='docker'</code></p></li><li class="list__item" id="gu7ad6_151"><p id="gu7ad6_155"><code class="code" id="gu7ad6_156">alias dkc='docker compose'</code></p></li><li class="list__item" id="gu7ad6_152"><p id="gu7ad6_157"><code class="code" id="gu7ad6_158">alias dkps='docker ps --format &quot;table {{.Names}}\t{{.Status}}\t{{.Ports}}&quot;'</code></p></li></ul></li><li class="list__item" id="gu7ad6_142"><p id="gu7ad6_159">Un message de bienvenue affich&eacute; &agrave; la connexion : &quot;Environnement de dev pret - Docker et Git installes&quot;</p></li></ul><p id="gu7ad6_136">&Eacute;crivez le fichier cloud-init correspondant, lancez une VM de test et v&eacute;rifiez que tout fonctionne correctement (Docker, Git, alias, message).</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="gu7ad6_160">Voici le fichier <code class="code" id="gu7ad6_166">cloud-init-dev.yaml</code>:</p><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - git
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+  - mkdir -p /home/ubuntu/projets
+  - chown ubuntu:ubuntu /home/ubuntu/projets
+  - mkdir -p /home/ubuntu/.bashrc.d
+  - chown ubuntu:ubuntu /home/ubuntu/.bashrc.d
+  - |
+    grep -q '.bashrc.d' /home/ubuntu/.bashrc || \
+    echo 'for f in ~/.bashrc.d/*.sh; do
+      [ -r &quot;$f&quot; ] &amp;&amp; . &quot;$f&quot;
+    done' &gt;&gt; /home/ubuntu/.bashrc
+write_files:
+  - path: /home/ubuntu/.bashrc.d/aliases.sh
+    content: |
+      alias dk='docker'
+      alias dkc='docker compose'
+      alias dkps='docker ps --format \
+        &quot;table {{.Names}}\t{{.Status}}\t{{.Ports}}&quot;'
+    owner: ubuntu:ubuntu
+    permissions: &quot;0644&quot;
+  - path: /etc/motd
+    content: |
+      Environnement de dev pret -
+      Docker et Git installes
+    permissions: &quot;0644&quot;
+</div><p id="gu7ad6_162">Commandes de test :</p><div class="code-block" data-lang="bash">
+# Lancer la VM
+multipass launch \
+  --name dev-test \
+  --cpus 2 \
+  --memory 2G \
+  --disk 10G \
+  --cloud-init cloud-init-dev.yaml
+
+# Attendre cloud-init
+multipass exec dev-test -- \
+  cloud-init status --wait
+
+# Vérifier Docker
+multipass exec dev-test -- docker --version
+
+# Vérifier Git
+multipass exec dev-test -- git --version
+
+# Vérifier le répertoire projets
+multipass exec dev-test -- ls -la /home/ubuntu/projets
+
+# Vérifier les alias
+multipass exec dev-test -- \
+  cat /home/ubuntu/.bashrc.d/aliases.sh
+
+# Vérifier le message de bienvenue
+multipass exec dev-test -- cat /etc/motd
+
+# Tester un alias en shell interactif
+multipass shell dev-test
+# Vous devriez voir le message de bienvenue
+dk --version
+# Résultat : Docker version ...
+exit
+
+# Nettoyage
+multipass delete dev-test &amp;&amp; multipass purge
+</div><p id="gu7ad6_164"><span class="control" id="gu7ad6_167">Points d'attention</span>:</p><ul class="list _bullet" id="gu7ad6_165"><li class="list__item" id="gu7ad6_168"><p id="gu7ad6_172">Le fichier <code class="code" id="gu7ad6_173">/etc/motd</code> (Message of the Day) est affich&eacute; automatiquement &agrave; chaque connexion SSH ou <code class="code" id="gu7ad6_174">multipass shell</code>.</p></li><li class="list__item" id="gu7ad6_169"><p id="gu7ad6_175">Les alias sont plac&eacute;s dans un r&eacute;pertoire <code class="code" id="gu7ad6_176">.bashrc.d/</code> plut&ocirc;t que directement dans <code class="code" id="gu7ad6_177">.bashrc</code> pour &eacute;viter de modifier un fichier existant &mdash; c'est une bonne pratique d'organisation.</p></li><li class="list__item" id="gu7ad6_170"><p id="gu7ad6_178">La section <code class="code" id="gu7ad6_179">runcmd</code> ajoute le chargement automatique des fichiers <code class="code" id="gu7ad6_180">.bashrc.d/*.sh</code> dans le <code class="code" id="gu7ad6_181">.bashrc</code> existant.</p></li><li class="list__item" id="gu7ad6_171"><p id="gu7ad6_182">L'ordre d'ex&eacute;cution cloud-init garantit que <code class="code" id="gu7ad6_183">write_files</code> s'ex&eacute;cute avant <code class="code" id="gu7ad6_184">runcmd</code>, donc le fichier d'alias existe quand le <code class="code" id="gu7ad6_185">.bashrc</code> est modifi&eacute;.</p></li></ul></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="gu7ad6_186">Cloud-init transforme la cr&eacute;ation de VM en une op&eacute;ration reproductible et automatis&eacute;e. En d&eacute;crivant l'&eacute;tat souhait&eacute; de vos machines dans un fichier YAML versionnable, vous adoptez une approche d'Infrastructure as Code &agrave; l'&eacute;chelle de votre environnement de d&eacute;veloppement. Cette comp&eacute;tence est directement transf&eacute;rable au monde professionnel, o&ugrave; cloud-init est utilis&eacute; par tous les grands fournisseurs cloud. Dans la partie suivante, vous allez explorer la dimension r&eacute;seau de vos VM &mdash; un aspect crucial pour la suite, car les clusters Swarm et Kubernetes reposent enti&egrave;rement sur la communication entre n&oelig;uds.</p></section><div class="last-modified">18 avril 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02-02.html" class="navigation-links__prev">Installation et premiers pas</a><a href="module-02-04.html" class="navigation-links__next">R&eacute;seau entre VM Multipass</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

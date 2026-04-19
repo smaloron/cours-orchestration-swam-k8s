@@ -1,0 +1,346 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.635742"><title>NetworkPolicies | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="NetworkPolicies | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-11-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="NetworkPolicies | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-11-02.html#webpage",
+    "url": "writerside-documentation/module-11-02.html",
+    "name": "NetworkPolicies | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-11-02" data-main-title="NetworkPolicies" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-11-00.md|Kubernetes : réseau, stockage et configuration"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-11-02" id="module-11-02.md">NetworkPolicies</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="uzeu7t_6">Vous venez de configurer vos Services et votre Ingress. Le trafic circule, tout fonctionne. Mais avez-vous remarqu&eacute; un d&eacute;tail inqui&eacute;tant ? Par d&eacute;faut, dans Kubernetes, n'importe quel pod peut communiquer avec n'importe quel autre pod du cluster. Votre frontend peut parler directement &agrave; la base de donn&eacute;es. Un pod de test oubli&eacute; dans le namespace <code class="code" id="uzeu7t_12">default</code> peut acc&eacute;der &agrave; vos services de production.</p><p id="uzeu7t_7">C'est comme un immeuble de bureaux sans aucun contr&ocirc;le d'acc&egrave;s : tout le monde peut entrer dans n'importe quel bureau, acc&eacute;der &agrave; n'importe quel dossier. Inacceptable dans une entreprise s&eacute;rieuse, et tout aussi inacceptable dans un cluster Kubernetes de production.</p><p id="uzeu7t_8">Les NetworkPolicies sont le pare-feu de Kubernetes au niveau pod. Elles vous permettent de d&eacute;finir pr&eacute;cis&eacute;ment qui peut parler &agrave; qui, et ainsi d'appliquer le principe du moindre privil&egrave;ge &agrave; vos communications r&eacute;seau.</p><section class="chapter"><h3 id="le-comportement-par-d-faut-tout-est-ouvert" data-toc="le-comportement-par-d-faut-tout-est-ouvert">Le comportement par d&eacute;faut : tout est ouvert</h3><p id="uzeu7t_13">Pourquoi Kubernetes laisse-t-il tout ouvert par d&eacute;faut ? La raison est pragmatique : faciliter la mise en route. Mais en production, ce comportement est un risque de s&eacute;curit&eacute; majeur.</p><p id="uzeu7t_14">Prenons un exemple concret. Votre application fil rouge comporte quatre composants : le frontend, l'API, PostgreSQL et Redis. En l'absence de NetworkPolicies, voici ce qui est possible :</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 492.171875 478"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="492.171875" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" marker-start="url(#mermaid_flowchart-v2-pointStart)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F_A_0" d="M119.461,66L119.461,71.5C119.461,77,119.461,88,119.461,97.583C119.461,107.167,119.461,115.333,119.461,122.833C119.461,130.333,119.461,137.167,119.461,140.583L119.461,144"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" marker-start="url(#mermaid_flowchart-v2-pointStart)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F_PG_1" d="M169.952,63.992L180.114,69.826C190.276,75.661,210.599,87.331,220.76,105.832C230.922,124.333,230.922,149.667,230.922,175C230.922,200.333,230.922,225.667,233.972,241.417C237.022,257.167,243.122,263.333,248.753,269.026C254.384,274.719,259.547,279.938,262.128,282.547L264.709,285.156"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" marker-start="url(#mermaid_flowchart-v2-pointStart)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F_R_2" d="M84.144,64.568L77.289,70.306C70.434,76.045,56.725,87.523,49.87,105.928C43.016,124.333,43.016,149.667,43.016,175C43.016,200.333,43.016,225.667,43.016,249C43.016,272.333,43.016,293.667,43.016,315C43.016,336.333,43.016,357.667,46.699,371.417C50.381,385.167,57.747,391.333,64.602,397.072C71.457,402.811,77.8,408.122,80.972,410.777L84.144,413.432"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" marker-start="url(#mermaid_flowchart-v2-pointStart)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_PG_3" d="M164.574,194.618L186.184,204.015C207.793,213.412,251.012,232.206,272.621,244.686C294.23,257.167,294.23,263.333,294.23,268.833C294.23,274.333,294.23,279.167,294.23,281.583L294.23,284"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" marker-start="url(#mermaid_flowchart-v2-pointStart)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_R_4" d="M119.461,206L119.461,213.5C119.461,221,119.461,236,119.461,254.167C119.461,272.333,119.461,293.667,119.461,315C119.461,336.333,119.461,357.667,119.461,371.417C119.461,385.167,119.461,391.333,119.461,396.833C119.461,402.333,119.461,407.167,119.461,409.583L119.461,412"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" marker-start="url(#mermaid_flowchart-v2-pointStart)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PG_R_5" d="M294.23,346L294.23,351.5C294.23,357,294.23,368,283.728,377.346C273.225,386.692,252.219,394.385,231.839,401.848C211.459,409.311,191.705,416.544,181.828,420.161L171.951,423.778"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" marker-start="url(#mermaid_flowchart-v2-pointStart)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_X_PG_6" d="M392.555,218L392.555,223.5C392.555,229,392.555,240,387.818,248.583C383.081,257.167,373.607,263.333,364.692,269.136C355.776,274.939,347.42,280.379,343.242,283.098L339.063,285.818"></path></g><g class="edgeLabels"><g transform="translate(119.4609375, 99)" class="edgeLabel"><g transform="translate(-29.6484375, -12)" class="label"><foreignObject height="24" width="59.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Autorisé</p></span></div></foreignObject></g></g><g transform="translate(230.921875, 175)" class="edgeLabel"><g transform="translate(-35.015625, -12)" class="label"><foreignObject height="24" width="70.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Autorisé !</p></span></div></foreignObject></g></g><g transform="translate(43.015625, 251)" class="edgeLabel"><g transform="translate(-35.015625, -12)" class="label"><foreignObject height="24" width="70.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Autorisé !</p></span></div></foreignObject></g></g><g transform="translate(294.23046875, 251)" class="edgeLabel"><g transform="translate(-29.6484375, -12)" class="label"><foreignObject height="24" width="59.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Autorisé</p></span></div></foreignObject></g></g><g transform="translate(119.4609375, 315)" class="edgeLabel"><g transform="translate(-29.6484375, -12)" class="label"><foreignObject height="24" width="59.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Autorisé</p></span></div></foreignObject></g></g><g transform="translate(294.23046875, 379)" class="edgeLabel"><g transform="translate(-35.015625, -12)" class="label"><foreignObject height="24" width="70.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Autorisé !</p></span></div></foreignObject></g></g><g transform="translate(392.5546875, 251)" class="edgeLabel"><g transform="translate(-35.015625, -12)" class="label"><foreignObject height="24" width="70.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Autorisé !</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(119.4609375, 35)" id="flowchart-F-6788" class="node default"><rect height="54" width="124.875" y="-27" x="-62.4375" data-et="node" data-id="abc" style="fill:#4a9eff !important" class="basic label-container"></rect><g transform="translate(-32.4375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="64.875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Frontend</p></span></div></foreignObject></g></g><g transform="translate(119.4609375, 175)" id="flowchart-A-6789" class="node default"><rect height="54" width="82.890625" y="-27" x="-41.4453125" data-et="node" data-id="abc" style="fill:#4a9eff !important" class="basic label-container"></rect><g transform="translate(-11.4453125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="22.890625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>API</p></span></div></foreignObject></g></g><g transform="translate(294.23046875, 315)" id="flowchart-PG-6791" class="node default"><rect height="54" width="139.40625" y="-27" x="-69.703125" data-et="node" data-id="abc" style="fill:#ff6b6b !important" class="basic label-container"></rect><g transform="translate(-39.703125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="79.40625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>PostgreSQL</p></span></div></foreignObject></g></g><g transform="translate(119.4609375, 443)" id="flowchart-R-6793" class="node default"><rect height="54" width="97.46875" y="-27" x="-48.734375" data-et="node" data-id="abc" style="fill:#ff6b6b !important" class="basic label-container"></rect><g transform="translate(-18.734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="37.46875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Redis</p></span></div></foreignObject></g></g><g transform="translate(392.5546875, 175)" id="flowchart-X-6800" class="node default"><rect height="78" width="183.234375" y="-39" x="-91.6171875" data-et="node" data-id="abc" style="fill:#ff6b6b !important" class="basic label-container"></rect><g transform="translate(-61.6171875, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="123.234375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod quelconque<br>autre namespace</p></span></div></foreignObject></g></g></g></g></g></svg><p id="uzeu7t_16">Les fl&egrave;ches marqu&eacute;es d'un point d'exclamation repr&eacute;sentent des communications qui ne devraient pas exister. Le frontend n'a aucune raison de parler directement &agrave; PostgreSQL. Un pod d'un autre namespace ne devrait jamais pouvoir acc&eacute;der &agrave; votre base de donn&eacute;es.</p><p id="uzeu7t_17">D&egrave;s qu'une NetworkPolicy est appliqu&eacute;e &agrave; un pod (via son <code class="code" id="uzeu7t_19">podSelector</code>), ce pod passe en mode &quot;deny by default&quot; pour le trafic concern&eacute; (entrant, sortant, ou les deux). Seul le trafic explicitement autoris&eacute; par la politique est alors accept&eacute;.</p><aside class="prompt" data-type="tip" data-title="" id="uzeu7t_18"><p id="uzeu7t_20"><span class="control" id="uzeu7t_21">Pr&eacute;requis</span>: les NetworkPolicies n&eacute;cessitent un CNI qui les supporte. Calico les supporte nativement. Flannel seul ne les supporte pas (il faut Flannel + Calico, ou un autre CNI compatible).</p></aside></section><section class="chapter"><h3 id="anatomie-d-une-networkpolicy" data-toc="anatomie-d-une-networkpolicy">Anatomie d'une NetworkPolicy</h3><p id="uzeu7t_22">Comment &eacute;crire une r&egrave;gle de pare-feu pour vos pods ? Examinons la structure d'une NetworkPolicy en la construisant &eacute;tape par &eacute;tape.</p><p id="uzeu7t_23">Une NetworkPolicy s'applique &agrave; un ensemble de pods (d&eacute;fini par <code class="code" id="uzeu7t_33">podSelector</code>) et contr&ocirc;le le trafic entrant (<code class="code" id="uzeu7t_34">ingress</code>), sortant (<code class="code" id="uzeu7t_35">egress</code>), ou les deux.</p><p id="uzeu7t_24">Voici la structure g&eacute;n&eacute;rale :</p><div class="code-block" data-lang="yaml">
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nom-de-la-politique
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: cible
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: source-autorisee
+      ports:
+        - port: 5432
+          protocol: TCP
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: destination-autorisee
+      ports:
+        - port: 80
+          protocol: TCP
+</div><p id="uzeu7t_26">D&eacute;taillons chaque section :</p><ul class="list _bullet" id="uzeu7t_27"><li class="list__item" id="uzeu7t_36"><p id="uzeu7t_41"><code class="code" id="uzeu7t_42">podSelector</code>: cible les pods auxquels s'applique la politique. Un s&eacute;lecteur vide (<code class="code" id="uzeu7t_43">{}</code>) cible tous les pods du namespace.</p></li><li class="list__item" id="uzeu7t_37"><p id="uzeu7t_44"><code class="code" id="uzeu7t_45">policyTypes</code>: indique si la politique contr&ocirc;le le trafic entrant (<code class="code" id="uzeu7t_46">Ingress</code>), sortant (<code class="code" id="uzeu7t_47">Egress</code>), ou les deux.</p></li><li class="list__item" id="uzeu7t_38"><p id="uzeu7t_48"><code class="code" id="uzeu7t_49">ingress.from</code>: d&eacute;finit les sources autoris&eacute;es &agrave; envoyer du trafic vers les pods cibl&eacute;s.</p></li><li class="list__item" id="uzeu7t_39"><p id="uzeu7t_50"><code class="code" id="uzeu7t_51">egress.to</code>: d&eacute;finit les destinations autoris&eacute;es pour le trafic sortant des pods cibl&eacute;s.</p></li><li class="list__item" id="uzeu7t_40"><p id="uzeu7t_52"><code class="code" id="uzeu7t_53">ports</code>: restreint les ports et protocoles autoris&eacute;s.</p></li></ul><p id="uzeu7t_28">Les s&eacute;lecteurs dans <code class="code" id="uzeu7t_54">from</code> et <code class="code" id="uzeu7t_55">to</code> peuvent &ecirc;tre de trois types, et c'est une subtilit&eacute; importante :</p><div class="code-block" data-lang="yaml">
+# Sélectionner des pods dans le même namespace
+- podSelector:
+    matchLabels:
+      app: api
+
+# Sélectionner tous les pods d'un namespace
+- namespaceSelector:
+    matchLabels:
+      env: production
+
+# Sélectionner une plage IP externe
+- ipBlock:
+    cidr: 10.0.0.0/24
+    except:
+      - 10.0.0.5/32
+</div><aside class="prompt" data-type="tip" data-title="" id="uzeu7t_30"><p id="uzeu7t_56"><span class="control" id="uzeu7t_57">Attention</span>: la combinaison de <code class="code" id="uzeu7t_58">podSelector</code> et <code class="code" id="uzeu7t_59">namespaceSelector</code> dans un m&ecirc;me &eacute;l&eacute;ment <code class="code" id="uzeu7t_60">from</code> cr&eacute;e un ET logique (pods correspondants ET dans le namespace correspondant). Plac&eacute;s dans des &eacute;l&eacute;ments s&eacute;par&eacute;s, c'est un OU logique.</p></aside><section class="chapter"><h4 id="exemple-pratique-deny-all" data-toc="exemple-pratique-deny-all">Exemple pratique</h4><p id="uzeu7t_61">La premi&egrave;re bonne pratique est de commencer par tout bloquer dans un namespace, puis d'ouvrir uniquement ce qui est n&eacute;cessaire. Voici une politique &quot;deny all&quot; pour le trafic entrant :</p><div class="code-block" data-lang="yaml">
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all-ingress
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+</div><p id="uzeu7t_63">Appliquons-la et v&eacute;rifions :</p><div class="code-block" data-lang="bash">
+kubectl apply -f deny-all-ingress.yaml
+
+# Tester depuis un pod de test
+kubectl run test-pod --rm -it \
+  --image=busybox \
+  --restart=Never \
+  -- wget -qO- --timeout=3 \
+  http://api.production.svc.cluster.local
+</div><p id="uzeu7t_65">Le <code class="code" id="uzeu7t_66">wget</code> devrait &eacute;chouer avec un timeout, confirmant que tout le trafic entrant est bloqu&eacute; dans le namespace <code class="code" id="uzeu7t_67">production</code>.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="uzeu7t_68">&Eacute;crivez une NetworkPolicy nomm&eacute;e <code class="code" id="uzeu7t_70">allow-api-to-postgres</code> qui autorise uniquement les pods portant le label <code class="code" id="uzeu7t_71">app: api</code> &agrave; communiquer avec les pods portant le label <code class="code" id="uzeu7t_72">app: postgres</code> sur le port 5432. Cette politique doit s'appliquer dans le namespace <code class="code" id="uzeu7t_73">production</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="uzeu7t_74">La politique cible les pods PostgreSQL (via <code class="code" id="uzeu7t_78">podSelector</code>) et autorise le trafic entrant uniquement depuis les pods API.</p><div class="code-block" data-lang="yaml">
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-postgres
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - port: 5432
+          protocol: TCP
+</div><p id="uzeu7t_76">Points cl&eacute;s de cette correction :</p><ol class="list _decimal" id="uzeu7t_77" type="1"><li class="list__item" id="uzeu7t_79"><p id="uzeu7t_82">Le <code class="code" id="uzeu7t_83">podSelector</code> au niveau <code class="code" id="uzeu7t_84">spec</code> cible les pods PostgreSQL, c'est-&agrave;-dire les pods sur lesquels la r&egrave;gle s'applique.</p></li><li class="list__item" id="uzeu7t_80"><p id="uzeu7t_85">Le <code class="code" id="uzeu7t_86">from.podSelector</code> dans <code class="code" id="uzeu7t_87">ingress</code> sp&eacute;cifie que seuls les pods avec <code class="code" id="uzeu7t_88">app: api</code> sont autoris&eacute;s &agrave; envoyer du trafic entrant.</p></li><li class="list__item" id="uzeu7t_81"><p id="uzeu7t_89">Le port 5432 est le seul port ouvert : m&ecirc;me depuis l'API, aucun autre port de PostgreSQL n'est accessible.</p></li></ol></div></div></section></section></section><section class="chapter"><h3 id="strat-gies-de-s-curisation-r-seau" data-toc="strat-gies-de-s-curisation-r-seau">Strat&eacute;gies de s&eacute;curisation r&eacute;seau</h3><p id="uzeu7t_90">Comment organiser ses NetworkPolicies de mani&egrave;re coh&eacute;rente et maintenable ? Voici une approche recommand&eacute;e en trois &eacute;tapes, suivie dans la plupart des entreprises utilisant Kubernetes en production.</p><p id="uzeu7t_91"><span class="control" id="uzeu7t_102">&Eacute;tape 1 &mdash; Deny all par d&eacute;faut</span></p><p id="uzeu7t_92">Commencez par bloquer tout le trafic entrant et sortant dans votre namespace applicatif :</p><div class="code-block" data-lang="yaml">
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+</div><p id="uzeu7t_94"><span class="control" id="uzeu7t_103">&Eacute;tape 2 &mdash; Autoriser le DNS</span></p><p id="uzeu7t_95">Sans acc&egrave;s DNS, vos pods ne peuvent plus r&eacute;soudre les noms de services. Autorisez le trafic sortant vers le DNS du cluster :</p><div class="code-block" data-lang="yaml">
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+</div><p id="uzeu7t_97"><span class="control" id="uzeu7t_104">&Eacute;tape 3 &mdash; Ouvrir les flux l&eacute;gitimes</span></p><p id="uzeu7t_98">Autorisez chaque communication n&eacute;cessaire avec une politique d&eacute;di&eacute;e. Pour l'application fil rouge, cela donnerait :</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 365.2734375 326"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="365.2734375" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_IC_F_0" d="M114.919,62L107.506,68.167C100.092,74.333,85.265,86.667,77.851,95.917C70.438,105.167,70.438,111.333,70.438,116.833C70.438,122.333,70.438,127.167,70.438,129.583L70.438,132"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_IC_A_1" d="M179.839,62L187.252,68.167C194.666,74.333,209.493,86.667,216.907,95.917C224.32,105.167,224.32,111.333,224.32,116.833C224.32,122.333,224.32,127.167,224.32,129.583L224.32,132"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_PG_2" d="M188.791,190L180.676,196.167C172.561,202.333,156.331,214.667,148.216,223.917C140.102,233.167,140.102,239.333,140.102,244.833C140.102,250.333,140.102,255.167,140.102,257.583L140.102,260"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_R_3" d="M259.85,190L267.965,196.167C276.08,202.333,292.309,214.667,300.424,223.917C308.539,233.167,308.539,239.333,308.539,244.833C308.539,250.333,308.539,255.167,308.539,257.583L308.539,260"></path></g><g class="edgeLabels"><g transform="translate(70.4375, 99)" class="edgeLabel"><g transform="translate(-25.921875, -12)" class="label"><foreignObject height="24" width="51.84375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>port 80</p></span></div></foreignObject></g></g><g transform="translate(224.3203125, 99)" class="edgeLabel"><g transform="translate(-34.3359375, -12)" class="label"><foreignObject height="24" width="68.671875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>port 3000</p></span></div></foreignObject></g></g><g transform="translate(140.1015625, 227)" class="edgeLabel"><g transform="translate(-34.3359375, -12)" class="label"><foreignObject height="24" width="68.671875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>port 5432</p></span></div></foreignObject></g></g><g transform="translate(308.5390625, 227)" class="edgeLabel"><g transform="translate(-34.3359375, -12)" class="label"><foreignObject height="24" width="68.671875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>port 6379</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(147.37890625, 35)" id="flowchart-IC-6952" class="node default"><rect height="54" width="186.8125" y="-27" x="-93.40625" data-et="node" data-id="abc" style="fill:#ffd700 !important" class="basic label-container"></rect><g transform="translate(-63.40625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="126.8125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Ingress Controller</p></span></div></foreignObject></g></g><g transform="translate(70.4375, 163)" id="flowchart-F-6953" class="node default"><rect height="54" width="124.875" y="-27" x="-62.4375" data-et="node" data-id="abc" style="fill:#4a9eff !important" class="basic label-container"></rect><g transform="translate(-32.4375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="64.875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Frontend</p></span></div></foreignObject></g></g><g transform="translate(224.3203125, 163)" id="flowchart-A-6955" class="node default"><rect height="54" width="82.890625" y="-27" x="-41.4453125" data-et="node" data-id="abc" style="fill:#4a9eff !important" class="basic label-container"></rect><g transform="translate(-11.4453125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="22.890625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>API</p></span></div></foreignObject></g></g><g transform="translate(140.1015625, 291)" id="flowchart-PG-6957" class="node default"><rect height="54" width="139.40625" y="-27" x="-69.703125" data-et="node" data-id="abc" style="fill:#50c878 !important" class="basic label-container"></rect><g transform="translate(-39.703125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="79.40625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>PostgreSQL</p></span></div></foreignObject></g></g><g transform="translate(308.5390625, 291)" id="flowchart-R-6959" class="node default"><rect height="54" width="97.46875" y="-27" x="-48.734375" data-et="node" data-id="abc" style="fill:#50c878 !important" class="basic label-container"></rect><g transform="translate(-18.734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="37.46875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Redis</p></span></div></foreignObject></g></g></g></g></g></svg><p id="uzeu7t_100">Chaque fl&egrave;che correspond &agrave; une NetworkPolicy sp&eacute;cifique qui autorise ce flux et uniquement ce flux.</p><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="uzeu7t_105">En partant d'une politique &quot;deny all&quot; d&eacute;j&agrave; en place dans le namespace <code class="code" id="uzeu7t_107">production</code>, &eacute;crivez la NetworkPolicy qui autorise l'API (<code class="code" id="uzeu7t_108">app: api</code>) &agrave; communiquer avec Redis (<code class="code" id="uzeu7t_109">app: redis</code>) sur le port 6379 uniquement.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><p id="uzeu7t_110">Deux politiques sont n&eacute;cessaires : une pour autoriser le trafic entrant sur Redis depuis l'API, et une pour autoriser le trafic sortant de l'API vers Redis (puisque le &quot;deny all&quot; bloque aussi le trafic sortant).</p><div class="code-block" data-lang="yaml">
+# Autoriser l'entrée sur Redis depuis l'API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-redis-ingress
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - port: 6379
+          protocol: TCP
+---
+# Autoriser la sortie de l'API vers Redis
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-redis-egress
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - port: 6379
+          protocol: TCP
+</div><p id="uzeu7t_112">Quand on a un &quot;deny all&quot; sur Ingress ET Egress, il faut bien penser aux deux sens de la communication. C'est une erreur fr&eacute;quente d'oublier la politique Egress et de ne pas comprendre pourquoi la connexion &eacute;choue malgr&eacute; l'Ingress autoris&eacute;.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="uzeu7t_113">Vous &ecirc;tes responsable de la s&eacute;curit&eacute; r&eacute;seau du namespace <code class="code" id="uzeu7t_117">production</code> qui contient l'application fil rouge : <code class="code" id="uzeu7t_118">front</code>, <code class="code" id="uzeu7t_119">api</code>, <code class="code" id="uzeu7t_120">postgres</code> et <code class="code" id="uzeu7t_121">redis</code>. L'Ingress Controller se trouve dans le namespace <code class="code" id="uzeu7t_122">ingress-nginx</code>.</p><p id="uzeu7t_114">R&eacute;digez l'ensemble complet des NetworkPolicies pour s&eacute;curiser le namespace en appliquant le principe du moindre privil&egrave;ge :</p><ol class="list _decimal" id="uzeu7t_115" type="1"><li class="list__item" id="uzeu7t_123"><p id="uzeu7t_129">Bloquez tout le trafic par d&eacute;faut (Ingress et Egress)</p></li><li class="list__item" id="uzeu7t_124"><p id="uzeu7t_130">Autorisez la r&eacute;solution DNS pour tous les pods</p></li><li class="list__item" id="uzeu7t_125"><p id="uzeu7t_131">Autorisez l'Ingress Controller &agrave; acc&eacute;der au frontend (port 80) et &agrave; l'API (port 3000)</p></li><li class="list__item" id="uzeu7t_126"><p id="uzeu7t_132">Autorisez le frontend &agrave; envoyer des requ&ecirc;tes &agrave; l'API (port 3000)</p></li><li class="list__item" id="uzeu7t_127"><p id="uzeu7t_133">Autorisez l'API &agrave; acc&eacute;der &agrave; PostgreSQL (port 5432) et Redis (port 6379)</p></li><li class="list__item" id="uzeu7t_128"><p id="uzeu7t_134">Aucune autre communication ne doit &ecirc;tre possible</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="uzeu7t_135">Cet exercice n&eacute;cessite un ensemble coh&eacute;rent de politiques qui couvrent &agrave; la fois les flux Ingress et Egress pour chaque communication l&eacute;gitime.</p><div class="code-block" data-lang="yaml">
+# 1. Deny all par défaut
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# 2. Autoriser le DNS pour tous les pods
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+---
+# 3a. Ingress Controller vers frontend
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-front
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: front
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - port: 80
+          protocol: TCP
+---
+# 3b. Ingress Controller vers API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-api
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app: front
+      ports:
+        - port: 3000
+          protocol: TCP
+---
+# 4. Frontend vers API (egress du front)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-front-to-api
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: front
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - port: 3000
+          protocol: TCP
+---
+# 5a. API vers PostgreSQL
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-postgres
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - port: 5432
+          protocol: TCP
+---
+# 5b. API vers Redis
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-redis
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: api
+      ports:
+        - port: 6379
+          protocol: TCP
+---
+# 5c. Egress de l'API vers BDD et cache
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-egress
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - port: 5432
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - port: 6379
+          protocol: TCP
+</div><aside class="prompt" data-type="tip" data-title="" id="uzeu7t_137"><p id="uzeu7t_140"><span class="control" id="uzeu7t_141">Point important</span>: le <code class="code" id="uzeu7t_142">namespaceSelector</code> avec le label <code class="code" id="uzeu7t_143">kubernetes.io/metadata.name</code> permet de cibler un namespace par son nom. Ce label est automatiquement ajout&eacute; par Kubernetes depuis la version 1.21.</p></aside><p id="uzeu7t_138">Pour v&eacute;rifier que tout fonctionne, testez les flux autoris&eacute;s et les flux bloqu&eacute;s :</p><div class="code-block" data-lang="bash">
+# Doit fonctionner : depuis un pod API
+kubectl exec -it deploy/api -n production \
+  -- wget -qO- --timeout=3 postgres:5432
+
+# Doit échouer : depuis le frontend
+kubectl exec -it deploy/front -n production \
+  -- wget -qO- --timeout=3 postgres:5432
+</div></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="uzeu7t_144">Les NetworkPolicies transforment votre cluster d'un r&eacute;seau &quot;tout ouvert&quot; en un environnement segment&eacute; et s&eacute;curis&eacute;. La strat&eacute;gie recommand&eacute;e est simple : bloquer tout par d&eacute;faut, puis ouvrir chirurgicalement chaque flux l&eacute;gitime. Cette approche, dite du &quot;moindre privil&egrave;ge&quot;, est exig&eacute;e par les standards de s&eacute;curit&eacute; professionnels et constitue un point de contr&ocirc;le syst&eacute;matique lors des audits.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-11-01.html" class="navigation-links__prev">R&eacute;seau avanc&eacute;</a><a href="module-11-03.html" class="navigation-links__next">Stockage persistant</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

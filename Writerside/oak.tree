@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE instance-profile
+        SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
+
+<instance-profile id="oak"
+                 name="Orchestration avec Kubernetes"
+                 start-page="module-01-00.md">
+
+    <toc-element topic="module-01-00.md">
+        <toc-element topic="module-01-01.md"/>
+        <toc-element topic="module-01-02.md"/>
+        <toc-element topic="module-01-03.md"/>
+        <toc-element topic="module-01-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-02-00.md">
+        <toc-element topic="module-02-01.md"/>
+        <toc-element topic="module-02-02.md"/>
+        <toc-element topic="module-02-03.md"/>
+        <toc-element topic="module-02-04.md"/>
+        <toc-element topic="module-02-98-TP.md"/>
+        <toc-element topic="module-02-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-03-00.md">
+        <toc-element topic="module-03-01.md"/>
+        <toc-element topic="module-03-02.md"/>
+        <toc-element topic="module-03-03.md"/>
+        <toc-element topic="module-03-04.md"/>
+        <toc-element topic="module-03-98-TP.md"/>
+        <toc-element topic="module-03-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-04-00.md">
+        <toc-element topic="module-04-01.md"/>
+        <toc-element topic="module-04-02.md"/>
+        <toc-element topic="module-04-03.md"/>
+        <toc-element topic="module-04-04.md"/>
+        <toc-element topic="module-04-98-TP.md"/>
+        <toc-element topic="module-04-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-05-00.md">
+        <toc-element topic="module-05-01.md"/>
+        <toc-element topic="module-05-02.md"/>
+        <toc-element topic="module-05-03.md"/>
+        <toc-element topic="module-05-04.md"/>
+        <toc-element topic="module-05-98-TP.md"/>
+        <toc-element topic="module-05-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-06-00.md">
+        <toc-element topic="module-06-01.md"/>
+        <toc-element topic="module-06-02.md"/>
+        <toc-element topic="module-06-03.md"/>
+        <toc-element topic="module-06-98-TP.md"/>
+        <toc-element topic="module-06-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-07-00.md">
+        <toc-element topic="module-07-01.md"/>
+        <toc-element topic="module-07-02.md"/>
+        <toc-element topic="module-07-03.md"/>
+        <toc-element topic="module-07-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-08-00.md">
+        <toc-element topic="module-08-01.md"/>
+        <toc-element topic="module-08-02.md"/>
+        <toc-element topic="module-08-03.md"/>
+        <toc-element topic="module-08-04.md"/>
+        <toc-element topic="module-08-05.md"/>
+        <toc-element topic="module-08-98-TP.md"/>
+        <toc-element topic="module-08-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-09-00.md">
+        <toc-element topic="module-09-01.md"/>
+        <toc-element topic="module-09-02.md"/>
+        <toc-element topic="module-09-03.md"/>
+        <toc-element topic="module-09-04.md"/>
+        <toc-element topic="module-09-05.md"/>
+        <toc-element topic="module-09-98-TP.md"/>
+        <toc-element topic="module-09-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-10-00.md">
+        <toc-element topic="module-10-01.md"/>
+        <toc-element topic="module-10-02.md"/>
+        <toc-element topic="module-10-03.md"/>
+        <toc-element topic="module-10-04.md"/>
+        <toc-element topic="module-10-98-TP.md"/>
+        <toc-element topic="module-10-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-11-00.md">
+        <toc-element topic="module-11-01.md"/>
+        <toc-element topic="module-11-02.md"/>
+        <toc-element topic="module-11-03.md"/>
+        <toc-element topic="module-11-04.md"/>
+        <toc-element topic="module-11-98-TP.md"/>
+        <toc-element topic="module-11-99-conclusion.md"/>
+    </toc-element>
+
+    <toc-element topic="module-12-00.md">
+        <toc-element topic="module-12-01.md"/>
+        <toc-element topic="module-12-02.md"/>
+        <toc-element topic="module-12-03.md"/>
+        <toc-element topic="module-12-98-TP.md"/>
+        <toc-element topic="module-12-99-conclusion.md"/>
+    </toc-element>
+</instance-profile>

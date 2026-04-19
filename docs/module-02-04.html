@@ -1,0 +1,305 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.925113"><title>R&eacute;seau entre VM Multipass | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="R&eacute;seau entre VM Multipass | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-02-04.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="R&eacute;seau entre VM Multipass | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-02-04.html#webpage",
+    "url": "writerside-documentation/module-02-04.html",
+    "name": "R&eacute;seau entre VM Multipass | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-02-04" data-main-title="Réseau entre VM Multipass" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-02-00.md|Multipass : mise en place de l'environnement"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-02-04" id="module-02-04.md">Réseau entre VM Multipass</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="gu7xcp_6">Vos VM sont cr&eacute;&eacute;es, Docker est install&eacute;, tout semble pr&ecirc;t. Mais il reste une question fondamentale : ces machines peuvent-elles se parler entre elles ? Un cluster &mdash; qu'il soit Swarm ou Kubernetes &mdash; est par essence un ensemble de machines qui communiquent en permanence. Si le r&eacute;seau ne fonctionne pas, rien ne fonctionne.</p><p id="gu7xcp_7">Imaginez trois musiciens d'un orchestre install&eacute;s dans trois pi&egrave;ces s&eacute;par&eacute;es. Chacun est talentueux individuellement, mais pour jouer ensemble, ils doivent pouvoir s'entendre. Le r&eacute;seau entre vos VM, c'est le syst&egrave;me de sonorisation qui permet &agrave; vos n&oelig;uds de se coordonner. Avant de former un orchestre (le cluster), v&eacute;rifions que le son passe correctement.</p><section class="chapter"><h3 id="r-seau-bridge-par-d-faut" data-toc="r-seau-bridge-par-d-faut">R&eacute;seau bridge par d&eacute;faut</h3><p id="gu7xcp_12">Comment Multipass connecte-t-il les VM entre elles et avec la machine h&ocirc;te ? La r&eacute;ponse tient en un mot : bridge.</p><p id="gu7xcp_13">Par d&eacute;faut, Multipass cr&eacute;e un r&eacute;seau bridge virtuel sur votre machine h&ocirc;te. Toutes les VM lanc&eacute;es sont automatiquement connect&eacute;es &agrave; ce r&eacute;seau et re&ccedil;oivent une adresse IP dans le m&ecirc;me sous-r&eacute;seau. Ce m&eacute;canisme est transparent : vous n'avez rien &agrave; configurer.</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 646.3125 426"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="646.3125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"><g data-look="classic" id="subGraph1" class="cluster"><rect height="128" width="630.3125" y="290" x="8" style=""></rect><g transform="translate(254.515625, 290)" class="cluster-label"><foreignObject height="24" width="137.28125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Machines virtuelles</p></span></div></foreignObject></g></g><g data-look="classic" id="subGraph0" class="cluster"><rect height="232" width="487.8046875" y="8" x="74.25390625" style=""></rect><g transform="translate(270.171875, 8)" class="cluster-label"><foreignObject height="24" width="95.96875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Machine hôte</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_H_B_0" d="M323.156,87L323.156,91.167C323.156,95.333,323.156,103.667,323.156,109.917C323.156,116.167,323.156,120.333,323.156,123.833C323.156,127.333,323.156,130.167,323.156,131.583L323.156,133"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_M1_1" d="M233.813,204.107L214.797,210.089C195.781,216.071,157.75,228.036,138.734,238.184C119.719,248.333,119.719,256.667,119.719,265C119.719,273.333,119.719,281.667,119.719,287.917C119.719,294.167,119.719,298.333,119.719,301.833C119.719,305.333,119.719,308.167,119.719,309.583L119.719,311"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_W1_2" d="M323.156,215L323.156,219.167C323.156,223.333,323.156,231.667,323.156,240C323.156,248.333,323.156,256.667,323.156,265C323.156,273.333,323.156,281.667,323.156,287.917C323.156,294.167,323.156,298.333,323.156,301.833C323.156,305.333,323.156,308.167,323.156,309.583L323.156,311"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_W2_3" d="M412.5,204.107L431.516,210.089C450.531,216.071,488.563,228.036,507.578,238.184C526.594,248.333,526.594,256.667,526.594,265C526.594,273.333,526.594,281.667,526.594,287.917C526.594,294.167,526.594,298.333,526.594,301.833C526.594,305.333,526.594,308.167,526.594,309.583L526.594,311"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(323.15625, 60)" id="flowchart-H-7063" class="node default"><rect height="54" width="215.296875" y="-27" x="-107.6484375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-77.6484375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="155.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Interface réseau hôte</p></span></div></foreignObject></g></g><g transform="translate(323.15625, 176)" id="flowchart-B-7064" class="node default"><rect height="78" width="178.6875" y="-39" x="-89.34375" data-et="node" data-id="abc" style="fill:#fff3cd !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-59.34375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="118.6875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Bridge Multipass<br>192.168.64.0/24</p></span></div></foreignObject></g></g><g transform="translate(119.71875, 354)" id="flowchart-M1-7065" class="node default"><rect height="78" width="153.4375" y="-39" x="-76.71875" data-et="node" data-id="abc" style="fill:#d4edda !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-46.71875, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="93.4375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>manager1<br>192.168.64.2</p></span></div></foreignObject></g></g><g transform="translate(323.15625, 354)" id="flowchart-W1-7066" class="node default"><rect height="78" width="153.4375" y="-39" x="-76.71875" data-et="node" data-id="abc" style="fill:#d4edda !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-46.71875, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="93.4375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>worker1<br>192.168.64.3</p></span></div></foreignObject></g></g><g transform="translate(526.59375, 354)" id="flowchart-W2-7067" class="node default"><rect height="78" width="153.4375" y="-39" x="-76.71875" data-et="node" data-id="abc" style="fill:#d4edda !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-46.71875, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="93.4375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>worker2<br>192.168.64.4</p></span></div></foreignObject></g></g></g></g></g></svg><p id="gu7xcp_15">Le sous-r&eacute;seau exact d&eacute;pend de votre syst&egrave;me d'exploitation et de l'hyperviseur utilis&eacute; :</p><div class="table-wrapper"><table class="wide" id="gu7xcp_16"><thead><tr class="ijRowHead" id="gu7xcp_21"><th id="gu7xcp_26"><p>OS</p></th><th id="gu7xcp_27"><p>Hyperviseur</p></th><th id="gu7xcp_28"><p>Sous-r&eacute;seau typique</p></th></tr></thead><tbody><tr id="gu7xcp_22"><td id="gu7xcp_29"><p>macOS</p></td><td id="gu7xcp_30"><p>HyperKit</p></td><td id="gu7xcp_31"><p>192.168.64.0/24</p></td></tr><tr id="gu7xcp_23"><td id="gu7xcp_32"><p>macOS</p></td><td id="gu7xcp_33"><p>QEMU</p></td><td id="gu7xcp_34"><p>192.168.64.0/24</p></td></tr><tr id="gu7xcp_24"><td id="gu7xcp_35"><p>Windows</p></td><td id="gu7xcp_36"><p>Hyper-V</p></td><td id="gu7xcp_37"><p>172.x.x.0/24</p></td></tr><tr id="gu7xcp_25"><td id="gu7xcp_38"><p>Linux</p></td><td id="gu7xcp_39"><p>QEMU/KVM</p></td><td id="gu7xcp_40"><p>10.x.x.0/24</p></td></tr></tbody></table></div><p id="gu7xcp_17">Les adresses IP sont attribu&eacute;es dynamiquement par un serveur DHCP int&eacute;gr&eacute; &agrave; Multipass. Elles peuvent changer si vous supprimez et recr&eacute;ez une VM. Pour conna&icirc;tre l'adresse IP d'une VM &agrave; tout moment :</p><div class="code-block" data-lang="bash">
+# Adresse IP d'une VM spécifique
+multipass info manager1 | grep IPv4
+
+# Adresses de toutes les VM
+multipass list
+</div><p id="gu7xcp_19">La sortie de <code class="code" id="gu7xcp_41">multipass list</code> affiche un tableau avec le nom, l'&eacute;tat et l'adresse IP de chaque VM :</p><div class="code-block" data-lang="none">
+Name       State    IPv4             Image
+manager1   Running  192.168.64.2     Ubuntu 24.04 LTS
+worker1    Running  192.168.64.3     Ubuntu 24.04 LTS
+worker2    Running  192.168.64.4     Ubuntu 24.04 LTS
+</div></section><section class="chapter"><h3 id="communication-inter-vm" data-toc="communication-inter-vm">Communication inter-VM</h3><p id="gu7xcp_42">La premi&egrave;re v&eacute;rification &agrave; effectuer dans tout environnement multi- n&oelig;uds est la connectivit&eacute; r&eacute;seau. Chaque machine doit pouvoir joindre toutes les autres. C'est le fondement sur lequel repose l'ensemble de l'orchestration.</p><section class="chapter"><h4 id="test-de-connectivit-avec-ping" data-toc="test-de-connectivit-avec-ping">Test de connectivit&eacute; avec ping</h4><p id="gu7xcp_47">Le test le plus basique utilise la commande <code class="code" id="gu7xcp_52">ping</code>:</p><div class="code-block" data-lang="bash">
+# Depuis manager1, pinger worker1
+multipass exec manager1 -- \
+  ping -c 3 192.168.64.3
+
+# Depuis manager1, pinger worker2
+multipass exec manager1 -- \
+  ping -c 3 192.168.64.4
+
+# Depuis worker1, pinger manager1
+multipass exec worker1 -- \
+  ping -c 3 192.168.64.2
+</div><p id="gu7xcp_49">Un r&eacute;sultat correct ressemble &agrave; ceci :</p><div class="code-block" data-lang="none">
+PING 192.168.64.3 (192.168.64.3) 56(84) bytes
+64 bytes from 192.168.64.3: icmp_seq=1 ttl=64 time=0.5ms
+64 bytes from 192.168.64.3: icmp_seq=2 ttl=64 time=0.4ms
+64 bytes from 192.168.64.3: icmp_seq=3 ttl=64 time=0.3ms
+
+--- 192.168.64.3 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss
+</div><p id="gu7xcp_51">L'information cl&eacute; est <code class="code" id="gu7xcp_53">0% packet loss</code> &mdash; aucun paquet perdu signifie que la connexion r&eacute;seau est fiable.</p></section><section class="chapter"><h4 id="connexion-ssh-crois-e" data-toc="connexion-ssh-crois-e">Connexion SSH crois&eacute;e</h4><p id="gu7xcp_54">Au-del&agrave; du ping, v&eacute;rifions que les VM peuvent &eacute;tablir des connexions SSH entre elles. C'est important car Docker Swarm et Kubernetes utilisent des protocoles r&eacute;seau plus complexes que le simple ICMP :</p><div class="code-block" data-lang="bash">
+# Depuis manager1, se connecter en SSH
+# à worker1
+multipass exec manager1 -- \
+  ssh ubuntu@192.168.64.3 hostname
+</div><aside class="prompt" data-type="note" data-title="" id="gu7xcp_56"><p>Par d&eacute;faut, les VM Multipass n'ont pas de cl&eacute; SSH configur&eacute;e pour la communication inter-VM. Pour le SSH crois&eacute;, vous pouvez soit g&eacute;n&eacute;rer et distribuer des cl&eacute;s, soit utiliser cette approche dans les scripts de provisionnement cloud-init. Pour les besoins de notre formation, la connectivit&eacute; IP (test&eacute;e par ping) est suffisante &mdash; les outils d'orchestration g&egrave;rent leur propre authentification.</p></aside></section><section class="chapter"><h4 id="script-de-v-rification-compl-te" data-toc="script-de-v-rification-compl-te">Script de v&eacute;rification compl&egrave;te</h4><p id="gu7xcp_57">Pour automatiser la v&eacute;rification de connectivit&eacute;, voici un script qui teste toutes les combinaisons :</p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# check-connectivity.sh
+# Vérifie la connectivité entre toutes les VM
+
+# Récupérer les noms et IP des VM
+NODES=$(multipass list \
+  --format csv \
+  | tail -n +2 \
+  | grep Running)
+
+echo &quot;=== Test de connectivite ===&quot;
+echo &quot;&quot;
+
+# Pour chaque VM source
+while IFS=',' read -r NAME STATE IPV4 REST; do
+  # Nettoyer l'adresse IP
+  IP=$(echo &quot;${IPV4}&quot; | tr -d ' ')
+
+  # Pour chaque autre VM
+  while IFS=',' read -r TNAME TSTATE TIPV4 TREST; do
+    TIP=$(echo &quot;${TIPV4}&quot; | tr -d ' ')
+    if [ &quot;${NAME}&quot; != &quot;${TNAME}&quot; ]; then
+      RESULT=$(multipass exec &quot;${NAME}&quot; -- \
+        ping -c 1 -W 2 &quot;${TIP}&quot; \
+        2&gt;/dev/null | grep &quot;1 received&quot;)
+      if [ -n &quot;${RESULT}&quot; ]; then
+        echo &quot;[OK] ${NAME} -&gt; ${TNAME} (${TIP})&quot;
+      else
+        echo &quot;[ECHEC] ${NAME} -&gt; ${TNAME} (${TIP})&quot;
+      fi
+    fi
+  done &lt;&lt;&lt; &quot;${NODES}&quot;
+done &lt;&lt;&lt; &quot;${NODES}&quot;
+</div><p id="gu7xcp_59">Ce script parcourt toutes les VM en cours d'ex&eacute;cution et teste la connectivit&eacute; entre chaque paire. Un r&eacute;sultat enti&egrave;rement vert (<code class="code" id="gu7xcp_60">[OK]</code>) confirme que votre r&eacute;seau est op&eacute;rationnel pour la suite de la formation.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="gu7xcp_61">En supposant que vos trois VM (manager1, worker1, worker2) sont en cours d'ex&eacute;cution, effectuez les tests de connectivit&eacute; suivants :</p><ol class="list _decimal" id="gu7xcp_62" type="1"><li class="list__item" id="gu7xcp_64"><p id="gu7xcp_67">Depuis chaque VM, envoyez 3 pings vers les deux autres</p></li><li class="list__item" id="gu7xcp_65"><p id="gu7xcp_68">Depuis la machine h&ocirc;te, envoyez un ping vers chaque VM</p></li><li class="list__item" id="gu7xcp_66"><p id="gu7xcp_69">Notez les temps de r&eacute;ponse moyens (colonne <code class="code" id="gu7xcp_70">time</code>) &mdash; sont-ils inf&eacute;rieurs &agrave; 1 ms ?</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# Tests depuis manager1
+multipass exec manager1 -- \
+  ping -c 3 $(multipass info worker1 \
+    | grep IPv4 | awk '{print $2}')
+
+multipass exec manager1 -- \
+  ping -c 3 $(multipass info worker2 \
+    | grep IPv4 | awk '{print $2}')
+
+# Tests depuis worker1
+multipass exec worker1 -- \
+  ping -c 3 $(multipass info manager1 \
+    | grep IPv4 | awk '{print $2}')
+
+multipass exec worker1 -- \
+  ping -c 3 $(multipass info worker2 \
+    | grep IPv4 | awk '{print $2}')
+
+# Tests depuis worker2
+multipass exec worker2 -- \
+  ping -c 3 $(multipass info manager1 \
+    | grep IPv4 | awk '{print $2}')
+
+multipass exec worker2 -- \
+  ping -c 3 $(multipass info worker1 \
+    | grep IPv4 | awk '{print $2}')
+
+# Tests depuis l'hôte
+ping -c 3 $(multipass info manager1 \
+  | grep IPv4 | awk '{print $2}')
+ping -c 3 $(multipass info worker1 \
+  | grep IPv4 | awk '{print $2}')
+ping -c 3 $(multipass info worker2 \
+  | grep IPv4 | awk '{print $2}')
+</div><p id="gu7xcp_72">Les temps de r&eacute;ponse entre VM Multipass sur la m&ecirc;me machine physique sont typiquement inf&eacute;rieurs &agrave; <span class="control" id="gu7xcp_73">1 ms</span> (souvent autour de 0.3 &agrave; 0.5 ms). C'est un r&eacute;seau local virtuel, donc la latence est minimale. Si vous observez des temps sup&eacute;rieurs &agrave; 5 ms ou des pertes de paquets, v&eacute;rifiez que votre pare-feu local ne bloque pas le trafic entre VM.</p></div></div></section></section></section><section class="chapter"><h3 id="acc-s-aux-services-depuis-la-machine-h-te" data-toc="acc-s-aux-services-depuis-la-machine-h-te">Acc&egrave;s aux services depuis la machine h&ocirc;te</h3><p id="gu7xcp_74">Un aspect pratique important : comment acc&eacute;der &agrave; un service web tournant dans une VM depuis votre navigateur sur la machine h&ocirc;te ?</p><p id="gu7xcp_75">Bonne nouvelle : gr&acirc;ce au r&eacute;seau bridge, les services expos&eacute;s dans une VM sont directement accessibles depuis l'h&ocirc;te via l'adresse IP de la VM. Aucune configuration de port-forwarding n'est n&eacute;cessaire dans la plupart des cas.</p><section class="chapter"><h4 id="exemple-acces-service" data-toc="exemple-acces-service">Exemple pratique</h4><p id="gu7xcp_77">D&eacute;monstration avec un serveur web nginx dans la VM <code class="code" id="gu7xcp_82">manager1</code>:</p><div class="code-block" data-lang="bash">
+# Lancer nginx dans un conteneur Docker
+# sur manager1
+multipass exec manager1 -- \
+  docker run -d -p 80:80 --name web nginx
+
+# Récupérer l'IP de manager1
+multipass info manager1 | grep IPv4
+# Résultat : 192.168.64.2 (exemple)
+
+# Depuis l'hôte, accéder au service
+curl http://192.168.64.2
+# Résultat : page HTML de nginx
+</div><p id="gu7xcp_79">Vous pouvez aussi ouvrir <code class="code" id="gu7xcp_83">http://192.168.64.2</code> dans votre navigateur pour voir la page de bienvenue de nginx.</p><svg aria-roledescription="sequence" role="graphics-document document" viewBox="-50 -10 987 459" style="max-width: 987px;" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid"><g><rect class="actor actor-bottom" ry="3" rx="3" name="Nginx" height="65" width="187" stroke="#666" fill="#eaeaea" y="373" x="700"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="405.5" x="793.5"><tspan dy="0" x="793.5">Conteneur nginx (:80)</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="VM" height="65" width="202" stroke="#666" fill="#eaeaea" y="373" x="448"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="405.5" x="549"><tspan dy="0" x="549">manager1 (192.168.64.2)</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="Bridge" height="65" width="150" stroke="#666" fill="#eaeaea" y="373" x="248"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="405.5" x="323"><tspan dy="0" x="323">Bridge Multipass</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="Nav" height="65" width="152" stroke="#666" fill="#eaeaea" y="373" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="405.5" x="76"><tspan dy="0" x="76">Navigateur (hôte)</tspan></text></g><g><line name="Nginx" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="373" x2="793.5" y1="5" x1="793.5" id="actor1248"></line><g id="root-1248"><rect class="actor actor-top" ry="3" rx="3" name="Nginx" height="65" width="187" stroke="#666" fill="#eaeaea" y="0" x="700"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="793.5"><tspan dy="0" x="793.5">Conteneur nginx (:80)</tspan></text></g></g><g><line name="VM" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="373" x2="549" y1="5" x1="549" id="actor1247"></line><g id="root-1247"><rect class="actor actor-top" ry="3" rx="3" name="VM" height="65" width="202" stroke="#666" fill="#eaeaea" y="0" x="448"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="549"><tspan dy="0" x="549">manager1 (192.168.64.2)</tspan></text></g></g><g><line name="Bridge" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="373" x2="323" y1="5" x1="323" id="actor1246"></line><g id="root-1246"><rect class="actor actor-top" ry="3" rx="3" name="Bridge" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="248"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="323"><tspan dy="0" x="323">Bridge Multipass</tspan></text></g></g><g><line name="Nav" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="373" x2="76" y1="5" x1="76" id="actor1245"></line><g id="root-1245"><rect class="actor actor-top" ry="3" rx="3" name="Nav" height="65" width="152" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="76"><tspan dy="0" x="76">Navigateur (hôte)</tspan></text></g></g><g></g><defs><symbol height="24" width="24" id="computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto-start-reverse" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="7.9" id="arrowhead"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refY="4.5" refX="4" orient="auto" markerHeight="8" markerWidth="15" id="crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="15.5" id="filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="40" markerWidth="60" refY="15" refX="15" id="sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="198">GET http://192.168.64.2</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="113" x2="319" y1="113" x1="77"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="128" x="435">Routage vers la VM</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="161" x2="545" y1="161" x1="324"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="176" x="670">Port 80 → conteneur</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="209" x2="789.5" y1="209" x1="550"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="224" x="673">Réponse HTML</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="257" x2="553" y1="257" x1="792.5"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="272" x="438">Réponse</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="305" x2="327" y1="305" x1="548"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="320" x="201">Page nginx affichée</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="353" x2="80" y1="353" x1="322"></line></svg><aside class="prompt" data-type="warning" data-title="" id="gu7xcp_81"><p>Sur certaines configurations Windows avec Hyper-V, l'acc&egrave;s direct aux VM depuis l'h&ocirc;te peut n&eacute;cessiter une configuration r&eacute;seau suppl&eacute;mentaire (switch externe). Si vous rencontrez des difficult&eacute;s, consultez la documentation Multipass pour votre version de Windows.</p></aside></section></section><section class="chapter"><h3 id="diagnostic-r-seau" data-toc="diagnostic-r-seau">Diagnostic r&eacute;seau</h3><p id="gu7xcp_84">Que faire si la connectivit&eacute; ne fonctionne pas ? Voici une liste de v&eacute;rifications &agrave; effectuer, class&eacute;es par ordre de probabilit&eacute; :</p><ol class="list _decimal" id="gu7xcp_85" type="1"><li class="list__item" id="gu7xcp_91"><p id="gu7xcp_94"><span class="control" id="gu7xcp_95">V&eacute;rifier que les VM sont en Running</span>: <code class="code" id="gu7xcp_96">multipass list</code> &mdash; une VM arr&ecirc;t&eacute;e ne r&eacute;pond pas au ping</p></li><li class="list__item" id="gu7xcp_92"><p id="gu7xcp_97"><span class="control" id="gu7xcp_98">V&eacute;rifier le pare-feu de l'h&ocirc;te</span>: sur macOS et Windows, le pare-feu syst&egrave;me peut bloquer le trafic vers les VM. Ajoutez une exception si n&eacute;cessaire.</p></li><li class="list__item" id="gu7xcp_93"><p id="gu7xcp_99"><span class="control" id="gu7xcp_100">V&eacute;rifier le pare-feu dans les VM</span>: Ubuntu n'active pas <code class="code" id="gu7xcp_101">ufw</code> par d&eacute;faut dans les images cloud, mais v&eacute;rifiez :</p></li></ol><div class="code-block" data-lang="bash">
+multipass exec manager1 -- sudo ufw status
+# Résultat attendu : Status: inactive
+</div><ol class="list _decimal" id="gu7xcp_87" type="1" start="4"><li class="list__item" id="gu7xcp_102"><p id="gu7xcp_103"><span class="control" id="gu7xcp_104">V&eacute;rifier les interfaces r&eacute;seau</span>:</p></li></ol><div class="code-block" data-lang="bash">
+multipass exec manager1 -- ip addr show
+# Cherchez l'interface avec l'IP attendue
+# (généralement ens3 ou eth0)
+</div><ol class="list _decimal" id="gu7xcp_89" type="1" start="5"><li class="list__item" id="gu7xcp_105"><p id="gu7xcp_106"><span class="control" id="gu7xcp_107">Red&eacute;marrer les VM</span>: parfois, un simple <code class="code" id="gu7xcp_108">multipass stop &amp;&amp; multipass start</code> r&eacute;sout le probl&egrave;me.</p></li></ol><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="gu7xcp_109">Un coll&egrave;gue vous signale qu'il ne parvient pas &agrave; acc&eacute;der &agrave; un serveur web lanc&eacute; dans sa VM <code class="code" id="gu7xcp_111">app-server</code>. D&eacute;crivez la proc&eacute;dure de diagnostic que vous suivriez, en listant les commandes &agrave; ex&eacute;cuter dans l'ordre.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><p id="gu7xcp_112">Proc&eacute;dure de diagnostic r&eacute;seau, du plus simple au plus complexe :</p><div class="code-block" data-lang="bash">
+# 1. La VM est-elle en cours d'exécution ?
+multipass list
+# Vérifier que app-server est en Running
+
+# 2. Quelle est l'adresse IP de la VM ?
+multipass info app-server | grep IPv4
+
+# 3. L'hôte peut-il joindre la VM ?
+ping -c 3 &lt;IP_DE_LA_VM&gt;
+# Si échec : problème réseau bridge/pare-feu
+
+# 4. Le service web tourne-t-il dans la VM ?
+multipass exec app-server -- \
+  curl -s http://localhost
+# Si échec : le serveur web n'est pas démarré
+
+# 5. Le port est-il en écoute ?
+multipass exec app-server -- \
+  ss -tlnp | grep :80
+# Si rien : le service n'écoute pas sur le
+# bon port
+
+# 6. Le pare-feu bloque-t-il le trafic ?
+multipass exec app-server -- \
+  sudo ufw status
+# Si actif : vérifier les règles
+
+# 7. Si Docker est utilisé, le port est-il
+#    publié ?
+multipass exec app-server -- docker ps
+# Vérifier la colonne PORTS :
+# 0.0.0.0:80-&gt;80/tcp attendu
+
+# 8. Tester depuis une autre VM
+multipass exec manager1 -- \
+  curl -s http://&lt;IP_APP_SERVER&gt;
+# Si ça fonctionne depuis une VM mais pas
+# depuis l'hôte : problème de routage hôte
+</div><p id="gu7xcp_114"><span class="control" id="gu7xcp_115">M&eacute;thodologie</span>: on proc&egrave;de toujours du plus simple (la VM est-elle allum&eacute;e ?) vers le plus complexe (configuration r&eacute;seau d&eacute;taill&eacute;e). Cette approche syst&eacute;matique &eacute;vite de perdre du temps sur des pistes complexes alors que le probl&egrave;me est parfois trivial.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="gu7xcp_116">Mettez en place l'environnement complet de travail pour les modules suivants. Cet exercice combine tout ce que vous avez appris dans ce module :</p><ol class="list _decimal" id="gu7xcp_117" type="1"><li class="list__item" id="gu7xcp_119"><p id="gu7xcp_123">R&eacute;digez un fichier <code class="code" id="gu7xcp_124">cloud-init-docker.yaml</code> qui installe Docker CE sur une VM Ubuntu</p></li><li class="list__item" id="gu7xcp_120"><p id="gu7xcp_125">&Eacute;crivez un script <code class="code" id="gu7xcp_127">setup-lab.sh</code> qui :</p><ul class="list _bullet" id="gu7xcp_126"><li class="list__item" id="gu7xcp_128"><p id="gu7xcp_134">Cr&eacute;e trois VM nomm&eacute;es <code class="code" id="gu7xcp_135">manager1</code>, <code class="code" id="gu7xcp_136">worker1</code>, <code class="code" id="gu7xcp_137">worker2</code> avec 2 CPU, 2 Go de RAM et 10 Go de disque chacune</p></li><li class="list__item" id="gu7xcp_129"><p id="gu7xcp_138">Utilise le fichier cloud-init pour pr&eacute;-installer Docker</p></li><li class="list__item" id="gu7xcp_130"><p id="gu7xcp_139">Attend la fin de cloud-init sur chaque VM</p></li><li class="list__item" id="gu7xcp_131"><p id="gu7xcp_140">Teste la connectivit&eacute; entre toutes les paires de VM</p></li><li class="list__item" id="gu7xcp_132"><p id="gu7xcp_141">V&eacute;rifie que Docker est fonctionnel sur chaque VM</p></li><li class="list__item" id="gu7xcp_133"><p id="gu7xcp_142">Affiche un r&eacute;capitulatif final avec le nom et l'IP de chaque VM</p></li></ul></li><li class="list__item" id="gu7xcp_121"><p id="gu7xcp_143">Ex&eacute;cutez le script et v&eacute;rifiez que l'environnement est op&eacute;rationnel</p></li><li class="list__item" id="gu7xcp_122"><p id="gu7xcp_144">Depuis votre machine h&ocirc;te, lancez un conteneur nginx sur <code class="code" id="gu7xcp_145">manager1</code> et acc&eacute;dez-y via le navigateur</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="gu7xcp_146"><span class="control" id="gu7xcp_153">Fichier <code class="code" id="gu7xcp_154">cloud-init-docker.yaml</code></span>:</p><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+</div><p id="gu7xcp_148"><span class="control" id="gu7xcp_155">Script <code class="code" id="gu7xcp_156">setup-lab.sh</code></span>:</p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# setup-lab.sh
+# Mise en place de l'environnement complet
+
+set -e
+
+CLOUD_INIT=&quot;cloud-init-docker.yaml&quot;
+NODES=&quot;manager1 worker1 worker2&quot;
+
+# Vérifier que le fichier cloud-init existe
+if [ ! -f &quot;${CLOUD_INIT}&quot; ]; then
+  echo &quot;Erreur : ${CLOUD_INIT} introuvable&quot;
+  exit 1
+fi
+
+echo &quot;=== Creation des VM ===&quot;
+for NODE in ${NODES}; do
+  echo &quot;  Creation de ${NODE}...&quot;
+  multipass launch \
+    --name &quot;${NODE}&quot; \
+    --cpus 2 \
+    --memory 2G \
+    --disk 10G \
+    --cloud-init &quot;${CLOUD_INIT}&quot;
+done
+
+echo &quot;&quot;
+echo &quot;=== Attente de cloud-init ===&quot;
+for NODE in ${NODES}; do
+  echo &quot;  Attente sur ${NODE}...&quot;
+  multipass exec &quot;${NODE}&quot; -- \
+    cloud-init status --wait
+  echo &quot;  ${NODE} : OK&quot;
+done
+
+echo &quot;&quot;
+echo &quot;=== Verification Docker ===&quot;
+ALL_OK=true
+for NODE in ${NODES}; do
+  VERSION=$(multipass exec &quot;${NODE}&quot; -- \
+    docker --version 2&gt;/dev/null || true)
+  if [ -n &quot;${VERSION}&quot; ]; then
+    echo &quot;  [OK] ${NODE}: ${VERSION}&quot;
+  else
+    echo &quot;  [ECHEC] ${NODE}: Docker absent&quot;
+    ALL_OK=false
+  fi
+done
+
+echo &quot;&quot;
+echo &quot;=== Test de connectivite ===&quot;
+for SRC in ${NODES}; do
+  for DST in ${NODES}; do
+    if [ &quot;${SRC}&quot; != &quot;${DST}&quot; ]; then
+      DST_IP=$(multipass info &quot;${DST}&quot; \
+        | grep IPv4 | awk '{print $2}')
+      PING=$(multipass exec &quot;${SRC}&quot; -- \
+        ping -c 1 -W 2 &quot;${DST_IP}&quot; \
+        2&gt;/dev/null \
+        | grep &quot;1 received&quot; || true)
+      if [ -n &quot;${PING}&quot; ]; then
+        echo &quot;  [OK] ${SRC} -&gt; ${DST}&quot;
+      else
+        echo &quot;  [ECHEC] ${SRC} -&gt; ${DST}&quot;
+        ALL_OK=false
+      fi
+    fi
+  done
+done
+
+echo &quot;&quot;
+echo &quot;=== Recapitulatif ===&quot;
+echo &quot;----------------------------&quot;
+printf &quot;%-12s %s\n&quot; &quot;NOM&quot; &quot;IP&quot;
+echo &quot;----------------------------&quot;
+for NODE in ${NODES}; do
+  IP=$(multipass info &quot;${NODE}&quot; \
+    | grep IPv4 | awk '{print $2}')
+  printf &quot;%-12s %s\n&quot; &quot;${NODE}&quot; &quot;${IP}&quot;
+done
+echo &quot;----------------------------&quot;
+
+if [ &quot;${ALL_OK}&quot; = true ]; then
+  echo &quot;&quot;
+  echo &quot;Environnement operationnel !&quot;
+  echo &quot;Vous etes pret pour le module 3.&quot;
+else
+  echo &quot;&quot;
+  echo &quot;Attention : des erreurs ont ete&quot;
+  echo &quot;detectees. Verifiez les lignes&quot;
+  echo &quot;[ECHEC] ci-dessus.&quot;
+fi
+</div><p id="gu7xcp_150"><span class="control" id="gu7xcp_157">Test du serveur web</span>:</p><div class="code-block" data-lang="bash">
+# Lancer le script
+chmod +x setup-lab.sh
+./setup-lab.sh
+
+# Lancer nginx sur manager1
+multipass exec manager1 -- \
+  docker run -d -p 80:80 --name web nginx
+
+# Récupérer l'IP
+IP=$(multipass info manager1 \
+  | grep IPv4 | awk '{print $2}')
+
+# Tester depuis l'hôte
+curl http://${IP}
+# Ou ouvrir http://${IP} dans le navigateur
+
+# Nettoyage du conteneur de test
+multipass exec manager1 -- \
+  docker rm -f web
+</div><p id="gu7xcp_152"><span class="control" id="gu7xcp_158">R&eacute;sultat attendu</span>: le script affiche un r&eacute;capitulatif complet avec toutes les v&eacute;rifications au vert. Le serveur nginx est accessible depuis le navigateur de la machine h&ocirc;te. Votre environnement est pr&ecirc;t pour le module 3 sur Docker Swarm.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="gu7xcp_159">La connectivit&eacute; r&eacute;seau entre vos VM est le socle invisible mais indispensable de tout ce qui suit. Gr&acirc;ce au r&eacute;seau bridge de Multipass, vos machines virtuelles communiquent entre elles et avec votre machine h&ocirc;te sans configuration suppl&eacute;mentaire. Vous savez d&eacute;sormais diagnostiquer les probl&egrave;mes de connectivit&eacute; et v&eacute;rifier que votre environnement est op&eacute;rationnel. Avec trois VM Docker pr&ecirc;tes &agrave; l'emploi et un r&eacute;seau fonctionnel, vous disposez de toutes les briques n&eacute;cessaires pour construire votre premier cluster Docker Swarm dans le module suivant.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02-03.html" class="navigation-links__prev">Cloud-init et automatisation</a><a href="module-02-98-tp.html" class="navigation-links__next">TP : Provisionnement d'un laboratoire multi-noeuds</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

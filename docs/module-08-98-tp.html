@@ -1,0 +1,341 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.987731"><title>TP : D&eacute;ploiement complet sur Kubernetes local | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-pr-paration-de-l-environnement","level":0,"title":"Étape 1 : Préparation de l\u0027environnement","anchor":"#tape-1-pr-paration-de-l-environnement"},{"id":"tape-2-d-ploiement-des-services-applicatifs","level":0,"title":"Étape 2 : Déploiement des services applicatifs","anchor":"#tape-2-d-ploiement-des-services-applicatifs"},{"id":"tape-3-op-rations-de-maintenance","level":0,"title":"Étape 3 : Opérations de maintenance","anchor":"#tape-3-op-rations-de-maintenance"},{"id":"tape-4-diagnostic-et-r-silience","level":0,"title":"Étape 4 : Diagnostic et résilience","anchor":"#tape-4-diagnostic-et-r-silience"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : D&eacute;ploiement complet sur Kubernetes local | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-08-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : D&eacute;ploiement complet sur Kubernetes local | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-08-98-tp.html#webpage",
+    "url": "writerside-documentation/module-08-98-tp.html",
+    "name": "TP : D&eacute;ploiement complet sur Kubernetes local | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-08-98-TP" data-main-title="TP : Déploiement complet sur Kubernetes local" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-08-00.md|Kubernetes local avec Docker Desktop"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-08-98-TP" id="module-08-98-TP.md">TP : Déploiement complet sur Kubernetes local</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-dmj5z7_13">Vous venez d'int&eacute;grer l'&eacute;quipe de d&eacute;veloppement de <span class="control" id="-dmj5z7_17">ShopDemo</span>, une application e-commerce simplifi&eacute;e compos&eacute;e de plusieurs microservices. L'&eacute;quipe utilise Kubernetes pour ses environnements de d&eacute;veloppement et de test. Votre responsable technique vous demande de mettre en place l'architecture applicative compl&egrave;te sur votre cluster Kubernetes local (Docker Desktop), en respectant les bonnes pratiques d'organisation et de gestion des ressources.</p><p id="-dmj5z7_14">L'application ShopDemo est compos&eacute;e de trois services :</p><ul class="list _bullet" id="-dmj5z7_15"><li class="list__item" id="-dmj5z7_18"><p id="-dmj5z7_21">Un <span class="control" id="-dmj5z7_22">frontend</span> (serveur web Nginx) qui sert l'interface utilisateur</p></li><li class="list__item" id="-dmj5z7_19"><p id="-dmj5z7_23">Une <span class="control" id="-dmj5z7_24">API catalogue</span> qui retourne la liste des produits</p></li><li class="list__item" id="-dmj5z7_20"><p id="-dmj5z7_25">Une <span class="control" id="-dmj5z7_26">API panier</span> qui g&egrave;re le panier d'achat</p></li></ul><p id="-dmj5z7_16">Pour ce TP, nous utiliserons des images de substitution (<code class="code" id="-dmj5z7_27">nginx</code> pour le front, <code class="code" id="-dmj5z7_28">hashicorp/http-echo</code> pour les API) afin de nous concentrer sur l'orchestration Kubernetes plut&ocirc;t que sur le code applicatif.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-dmj5z7_29"><li class="list__item" id="-dmj5z7_30"><p id="-dmj5z7_35">Structurer un d&eacute;ploiement Kubernetes avec des namespaces et des quotas de ressources</p></li><li class="list__item" id="-dmj5z7_31"><p id="-dmj5z7_36">D&eacute;ployer plusieurs Deployments interconnect&eacute;s via des Services</p></li><li class="list__item" id="-dmj5z7_32"><p id="-dmj5z7_37">Ma&icirc;triser la communication inter-services par DNS interne</p></li><li class="list__item" id="-dmj5z7_33"><p id="-dmj5z7_38">Effectuer des op&eacute;rations de maintenance : scaling, rolling update, rollback</p></li><li class="list__item" id="-dmj5z7_34"><p id="-dmj5z7_39">Diagnostiquer des probl&egrave;mes courants avec les commandes d'inspection</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-dmj5z7_40">2 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-dmj5z7_41"><li class="list__item" id="-dmj5z7_42"><p id="-dmj5z7_46">Docker Desktop avec Kubernetes activ&eacute;</p></li><li class="list__item" id="-dmj5z7_43"><p id="-dmj5z7_47">kubectl install&eacute; et configur&eacute;</p></li><li class="list__item" id="-dmj5z7_44"><p id="-dmj5z7_48">Un &eacute;diteur de texte pour les fichiers YAML</p></li><li class="list__item" id="-dmj5z7_45"><p id="-dmj5z7_49">Un terminal (bash, zsh ou PowerShell)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-pr-paration-de-l-environnement" data-toc="tape-1-pr-paration-de-l-environnement">&Eacute;tape 1 : Pr&eacute;paration de l'environnement</h2><section class="chapter"><h3 id="1-1-v-rification-du-cluster" data-toc="1-1-v-rification-du-cluster">1.1 V&eacute;rification du cluster</h3><p id="-dmj5z7_53">Avant de commencer, assurez-vous que votre cluster est op&eacute;rationnel :</p><div class="code-block" data-lang="bash">
+kubectl cluster-info
+kubectl get nodes
+</div><p id="-dmj5z7_55">Le n&oelig;ud <code class="code" id="-dmj5z7_56">docker-desktop</code> doit &ecirc;tre en &eacute;tat <code class="code" id="-dmj5z7_57">Ready</code>.</p></section><section class="chapter"><h3 id="1-2-cr-ation-du-namespace-et-des-quotas" data-toc="1-2-cr-ation-du-namespace-et-des-quotas">1.2 Cr&eacute;ation du namespace et des quotas</h3><p id="-dmj5z7_58">Cr&eacute;ez un namespace <code class="code" id="-dmj5z7_63">shopdemo</code> avec les contraintes suivantes :</p><ul class="list _bullet" id="-dmj5z7_59"><li class="list__item" id="-dmj5z7_64"><p id="-dmj5z7_66">ResourceQuota :</p><ul class="list _bullet" id="-dmj5z7_67"><li class="list__item" id="-dmj5z7_68"><p id="-dmj5z7_72">Maximum 12 pods</p></li><li class="list__item" id="-dmj5z7_69"><p id="-dmj5z7_73">Maximum 2 CPU en requests</p></li><li class="list__item" id="-dmj5z7_70"><p id="-dmj5z7_74">Maximum 2Gi de m&eacute;moire en requests</p></li><li class="list__item" id="-dmj5z7_71"><p id="-dmj5z7_75">Maximum 8 Services</p></li></ul></li><li class="list__item" id="-dmj5z7_65"><p id="-dmj5z7_76">LimitRange :</p><ul class="list _bullet" id="-dmj5z7_77"><li class="list__item" id="-dmj5z7_78"><p id="-dmj5z7_81">Default requests : 50m CPU, 64Mi m&eacute;moire</p></li><li class="list__item" id="-dmj5z7_79"><p id="-dmj5z7_82">Default limits : 100m CPU, 128Mi m&eacute;moire</p></li><li class="list__item" id="-dmj5z7_80"><p id="-dmj5z7_83">Maximum par conteneur : 500m CPU, 512Mi m&eacute;moire</p></li></ul></li></ul><p id="-dmj5z7_60">&Eacute;crivez un fichier <code class="code" id="-dmj5z7_84">01-namespace.yaml</code> contenant le Namespace, le ResourceQuota et le LimitRange, puis appliquez-le.</p><p id="-dmj5z7_61">V&eacute;rifiez que le namespace est cr&eacute;&eacute; et que le quota est actif :</p><div class="code-block" data-lang="bash">
+kubectl describe resourcequota -n shopdemo
+</div></section><section class="chapter"><h3 id="1-3-configuration-du-namespace-par-d-faut" data-toc="1-3-configuration-du-namespace-par-d-faut">1.3 Configuration du namespace par d&eacute;faut</h3><p id="-dmj5z7_85">Configurez votre contexte kubectl pour travailler dans le namespace <code class="code" id="-dmj5z7_87">shopdemo</code> par d&eacute;faut :</p><div class="code-block" data-lang="bash">
+kubectl config set-context --current \
+  --namespace=shopdemo
+</div></section></section><section class="chapter"><h2 id="tape-2-d-ploiement-des-services-applicatifs" data-toc="tape-2-d-ploiement-des-services-applicatifs">&Eacute;tape 2 : D&eacute;ploiement des services applicatifs</h2><section class="chapter"><h3 id="2-1-api-catalogue" data-toc="2-1-api-catalogue">2.1 API Catalogue</h3><p id="-dmj5z7_92">Cr&eacute;ez un fichier <code class="code" id="-dmj5z7_94">02-api-catalogue.yaml</code> contenant :</p><ul class="list _bullet" id="-dmj5z7_93"><li class="list__item" id="-dmj5z7_95"><p id="-dmj5z7_97">Un Deployment <code class="code" id="-dmj5z7_99">api-catalogue</code>:</p><ul class="list _bullet" id="-dmj5z7_98"><li class="list__item" id="-dmj5z7_100"><p id="-dmj5z7_108">Image : <code class="code" id="-dmj5z7_109">hashicorp/http-echo:0.2.3</code></p></li><li class="list__item" id="-dmj5z7_101"><p id="-dmj5z7_110">Argument : <code class="code" id="-dmj5z7_111">-text={&quot;products&quot;: [{&quot;id&quot;: 1, &quot;name&quot;: &quot;T-shirt&quot;, &quot;price&quot;: 19.99}, {&quot;id&quot;: 2, &quot;name&quot;: &quot;Jeans&quot;, &quot;price&quot;: 49.99}]}</code></p></li><li class="list__item" id="-dmj5z7_102"><p id="-dmj5z7_112">Port conteneur : 5678</p></li><li class="list__item" id="-dmj5z7_103"><p id="-dmj5z7_113">2 r&eacute;plicas</p></li><li class="list__item" id="-dmj5z7_104"><p id="-dmj5z7_114">Labels : <code class="code" id="-dmj5z7_115">app: api-catalogue</code>, <code class="code" id="-dmj5z7_116">tier: backend</code></p></li><li class="list__item" id="-dmj5z7_105"><p id="-dmj5z7_117">Resources requests : 50m CPU, 64Mi m&eacute;moire</p></li><li class="list__item" id="-dmj5z7_106"><p id="-dmj5z7_118">Resources limits : 100m CPU, 128Mi m&eacute;moire</p></li><li class="list__item" id="-dmj5z7_107"><p id="-dmj5z7_119">Strat&eacute;gie rolling update : maxSurge 1, maxUnavailable 0</p></li></ul></li><li class="list__item" id="-dmj5z7_96"><p id="-dmj5z7_120">Un Service ClusterIP <code class="code" id="-dmj5z7_122">api-catalogue</code>:</p><ul class="list _bullet" id="-dmj5z7_121"><li class="list__item" id="-dmj5z7_123"><p id="-dmj5z7_125">Port 80 &rarr; targetPort 5678</p></li><li class="list__item" id="-dmj5z7_124"><p id="-dmj5z7_126">Selector : <code class="code" id="-dmj5z7_127">app: api-catalogue</code></p></li></ul></li></ul></section><section class="chapter"><h3 id="2-2-api-panier" data-toc="2-2-api-panier">2.2 API Panier</h3><p id="-dmj5z7_128">Cr&eacute;ez un fichier <code class="code" id="-dmj5z7_130">03-api-panier.yaml</code> contenant :</p><ul class="list _bullet" id="-dmj5z7_129"><li class="list__item" id="-dmj5z7_131"><p id="-dmj5z7_133">Un Deployment <code class="code" id="-dmj5z7_135">api-panier</code>:</p><ul class="list _bullet" id="-dmj5z7_134"><li class="list__item" id="-dmj5z7_136"><p id="-dmj5z7_143">Image : <code class="code" id="-dmj5z7_144">hashicorp/http-echo:0.2.3</code></p></li><li class="list__item" id="-dmj5z7_137"><p id="-dmj5z7_145">Argument : <code class="code" id="-dmj5z7_146">-text={&quot;cart&quot;: [], &quot;total&quot;: 0}</code></p></li><li class="list__item" id="-dmj5z7_138"><p id="-dmj5z7_147">Port conteneur : 5678</p></li><li class="list__item" id="-dmj5z7_139"><p id="-dmj5z7_148">2 r&eacute;plicas</p></li><li class="list__item" id="-dmj5z7_140"><p id="-dmj5z7_149">Labels : <code class="code" id="-dmj5z7_150">app: api-panier</code>, <code class="code" id="-dmj5z7_151">tier: backend</code></p></li><li class="list__item" id="-dmj5z7_141"><p id="-dmj5z7_152">M&ecirc;mes resources que l'API catalogue</p></li><li class="list__item" id="-dmj5z7_142"><p id="-dmj5z7_153">M&ecirc;me strat&eacute;gie rolling update</p></li></ul></li><li class="list__item" id="-dmj5z7_132"><p id="-dmj5z7_154">Un Service ClusterIP <code class="code" id="-dmj5z7_156">api-panier</code>:</p><ul class="list _bullet" id="-dmj5z7_155"><li class="list__item" id="-dmj5z7_157"><p id="-dmj5z7_159">Port 80 &rarr; targetPort 5678</p></li><li class="list__item" id="-dmj5z7_158"><p id="-dmj5z7_160">Selector : <code class="code" id="-dmj5z7_161">app: api-panier</code></p></li></ul></li></ul></section><section class="chapter"><h3 id="2-3-frontend" data-toc="2-3-frontend">2.3 Frontend</h3><p id="-dmj5z7_162">Cr&eacute;ez un fichier <code class="code" id="-dmj5z7_164">04-frontend.yaml</code> contenant :</p><ul class="list _bullet" id="-dmj5z7_163"><li class="list__item" id="-dmj5z7_165"><p id="-dmj5z7_167">Un Deployment <code class="code" id="-dmj5z7_169">frontend</code>:</p><ul class="list _bullet" id="-dmj5z7_168"><li class="list__item" id="-dmj5z7_170"><p id="-dmj5z7_176">Image : <code class="code" id="-dmj5z7_177">nginx:1.27-alpine</code></p></li><li class="list__item" id="-dmj5z7_171"><p id="-dmj5z7_178">Port conteneur : 80</p></li><li class="list__item" id="-dmj5z7_172"><p id="-dmj5z7_179">2 r&eacute;plicas</p></li><li class="list__item" id="-dmj5z7_173"><p id="-dmj5z7_180">Labels : <code class="code" id="-dmj5z7_181">app: frontend</code>, <code class="code" id="-dmj5z7_182">tier: frontend</code></p></li><li class="list__item" id="-dmj5z7_174"><p id="-dmj5z7_183">Resources requests : 50m CPU, 64Mi m&eacute;moire</p></li><li class="list__item" id="-dmj5z7_175"><p id="-dmj5z7_184">Resources limits : 100m CPU, 128Mi m&eacute;moire</p></li></ul></li><li class="list__item" id="-dmj5z7_166"><p id="-dmj5z7_185">Un Service NodePort <code class="code" id="-dmj5z7_187">frontend</code>:</p><ul class="list _bullet" id="-dmj5z7_186"><li class="list__item" id="-dmj5z7_188"><p id="-dmj5z7_191">Port 80 &rarr; targetPort 80</p></li><li class="list__item" id="-dmj5z7_189"><p id="-dmj5z7_192">NodePort : 30080</p></li><li class="list__item" id="-dmj5z7_190"><p id="-dmj5z7_193">Selector : <code class="code" id="-dmj5z7_194">app: frontend</code></p></li></ul></li></ul></section><section class="chapter"><h3 id="2-4-d-ploiement-et-v-rification" data-toc="2-4-d-ploiement-et-v-rification">2.4 D&eacute;ploiement et v&eacute;rification</h3><p id="-dmj5z7_195">Appliquez les trois fichiers et v&eacute;rifiez :</p><ol class="list _decimal" id="-dmj5z7_196" type="1"><li class="list__item" id="-dmj5z7_197"><p id="-dmj5z7_201">Que tous les Pods (6 au total) sont en &eacute;tat <code class="code" id="-dmj5z7_202">Running</code></p></li><li class="list__item" id="-dmj5z7_198"><p id="-dmj5z7_203">Que tous les Services sont cr&eacute;&eacute;s avec les bons types</p></li><li class="list__item" id="-dmj5z7_199"><p id="-dmj5z7_204">Que le frontend est accessible depuis votre navigateur sur <code class="code" id="-dmj5z7_205">http://localhost:30080</code></p></li><li class="list__item" id="-dmj5z7_200"><p id="-dmj5z7_206">Que les APIs sont accessibles depuis un Pod temporaire via leur nom DNS</p></li></ol></section></section><section class="chapter"><h2 id="tape-3-op-rations-de-maintenance" data-toc="tape-3-op-rations-de-maintenance">&Eacute;tape 3 : Op&eacute;rations de maintenance</h2><section class="chapter"><h3 id="3-1-scaling-de-l-api-catalogue" data-toc="3-1-scaling-de-l-api-catalogue">3.1 Scaling de l'API Catalogue</h3><p id="-dmj5z7_211">Le trafic sur le catalogue augmente. Scalez l'API Catalogue de 2 &agrave; 4 r&eacute;plicas :</p><div class="code-block" data-lang="bash">
+kubectl scale deployment api-catalogue --replicas=4
+</div><p id="-dmj5z7_213">V&eacute;rifiez que les 4 Pods sont op&eacute;rationnels et que les endpoints du Service ont &eacute;t&eacute; mis &agrave; jour.</p></section><section class="chapter"><h3 id="3-2-rolling-update-de-l-api-panier" data-toc="3-2-rolling-update-de-l-api-panier">3.2 Rolling update de l'API Panier</h3><p id="-dmj5z7_214">L'&eacute;quipe a livr&eacute; une nouvelle version de l'API Panier. Simulez la mise &agrave; jour en changeant le texte de r&eacute;ponse :</p><ul class="list _bullet" id="-dmj5z7_215"><li class="list__item" id="-dmj5z7_216"><p id="-dmj5z7_220">Modifiez l'argument en : <code class="code" id="-dmj5z7_221">-text={&quot;cart&quot;: [], &quot;total&quot;: 0, &quot;version&quot;: &quot;v2&quot;}</code></p></li><li class="list__item" id="-dmj5z7_217"><p id="-dmj5z7_222">Appliquez le changement</p></li><li class="list__item" id="-dmj5z7_218"><p id="-dmj5z7_223">Suivez le rolling update en temps r&eacute;el</p></li><li class="list__item" id="-dmj5z7_219"><p id="-dmj5z7_224">V&eacute;rifiez que la nouvelle version r&eacute;pond correctement</p></li></ul></section><section class="chapter"><h3 id="3-3-rollback" data-toc="3-3-rollback">3.3 Rollback</h3><p id="-dmj5z7_225">La version v2 de l'API Panier pr&eacute;sente un bug. Effectuez un rollback :</p><ol class="list _decimal" id="-dmj5z7_226" type="1"><li class="list__item" id="-dmj5z7_227"><p id="-dmj5z7_230">Consultez l'historique des r&eacute;visions</p></li><li class="list__item" id="-dmj5z7_228"><p id="-dmj5z7_231">Revenez &agrave; la version pr&eacute;c&eacute;dente</p></li><li class="list__item" id="-dmj5z7_229"><p id="-dmj5z7_232">V&eacute;rifiez que la r&eacute;ponse ne contient plus le champ <code class="code" id="-dmj5z7_233">version</code></p></li></ol></section><section class="chapter"><h3 id="3-4-v-rification-du-quota" data-toc="3-4-v-rification-du-quota">3.4 V&eacute;rification du quota</h3><p id="-dmj5z7_234">Consultez la consommation actuelle du ResourceQuota et v&eacute;rifiez que vous &ecirc;tes dans les limites.</p></section></section><section class="chapter"><h2 id="tape-4-diagnostic-et-r-silience" data-toc="tape-4-diagnostic-et-r-silience">&Eacute;tape 4 : Diagnostic et r&eacute;silience</h2><section class="chapter"><h3 id="4-1-simulation-de-panne" data-toc="4-1-simulation-de-panne">4.1 Simulation de panne</h3><p id="-dmj5z7_238">Supprimez manuellement l'un des Pods de l'API Catalogue :</p><div class="code-block" data-lang="bash">
+kubectl delete pod &lt;nom-du-pod&gt;
+</div><p id="-dmj5z7_240">Observez imm&eacute;diatement ce qui se passe :</p><ol class="list _decimal" id="-dmj5z7_241" type="1"><li class="list__item" id="-dmj5z7_242"><p id="-dmj5z7_245">Combien de temps faut-il pour que le Pod soit recr&eacute;&eacute; ?</p></li><li class="list__item" id="-dmj5z7_243"><p id="-dmj5z7_246">Le Service a-t-il &eacute;t&eacute; interrompu pendant ce temps ?</p></li><li class="list__item" id="-dmj5z7_244"><p id="-dmj5z7_247">Les endpoints se sont-ils mis &agrave; jour automatiquement ?</p></li></ol></section><section class="chapter"><h3 id="4-2-diagnostic-d-un-d-ploiement-rat" data-toc="4-2-diagnostic-d-un-d-ploiement-rat">4.2 Diagnostic d'un d&eacute;ploiement rat&eacute;</h3><p id="-dmj5z7_248">Cr&eacute;ez intentionnellement un probl&egrave;me en mettant &agrave; jour le frontend avec une image qui n'existe pas :</p><div class="code-block" data-lang="bash">
+kubectl set image deployment/frontend \
+  nginx=nginx:version-inexistante
+</div><p id="-dmj5z7_250">Puis diagnostiquez :</p><ol class="list _decimal" id="-dmj5z7_251" type="1"><li class="list__item" id="-dmj5z7_252"><p id="-dmj5z7_256">Quel est l'&eacute;tat des Pods ?</p></li><li class="list__item" id="-dmj5z7_253"><p id="-dmj5z7_257">Que disent les events (<code class="code" id="-dmj5z7_258">kubectl describe</code>) ?</p></li><li class="list__item" id="-dmj5z7_254"><p id="-dmj5z7_259">Combien de Pods du frontend restent disponibles malgr&eacute; l'erreur ?</p></li><li class="list__item" id="-dmj5z7_255"><p id="-dmj5z7_260">Corrigez la situation par un rollback</p></li></ol></section><section class="chapter"><h3 id="4-3-rapport-de-sant" data-toc="4-3-rapport-de-sant">4.3 Rapport de sant&eacute;</h3><p id="-dmj5z7_261">Produisez un rapport de sant&eacute; du namespace en utilisant les commandes suivantes et notez les r&eacute;sultats :</p><div class="code-block" data-lang="bash">
+kubectl get all -n shopdemo
+kubectl describe resourcequota -n shopdemo
+kubectl get events -n shopdemo \
+  --sort-by='.lastTimestamp' | tail -20
+</div></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-pr-paration" data-toc="tape-1-pr-paration">&Eacute;tape 1 : Pr&eacute;paration</h3><p id="-dmj5z7_268">Fichier <code class="code" id="-dmj5z7_271">01-namespace.yaml</code>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shopdemo
+  labels:
+    project: shopdemo
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: shopdemo-quota
+  namespace: shopdemo
+spec:
+  hard:
+    pods: &quot;12&quot;
+    requests.cpu: &quot;2&quot;
+    requests.memory: 2Gi
+    services: &quot;8&quot;
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: shopdemo-limits
+  namespace: shopdemo
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: 100m
+        memory: 128Mi
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+      max:
+        cpu: 500m
+        memory: 512Mi
+</div><div class="code-block" data-lang="bash">
+kubectl apply -f 01-namespace.yaml
+kubectl config set-context --current \
+  --namespace=shopdemo
+</div></section><section class="chapter"><h3 id="tape-2-d-ploiement" data-toc="tape-2-d-ploiement">&Eacute;tape 2 : D&eacute;ploiement</h3><p id="-dmj5z7_272">Fichier <code class="code" id="-dmj5z7_280">02-api-catalogue.yaml</code>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-catalogue
+  namespace: shopdemo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-catalogue
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: api-catalogue
+        tier: backend
+    spec:
+      containers:
+        - name: api
+          image: hashicorp/http-echo:0.2.3
+          args:
+            - &gt;-
+              -text={&quot;products&quot;:
+              [{&quot;id&quot;: 1, &quot;name&quot;: &quot;T-shirt&quot;,
+              &quot;price&quot;: 19.99},
+              {&quot;id&quot;: 2, &quot;name&quot;: &quot;Jeans&quot;,
+              &quot;price&quot;: 49.99}]}
+          ports:
+            - containerPort: 5678
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-catalogue
+  namespace: shopdemo
+spec:
+  type: ClusterIP
+  selector:
+    app: api-catalogue
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+</div><p id="-dmj5z7_274">Fichier <code class="code" id="-dmj5z7_281">03-api-panier.yaml</code>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-panier
+  namespace: shopdemo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-panier
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: api-panier
+        tier: backend
+    spec:
+      containers:
+        - name: api
+          image: hashicorp/http-echo:0.2.3
+          args:
+            - &gt;-
+              -text={&quot;cart&quot;: [], &quot;total&quot;: 0}
+          ports:
+            - containerPort: 5678
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-panier
+  namespace: shopdemo
+spec:
+  type: ClusterIP
+  selector:
+    app: api-panier
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+</div><p id="-dmj5z7_276">Fichier <code class="code" id="-dmj5z7_282">04-frontend.yaml</code>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: shopdemo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+        tier: frontend
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: shopdemo
+spec:
+  type: NodePort
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30080
+</div><p id="-dmj5z7_278">D&eacute;ploiement et v&eacute;rification :</p><div class="code-block" data-lang="bash">
+kubectl apply -f 02-api-catalogue.yaml
+kubectl apply -f 03-api-panier.yaml
+kubectl apply -f 04-frontend.yaml
+
+# Vérifier les pods (6 au total)
+kubectl get pods
+# 2 api-catalogue + 2 api-panier + 2 frontend
+
+# Vérifier les services
+kubectl get svc
+# api-catalogue  ClusterIP   ...  80/TCP
+# api-panier     ClusterIP   ...  80/TCP
+# frontend       NodePort    ...  80:30080/TCP
+
+# Tester le frontend
+# Navigateur : http://localhost:30080
+
+# Tester les APIs via DNS
+kubectl run test \
+  --image=busybox:1.36 \
+  --rm -it \
+  --restart=Never -- /bin/sh
+
+wget -qO- http://api-catalogue
+# {&quot;products&quot;: [...]}
+
+wget -qO- http://api-panier
+# {&quot;cart&quot;: [], &quot;total&quot;: 0}
+
+exit
+</div></section><section class="chapter"><h3 id="tape-3-maintenance" data-toc="tape-3-maintenance">&Eacute;tape 3 : Maintenance</h3><div class="code-block" data-lang="bash">
+# 3.1 Scaling
+kubectl scale deployment api-catalogue \
+  --replicas=4
+kubectl get pods -l app=api-catalogue
+# 4 pods Running
+kubectl get endpoints api-catalogue
+# 4 endpoints listés
+
+# 3.2 Rolling update API Panier
+# Modifier 03-api-panier.yaml :
+# args: -text={&quot;cart&quot;:[],&quot;total&quot;:0,&quot;version&quot;:&quot;v2&quot;}
+kubectl apply -f 03-api-panier.yaml
+kubectl rollout status deployment/api-panier
+# successfully rolled out
+
+# Vérifier
+kubectl run test \
+  --image=busybox:1.36 \
+  --rm -it \
+  --restart=Never \
+  -- wget -qO- http://api-panier
+# {&quot;cart&quot;: [], &quot;total&quot;: 0, &quot;version&quot;: &quot;v2&quot;}
+
+# 3.3 Rollback
+kubectl rollout history deployment/api-panier
+kubectl rollout undo deployment/api-panier
+kubectl rollout status deployment/api-panier
+
+kubectl run test2 \
+  --image=busybox:1.36 \
+  --rm -it \
+  --restart=Never \
+  -- wget -qO- http://api-panier
+# {&quot;cart&quot;: [], &quot;total&quot;: 0}
+
+# 3.4 Quota
+kubectl describe resourcequota -n shopdemo
+# pods: 8/12 (4 catalogue + 2 panier + 2 front)
+# requests.cpu: 400m/2
+# requests.memory: 512Mi/2Gi
+</div></section><section class="chapter"><h3 id="tape-4-diagnostic" data-toc="tape-4-diagnostic">&Eacute;tape 4 : Diagnostic</h3><div class="code-block" data-lang="bash">
+# 4.1 Simulation de panne
+kubectl get pods -l app=api-catalogue
+# Copier le nom d'un pod
+kubectl delete pod api-catalogue-xxxxx-xxxxx
+# Le pod est recréé immédiatement
+# (quelques secondes)
+kubectl get pods -l app=api-catalogue
+# Toujours 4 pods (un nouveau remplace l'ancien)
+
+# 4.2 Déploiement raté
+kubectl set image deployment/frontend \
+  nginx=nginx:version-inexistante
+kubectl get pods -l app=frontend
+# Certains en ImagePullBackOff
+# Les anciens restent Running
+
+kubectl describe pod &lt;pod-en-erreur&gt; \
+  | grep -A 5 Events
+# Failed to pull image...
+
+# Combien de pods disponibles ?
+kubectl get deployment frontend
+# READY: au moins 1/2 (selon maxUnavailable)
+
+# Rollback
+kubectl rollout undo deployment/frontend
+kubectl get pods -l app=frontend
+# Tous Running
+
+# 4.3 Rapport de santé
+kubectl get all -n shopdemo
+kubectl describe resourcequota -n shopdemo
+kubectl get events -n shopdemo \
+  --sort-by='.lastTimestamp' | tail -20
+</div></section><section class="chapter"><h3 id="nettoyage-final" data-toc="nettoyage-final">Nettoyage final</h3><div class="code-block" data-lang="bash">
+# Remettre le namespace par défaut
+kubectl config set-context --current \
+  --namespace=default
+
+# Supprimer tout le namespace
+kubectl delete namespace shopdemo
+</div></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-08-05.html" class="navigation-links__prev">Namespaces et organisation</a><a href="module-08-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

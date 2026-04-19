@@ -1,0 +1,214 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.032838"><title>Routage mesh (ingress) | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Routage mesh (ingress) | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-05-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Routage mesh (ingress) | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-05-02.html#webpage",
+    "url": "writerside-documentation/module-05-02.html",
+    "name": "Routage mesh (ingress) | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-05-02" data-main-title="Routage mesh (ingress)" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-05-00.md|Docker Swarm : réseau, volumes et sécurité"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-05-02" id="module-05-02.md">Routage mesh (ingress)</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-a5qjxe_6">Vous savez d&eacute;sormais que les services communiquent entre eux via les r&eacute;seaux overlay. Mais comment un utilisateur externe acc&egrave;de-t-il &agrave; votre application ? Si votre service <code class="code" id="-a5qjxe_11">web-app</code> tourne sur <code class="code" id="-a5qjxe_12">worker-2</code>, l'utilisateur doit-il conna&icirc;tre l'adresse IP de ce n&oelig;ud pr&eacute;cis ? Et que se passe-t-il si Swarm d&eacute;place le conteneur sur un autre n&oelig;ud ?</p><p id="-a5qjxe_7">Imaginez un centre d'appels avec plusieurs op&eacute;rateurs r&eacute;partis dans diff&eacute;rents bureaux. Vous, en tant que client, composez un seul num&eacute;ro &mdash; le num&eacute;ro public de l'entreprise. Le standard re&ccedil;oit votre appel et le redirige vers un op&eacute;rateur disponible, peu importe dans quel bureau il se trouve. Vous n'avez jamais besoin de conna&icirc;tre la ligne directe de l'op&eacute;rateur. Le routage mesh de Docker Swarm fonctionne exactement de cette mani&egrave;re : tout n&oelig;ud du cluster peut recevoir le trafic sur un port publi&eacute;, et Swarm se charge de le router vers un conteneur qui h&eacute;berge le service, o&ugrave; qu'il se trouve dans le cluster.</p><section class="chapter"><h3 id="principe-du-routing-mesh" data-toc="principe-du-routing-mesh">Principe du routing mesh</h3><p id="-a5qjxe_13">Avez-vous d&eacute;j&agrave; eu un client qui vous demande &quot;sur quelle machine tourne mon application ?&quot; Dans un cluster Swarm, la r&eacute;ponse est : &quot;peu importe, n'importe quel n&oelig;ud peut la servir.&quot; C'est la magie du routing mesh.</p><p id="-a5qjxe_14">Quand vous publiez un port avec <code class="code" id="-a5qjxe_20">-p 80:80</code> sur un service Swarm, Docker ouvre ce port sur <span class="control" id="-a5qjxe_21">chaque n&oelig;ud</span> du cluster, pas seulement sur ceux qui ex&eacute;cutent le service. Tout n&oelig;ud qui re&ccedil;oit du trafic sur ce port le redirige automatiquement vers un conteneur du service, m&ecirc;me si aucun r&eacute;plica ne tourne localement sur ce n&oelig;ud.</p><p id="-a5qjxe_15">Ce m&eacute;canisme repose sur trois composants internes :</p><ul class="list _bullet" id="-a5qjxe_16"><li class="list__item" id="-a5qjxe_22"><p id="-a5qjxe_25">Le r&eacute;seau overlay <span class="control" id="-a5qjxe_26">ingress</span>: cr&eacute;&eacute; automatiquement lors de l'initialisation du Swarm, il relie tous les n&oelig;uds participants</p></li><li class="list__item" id="-a5qjxe_23"><p id="-a5qjxe_27"><span class="control" id="-a5qjxe_28">IPVS</span> (IP Virtual Server) : un load balancer de niveau 4 int&eacute;gr&eacute; au noyau Linux, qui distribue le trafic entre les r&eacute;plicas</p></li><li class="list__item" id="-a5qjxe_24"><p id="-a5qjxe_29">Une <span class="control" id="-a5qjxe_30">VIP</span> (Virtual IP) : une adresse IP virtuelle attribu&eacute;e au service, qui sert de point d'entr&eacute;e pour le load balancing</p></li></ul><div class="code-block" data-lang="none">
+         Requête HTTP sur port 80
+                  │
+    ┌─────────────┼─────────────┐
+    ▼             ▼             ▼
+┌────────┐  ┌────────┐  ┌────────┐
+│manager1│  │worker-1│  │worker-2│
+│ :80    │  │ :80    │  │ :80    │
+└───┬────┘  └───┬────┘  └───┬────┘
+    │           │           │
+    └─────────┬─┴───────────┘
+              │ Réseau ingress
+              │ (IPVS)
+        ┌─────┴─────┐
+        ▼           ▼
+    ┌───────┐  ┌───────┐
+    │ web.1 │  │ web.2 │
+    │(wkr-1)│  │(wkr-2)│
+    └───────┘  └───────┘
+</div><p id="-a5qjxe_18">Ce sch&eacute;ma illustre le point central : l'utilisateur peut frapper n'importe lequel des trois n&oelig;uds sur le port 80, et IPVS routera la requ&ecirc;te vers l'un des deux r&eacute;plicas du service <code class="code" id="-a5qjxe_31">web</code>, o&ugrave; qu'ils se trouvent.</p><section class="chapter"><h4 id="exemple-routing-mesh" data-toc="exemple-routing-mesh">Exemple pratique</h4><p id="-a5qjxe_32">Cr&eacute;ons un service avec un port publi&eacute; et v&eacute;rifions le routing mesh en action :</p><div class="code-block" data-lang="bash">
+# Déployer un service avec port publié
+docker service create \
+  --name demo-web \
+  --publish 8080:80 \
+  --replicas 2 \
+  nginx:alpine
+
+# Vérifier sur quels nœuds tournent les réplicas
+docker service ps demo-web
+
+# Récupérer les IP de tous les nœuds
+docker node ls \
+  --format '{{.Hostname}} {{.Status}}'
+</div><p id="-a5qjxe_34">Supposons que les r&eacute;plicas tournent sur <code class="code" id="-a5qjxe_37">worker-1</code> et <code class="code" id="-a5qjxe_38">worker-2</code>. Testons l'acc&egrave;s depuis l'h&ocirc;te via chaque n&oelig;ud, y compris <code class="code" id="-a5qjxe_39">manager1</code> qui n'h&eacute;berge aucun r&eacute;plica :</p><div class="code-block" data-lang="bash">
+# Récupérer les IP des VM Multipass
+multipass list
+
+# Tester l'accès via chaque nœud
+curl http://&lt;IP-manager1&gt;:8080
+curl http://&lt;IP-worker-1&gt;:8080
+curl http://&lt;IP-worker-2&gt;:8080
+</div><p id="-a5qjxe_36">Les trois commandes <code class="code" id="-a5qjxe_40">curl</code> doivent renvoyer la page d'accueil Nginx. Le manager, bien qu'il n'h&eacute;berge aucun r&eacute;plica du service, accepte la connexion et la route vers un worker via le r&eacute;seau ingress.</p></section></section><section class="chapter"><h3 id="publication-de-ports-modes-et-options" data-toc="publication-de-ports-modes-et-options">Publication de ports : modes et options</h3><p id="-a5qjxe_41">Quelles sont les diff&eacute;rentes fa&ccedil;ons de publier un port dans Swarm ? Selon votre besoin &mdash; load balancing automatique ou contr&ocirc;le pr&eacute;cis du routage &mdash; vous choisirez un mode diff&eacute;rent.</p><p id="-a5qjxe_42">Docker Swarm propose deux modes de publication de ports :</p><p id="-a5qjxe_43"><span class="control" id="-a5qjxe_53">Mode ingress (par d&eacute;faut)</span>: le port est ouvert sur tous les n&oelig;uds, le routing mesh distribue le trafic. C'est le mode standard pour la plupart des applications web.</p><div class="code-block" data-lang="bash">
+# Les deux syntaxes sont équivalentes
+docker service create \
+  --name web \
+  --publish 80:80 \
+  nginx:alpine
+
+docker service create \
+  --name web \
+  --publish published=80,target=80,mode=ingress \
+  nginx:alpine
+</div><p id="-a5qjxe_45"><span class="control" id="-a5qjxe_54">Mode host</span>: le port est ouvert uniquement sur les n&oelig;uds qui ex&eacute;cutent effectivement un r&eacute;plica du service. Le routing mesh est contourn&eacute;, et le trafic arrive directement au conteneur local.</p><div class="code-block" data-lang="bash">
+docker service create \
+  --name web \
+  --publish published=80,target=80,mode=host \
+  --mode global \
+  nginx:alpine
+</div><p id="-a5qjxe_47">Le mode host est utile dans certains cas sp&eacute;cifiques :</p><ul class="list _bullet" id="-a5qjxe_48"><li class="list__item" id="-a5qjxe_55"><p id="-a5qjxe_58">Quand vous avez besoin de conna&icirc;tre l'adresse IP r&eacute;elle du client (le routing mesh fait du SNAT qui masque l'IP source)</p></li><li class="list__item" id="-a5qjxe_56"><p id="-a5qjxe_59">Quand vous utilisez un load balancer externe qui g&egrave;re d&eacute;j&agrave; la distribution du trafic</p></li><li class="list__item" id="-a5qjxe_57"><p id="-a5qjxe_60">Pour des raisons de performance, car le routage direct &eacute;vite un saut r&eacute;seau suppl&eacute;mentaire</p></li></ul><aside class="prompt" data-type="tip" data-title="" id="-a5qjxe_49"><p id="-a5qjxe_61"><span class="control" id="-a5qjxe_62">Attention</span>: en mode host, si deux r&eacute;plicas sont planifi&eacute;s sur le m&ecirc;me n&oelig;ud, il y aura un conflit de port. C'est pourquoi le mode host est souvent combin&eacute; avec le mode <code class="code" id="-a5qjxe_63">global</code> (un r&eacute;plica par n&oelig;ud) ou des contraintes de placement.</p></aside><p id="-a5qjxe_50">En fichier Compose, la configuration se fait ainsi :</p><div class="code-block" data-lang="yaml">
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      # Mode ingress (par défaut)
+      - &quot;80:80&quot;
+    deploy:
+      replicas: 3
+
+  monitoring:
+    image: cadvisor:latest
+    ports:
+      # Mode host explicite
+      - target: 8080
+        published: 8080
+        mode: host
+    deploy:
+      mode: global
+</div><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="-a5qjxe_64">D&eacute;ployez un service <code class="code" id="-a5qjxe_66">web-ingress</code> (nginx:alpine, 2 r&eacute;plicas) avec publication en mode ingress sur le port 8081, puis un service <code class="code" id="-a5qjxe_67">web-host</code> (nginx:alpine, mode global) avec publication en mode host sur le port 8082. Depuis votre machine h&ocirc;te, testez l'acc&egrave;s aux deux services sur chaque n&oelig;ud du cluster. Notez les diff&eacute;rences de comportement.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><ol class="list _decimal" id="-a5qjxe_68" type="1"><li class="list__item" id="-a5qjxe_76"><p id="-a5qjxe_77"><span class="control" id="-a5qjxe_78">D&eacute;ployer les deux services</span>:</p></li></ol><div class="code-block" data-lang="bash">
+# Service en mode ingress
+docker service create \
+  --name web-ingress \
+  --publish 8081:80 \
+  --replicas 2 \
+  nginx:alpine
+
+# Service en mode host + global
+docker service create \
+  --name web-host \
+  --publish published=8082,target=80,mode=host \
+  --mode global \
+  nginx:alpine
+</div><ol class="list _decimal" id="-a5qjxe_70" type="1" start="2"><li class="list__item" id="-a5qjxe_79"><p id="-a5qjxe_80"><span class="control" id="-a5qjxe_81">Identifier les n&oelig;uds et leurs r&eacute;plicas</span>:</p></li></ol><div class="code-block" data-lang="bash">
+docker service ps web-ingress
+docker service ps web-host
+</div><ol class="list _decimal" id="-a5qjxe_72" type="1" start="3"><li class="list__item" id="-a5qjxe_82"><p id="-a5qjxe_83"><span class="control" id="-a5qjxe_84">Tester l'acc&egrave;s</span>:</p></li></ol><div class="code-block" data-lang="bash">
+# Mode ingress : TOUS les nœuds répondent
+curl http://&lt;IP-manager1&gt;:8081  # OK
+curl http://&lt;IP-worker-1&gt;:8081  # OK
+curl http://&lt;IP-worker-2&gt;:8081  # OK
+
+# Mode host : seuls les nœuds avec réplica
+curl http://&lt;IP-manager1&gt;:8082  # OK (global)
+curl http://&lt;IP-worker-1&gt;:8082  # OK (global)
+curl http://&lt;IP-worker-2&gt;:8082  # OK (global)
+</div><p id="-a5qjxe_74">En mode global, les trois n&oelig;uds r&eacute;pondent car chacun a un r&eacute;plica. Mais si le service <code class="code" id="-a5qjxe_85">web-host</code> n'avait que 2 r&eacute;plicas (mode <code class="code" id="-a5qjxe_86">replicated</code>), seuls les deux n&oelig;uds h&eacute;bergeant un r&eacute;plica r&eacute;pondraient sur le port 8082.</p><p id="-a5qjxe_75"><span class="control" id="-a5qjxe_87">Diff&eacute;rence cl&eacute;</span>: en mode ingress, m&ecirc;me un n&oelig;ud sans r&eacute;plica route le trafic. En mode host, un n&oelig;ud sans r&eacute;plica ne r&eacute;pond pas.</p></div></div></section></section></section><section class="chapter"><h3 id="load-balancing-interne-et-externe" data-toc="load-balancing-interne-et-externe">Load balancing interne et externe</h3><p id="-a5qjxe_88">Le routing mesh assure un load balancing de niveau 4 (transport) entre les r&eacute;plicas d'un service. Mais comment fonctionne cette distribution et quelles sont ses limites ?</p><p id="-a5qjxe_89">Le load balancer IPVS int&eacute;gr&eacute; utilise un algorithme round-robin par d&eacute;faut : chaque nouvelle connexion est envoy&eacute;e au r&eacute;plica suivant dans la liste. C'est simple et efficace pour la plupart des cas. Cependant, il a quelques limitations &agrave; conna&icirc;tre :</p><ul class="list _bullet" id="-a5qjxe_90"><li class="list__item" id="-a5qjxe_94"><p id="-a5qjxe_97">Il op&egrave;re au niveau TCP/UDP (niveau 4), pas au niveau HTTP (niveau 7). Il ne peut pas router selon l'URL, les headers ou les cookies</p></li><li class="list__item" id="-a5qjxe_95"><p id="-a5qjxe_98">Il ne g&egrave;re pas la persistance de session (sticky sessions) nativement</p></li><li class="list__item" id="-a5qjxe_96"><p id="-a5qjxe_99">Il masque l'adresse IP source du client (SNAT)</p></li></ul><p id="-a5qjxe_91">Pour des besoins plus avanc&eacute;s (routage niveau 7, terminaison SSL, sticky sessions), vous placerez un reverse proxy comme Traefik ou Nginx devant vos services :</p><div class="code-block" data-lang="yaml">
+services:
+  traefik:
+    image: traefik:v2.11
+    command:
+      - &quot;--providers.docker.swarmMode=true&quot;
+      - &quot;--entrypoints.web.address=:80&quot;
+    ports:
+      - &quot;80:80&quot;
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+    networks:
+      - webproxy
+
+  api:
+    image: my-api:1.0
+    deploy:
+      replicas: 3
+      labels:
+        - &quot;traefik.enable=true&quot;
+        - &quot;traefik.http.routers.api.rule=\
+           PathPrefix(`/api`)&quot;
+        - &quot;traefik.http.services.api.\
+           loadbalancer.server.port=8080&quot;
+    networks:
+      - webproxy
+
+networks:
+  webproxy:
+    driver: overlay
+</div><section class="chapter"><h4 id="exemple-load-balancing" data-toc="exemple-load-balancing">Exemple pratique</h4><p id="-a5qjxe_100">Pour visualiser la distribution du trafic, d&eacute;ployons un service qui affiche le hostname du conteneur r&eacute;pondant :</p><div class="code-block" data-lang="bash">
+# Service qui renvoie son hostname
+docker service create \
+  --name whoami \
+  --publish 8090:80 \
+  --replicas 3 \
+  traefik/whoami
+
+# Envoyer plusieurs requêtes
+for i in $(seq 1 6); do
+  curl -s http://&lt;IP-manager1&gt;:8090 \
+    | grep Hostname
+done
+</div><p id="-a5qjxe_102">Vous verrez les requ&ecirc;tes distribu&eacute;es entre les trois r&eacute;plicas, confirmant le load balancing round-robin du routing mesh.</p></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-a5qjxe_103">Vous d&eacute;ployez une application compos&eacute;e d'un frontend web et d'une API backend. Le frontend doit &ecirc;tre accessible publiquement sur le port 80. L'API ne doit pas &ecirc;tre accessible directement depuis l'ext&eacute;rieur &mdash; elle communique uniquement avec le frontend via le r&eacute;seau overlay interne.</p><p id="-a5qjxe_104">Cependant, pour le monitoring, vous devez aussi d&eacute;ployer un service <code class="code" id="-a5qjxe_108">cadvisor</code> en mode global avec publication en mode host sur le port 9090, car votre outil de supervision externe a besoin de conna&icirc;tre l'IP r&eacute;elle de chaque n&oelig;ud.</p><p id="-a5qjxe_105">D&eacute;ployez cette architecture compl&egrave;te et v&eacute;rifiez :</p><ol class="list _decimal" id="-a5qjxe_106" type="1"><li class="list__item" id="-a5qjxe_109"><p id="-a5qjxe_113">Le frontend est accessible sur le port 80 depuis n'importe quel n&oelig;ud</p></li><li class="list__item" id="-a5qjxe_110"><p id="-a5qjxe_114">L'API n'est pas accessible directement depuis l'ext&eacute;rieur</p></li><li class="list__item" id="-a5qjxe_111"><p id="-a5qjxe_115">Le frontend peut joindre l'API par son nom DNS interne</p></li><li class="list__item" id="-a5qjxe_112"><p id="-a5qjxe_116">cAdvisor est accessible sur le port 9090 de chaque n&oelig;ud</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="-a5qjxe_117">L'architecture n&eacute;cessite un r&eacute;seau overlay pour la communication frontend-API, et deux modes de publication diff&eacute;rents :</p><div class="code-block" data-lang="bash">
+# Réseau overlay pour la communication interne
+docker network create --driver overlay app-internal
+
+# Frontend : port publié en mode ingress
+docker service create \
+  --name frontend \
+  --network app-internal \
+  --publish 80:80 \
+  --replicas 2 \
+  nginx:alpine
+
+# API : PAS de port publié (interne uniquement)
+docker service create \
+  --name api \
+  --network app-internal \
+  --replicas 3 \
+  httpd:alpine
+
+# cAdvisor : mode host + global
+docker service create \
+  --name cadvisor \
+  --publish published=9090,target=8080,mode=host \
+  --mode global \
+  --mount type=bind,src=/,dst=/rootfs,ro \
+  --mount type=bind,src=/var/run,dst=/var/run \
+  --mount type=bind,src=/sys,dst=/sys,ro \
+  gcr.io/cadvisor/cadvisor:latest
+</div><p id="-a5qjxe_119"><span class="control" id="-a5qjxe_123">V&eacute;rifications</span>:</p><div class="code-block" data-lang="bash">
+# 1. Frontend accessible partout sur le port 80
+curl http://&lt;IP-manager1&gt;:80   # OK
+curl http://&lt;IP-worker-1&gt;:80   # OK
+curl http://&lt;IP-worker-2&gt;:80   # OK
+
+# 2. API non accessible de l'extérieur
+curl http://&lt;IP-manager1&gt;:80   # Timeout/refusé
+# (aucun port publié pour le service api)
+
+# 3. Résolution DNS interne
+docker exec $(docker ps -q -f name=frontend) \
+  nslookup api
+# -&gt; renvoie l'adresse VIP de l'API
+
+# 4. cAdvisor accessible sur chaque nœud
+curl http://&lt;IP-manager1&gt;:9090
+curl http://&lt;IP-worker-1&gt;:9090
+curl http://&lt;IP-worker-2&gt;:9090
+</div><p id="-a5qjxe_121"><span class="control" id="-a5qjxe_124">Points cl&eacute;s de cette architecture</span>:</p><ul class="list _bullet" id="-a5qjxe_122"><li class="list__item" id="-a5qjxe_125"><p id="-a5qjxe_129">Le frontend sert de point d'entr&eacute;e unique gr&acirc;ce au routing mesh</p></li><li class="list__item" id="-a5qjxe_126"><p id="-a5qjxe_130">L'API est isol&eacute;e du trafic externe car aucun port n'est publi&eacute;</p></li><li class="list__item" id="-a5qjxe_127"><p id="-a5qjxe_131">Le service discovery DNS permet la communication frontend &rarr; API par nom</p></li><li class="list__item" id="-a5qjxe_128"><p id="-a5qjxe_132">Le mode host pour cAdvisor permet au syst&egrave;me de monitoring externe d'identifier chaque n&oelig;ud individuellement</p></li></ul></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-a5qjxe_133">Le routage mesh est l'un des atouts majeurs de Docker Swarm : il simplifie consid&eacute;rablement l'exposition des services en rendant chaque n&oelig;ud du cluster capable de recevoir et router le trafic. Vous avez appris la diff&eacute;rence entre le mode ingress (load balancing automatique via IPVS) et le mode host (acc&egrave;s direct au conteneur local), ainsi que les cas d'usage appropri&eacute;s pour chacun. Vous avez &eacute;galement vu les limites du load balancing niveau 4 int&eacute;gr&eacute; et comment le compl&eacute;ter avec un reverse proxy pour des besoins plus avanc&eacute;s. Ces m&eacute;canismes r&eacute;seau, combin&eacute;s aux r&eacute;seaux overlay de la partie pr&eacute;c&eacute;dente, vous donnent une ma&icirc;trise compl&egrave;te de la connectivit&eacute; dans un cluster Swarm.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-05-01.html" class="navigation-links__prev">R&eacute;seau overlay</a><a href="module-05-03.html" class="navigation-links__next">Stockage et volumes dans Swarm</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

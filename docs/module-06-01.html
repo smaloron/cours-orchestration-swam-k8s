@@ -1,0 +1,385 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.036955"><title>Monitoring du cluster Swarm | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Monitoring du cluster Swarm | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-06-01.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Monitoring du cluster Swarm | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-06-01.html#webpage",
+    "url": "writerside-documentation/module-06-01.html",
+    "name": "Monitoring du cluster Swarm | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-06-01" data-main-title="Monitoring du cluster Swarm" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-06-00.md|Docker Swarm : monitoring, maintenance et projet fil rouge"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-06-01" id="module-06-01.md">Monitoring du cluster Swarm</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="z4in3b4_6">Comment savoir, &agrave; un instant donn&eacute;, combien de conteneurs tournent sur chaque noeud de votre cluster, combien de m&eacute;moire ils consomment, ou si un service a red&eacute;marr&eacute; cinq fois en dix minutes ? Sans outil de monitoring, vous naviguez &agrave; l'aveugle.</p><p id="z4in3b4_7">Pensez &agrave; un tableau de bord de voiture : vitesse, niveau d'essence, temp&eacute;rature moteur. Sans ces indicateurs, vous rouleriez sans savoir que le moteur surchauffe ou que le r&eacute;servoir est presque vide. Le monitoring d'un cluster fonctionne de la m&ecirc;me mani&egrave;re : il vous donne une vision en temps r&eacute;el de la sant&eacute; de votre infrastructure et de vos applications.</p><p id="z4in3b4_8">Dans cette partie, vous allez progressivement construire une stack d'observabilit&eacute; compl&egrave;te. Vous commencerez par des outils visuels simples comme le Swarm Visualizer et Portainer, puis vous passerez &agrave; une stack de m&eacute;triques plus avanc&eacute;e avec cAdvisor, Prometheus et Grafana.</p><section class="chapter"><h3 id="swarm-visualizer-une-vue-d-ensemble-rapide" data-toc="swarm-visualizer-une-vue-d-ensemble-rapide">Swarm Visualizer : une vue d'ensemble rapide</h3><p id="z4in3b4_12">Quand vous d&eacute;butez avec un cluster Swarm, la premi&egrave;re chose que vous voulez voir, c'est &quot;o&ugrave; tournent mes conteneurs ?&quot;. La commande <code class="code" id="z4in3b4_20">docker service ps</code> donne cette information, mais sous forme de texte brut. Et si vous pouviez voir, d'un coup d'oeil, un sch&eacute;ma de votre cluster avec chaque noeud et ses conteneurs ?</p><p id="z4in3b4_13">C'est exactement ce que propose le Swarm Visualizer, un outil open source cr&eacute;&eacute; par Docker. Il s'agit d'une application web l&eacute;g&egrave;re qui interroge l'API Docker Swarm et affiche une repr&eacute;sentation graphique de la r&eacute;partition des t&acirc;ches sur les noeuds.</p><p id="z4in3b4_14">Le Visualizer se d&eacute;ploie comme n'importe quel service Swarm. Cependant, il a besoin d'acc&eacute;der au socket Docker du manager pour interroger l'API. Il doit donc &ecirc;tre contraint &agrave; tourner sur un noeud manager.</p><div class="code-block" data-lang="bash">
+docker service create \
+  --name visualizer \
+  --publish 8080:8080 \
+  --constraint node.role==manager \
+  --mount type=bind,src=/var/run/docker.sock,\
+dst=/var/run/docker.sock \
+  dockersamples/visualizer:latest
+</div><p id="z4in3b4_16">Apr&egrave;s quelques secondes, acc&eacute;dez &agrave; <code class="code" id="z4in3b4_21">http://&lt;ip-manager&gt;:8080</code>. Vous verrez un sch&eacute;ma avec vos noeuds en colonnes et les t&acirc;ches r&eacute;parties visuellement.</p><p id="z4in3b4_17">Le Visualizer est utile pour les d&eacute;monstrations et l'apprentissage, mais il reste limit&eacute; : pas de m&eacute;triques, pas d'alertes, pas de gestion. Pour un usage plus complet, vous aurez besoin de Portainer.</p><section class="chapter"><h4 id="exemple-pratique-visualizer" data-toc="exemple-pratique-visualizer">Exemple pratique</h4><p id="z4in3b4_22">D&eacute;ployons le Visualizer sur notre cluster de 3 noeuds et observons la r&eacute;partition d'un service Nginx avec 6 r&eacute;plicas :</p><div class="code-block" data-lang="bash">
+# Depuis le manager, déployer le Visualizer
+docker service create \
+  --name visualizer \
+  --publish 8080:8080 \
+  --constraint node.role==manager \
+  --mount type=bind,\
+src=/var/run/docker.sock,\
+dst=/var/run/docker.sock \
+  dockersamples/visualizer:latest
+
+# Déployer un service Nginx avec 6 réplicas
+docker service create \
+  --name web-test \
+  --replicas 6 \
+  --publish 80:80 \
+  nginx:alpine
+
+# Vérifier la répartition en ligne de commande
+docker service ps web-test
+</div><p id="z4in3b4_24">Ouvrez votre navigateur sur <code class="code" id="z4in3b4_25">http://&lt;ip-manager&gt;:8080</code>. Vous devriez voir les 6 r&eacute;plicas r&eacute;partis sur les 3 noeuds (environ 2 par noeud). Essayez de scaler le service &agrave; 9 r&eacute;plicas avec <code class="code" id="z4in3b4_26">docker service scale web-test=9</code> et observez le Visualizer se mettre &agrave; jour automatiquement.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="z4in3b4_27">D&eacute;ployez le Swarm Visualizer sur votre cluster. Ensuite, cr&eacute;ez un service bas&eacute; sur l'image <code class="code" id="z4in3b4_29">httpd:alpine</code> avec 4 r&eacute;plicas. Observez la r&eacute;partition dans le Visualizer, puis drainez un noeud worker avec <code class="code" id="z4in3b4_30">docker node update --availability drain</code>. Observez comment les t&acirc;ches sont redistribu&eacute;es dans le Visualizer.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# 1. Déployer le Visualizer (si pas déjà fait)
+docker service create \
+  --name visualizer \
+  --publish 8080:8080 \
+  --constraint node.role==manager \
+  --mount type=bind,\
+src=/var/run/docker.sock,\
+dst=/var/run/docker.sock \
+  dockersamples/visualizer:latest
+
+# 2. Créer le service httpd avec 4 réplicas
+docker service create \
+  --name mon-apache \
+  --replicas 4 \
+  --publish 8081:80 \
+  httpd:alpine
+
+# 3. Vérifier la répartition
+docker service ps mon-apache
+
+# 4. Drainer un worker
+docker node update --availability drain worker1
+
+# 5. Observer la redistribution
+docker service ps mon-apache
+</div><p id="z4in3b4_32">En drainant <code class="code" id="z4in3b4_35">worker1</code>, Swarm d&eacute;place automatiquement les t&acirc;ches qui y tournaient vers les noeuds restants. Dans le Visualizer, vous verrez le noeud drain&eacute; se vider et les t&acirc;ches appara&icirc;tre sur les autres noeuds. Le noeud drain&eacute; reste dans le cluster mais n'accepte plus de t&acirc;ches.</p><p id="z4in3b4_33">N'oubliez pas de r&eacute;activer le noeud apr&egrave;s l'exercice :</p><div class="code-block" data-lang="bash">
+docker node update --availability active worker1
+</div></div></div></section></section></section><section class="chapter"><h3 id="portainer-une-interface-de-gestion-compl-te" data-toc="portainer-une-interface-de-gestion-compl-te">Portainer : une interface de gestion compl&egrave;te</h3><p id="z4in3b4_36">Le Visualizer montre o&ugrave; tournent les conteneurs, mais il ne permet pas de les g&eacute;rer. Que faire si vous voulez inspecter les logs d'un conteneur, modifier le nombre de r&eacute;plicas d'un service, ou consulter la configuration de votre r&eacute;seau overlay, le tout depuis une interface graphique ?</p><p id="z4in3b4_37">Portainer est une plateforme de gestion de conteneurs open source qui offre une interface web compl&egrave;te pour administrer vos environnements Docker et Swarm. Contrairement au Visualizer, Portainer permet de voir mais aussi d'agir : cr&eacute;er des services, g&eacute;rer les volumes, inspecter les r&eacute;seaux, consulter les logs, et bien plus.</p><p id="z4in3b4_38">Portainer se d&eacute;ploie id&eacute;alement en tant que stack Swarm. Voici un fichier Compose adapt&eacute; :</p><div class="code-block" data-lang="yaml">
+# portainer-stack.yml
+version: &quot;3.8&quot;
+
+services:
+  agent:
+    image: portainer/agent:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/volumes:/var/lib/docker/volumes
+    networks:
+      - agent-network
+    deploy:
+      mode: global
+      placement:
+        constraints:
+          - node.platform.os == linux
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    command: -H tcp://tasks.agent:9001 --tlsskipverify
+    ports:
+      - &quot;9443:9443&quot;
+      - &quot;9000:9000&quot;
+    volumes:
+      - portainer-data:/data
+    networks:
+      - agent-network
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+networks:
+  agent-network:
+    driver: overlay
+    attachable: true
+
+volumes:
+  portainer-data:
+</div><p id="z4in3b4_40">L'agent Portainer est d&eacute;ploy&eacute; en mode <code class="code" id="z4in3b4_46">global</code> (un par noeud) pour collecter les informations de chaque machine. Le serveur Portainer lui-m&ecirc;me tourne sur le manager et agr&egrave;ge les donn&eacute;es de tous les agents.</p><div class="code-block" data-lang="bash">
+docker stack deploy -c portainer-stack.yml portainer
+</div><p id="z4in3b4_42">Acc&eacute;dez ensuite &agrave; <code class="code" id="z4in3b4_47">https://&lt;ip-manager&gt;:9443</code> pour cr&eacute;er votre compte administrateur et d&eacute;couvrir l'interface.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="376px" preserveAspectRatio="none" style="width:550px;height:376px;" version="1.1" viewBox="0 0 550 376" width="550px" zoomAndPan="magnify"><defs/><g><!--cluster Manager--><g id="cluster_Manager"><polygon fill="#FFFFFF" points="21,132.4721,31,122.4721,187,122.4721,187,349.7921,177,359.7921,21,359.7921,21,132.4721" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="177" x2="187" y1="132.4721" y2="122.4721"/><line style="stroke:#000000;stroke-width:1.0;" x1="21" x2="177" y1="132.4721" y2="132.4721"/><line style="stroke:#000000;stroke-width:1.0;" x1="177" x2="177" y1="132.4721" y2="359.7921"/><text fill="#000000" font-family="Verdana" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="67" x="66.5" y="149.5473">Manager</text></g><!--cluster Worker 1--><g id="cluster_Worker 1"><polygon fill="#FFFFFF" points="211,275.7821,221,265.7821,360,265.7821,360,349.7921,350,359.7921,211,359.7921,211,275.7821" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="350" x2="360" y1="275.7821" y2="265.7821"/><line style="stroke:#000000;stroke-width:1.0;" x1="211" x2="350" y1="275.7821" y2="275.7821"/><line style="stroke:#000000;stroke-width:1.0;" x1="350" x2="350" y1="275.7821" y2="359.7921"/><text fill="#000000" font-family="Verdana" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="73" x="245" y="292.8573">Worker 1</text></g><!--cluster Worker 2--><g id="cluster_Worker 2"><polygon fill="#FFFFFF" points="384,275.7821,394,265.7821,533,265.7821,533,349.7921,523,359.7921,384,359.7921,384,275.7821" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="523" x2="533" y1="275.7821" y2="265.7821"/><line style="stroke:#000000;stroke-width:1.0;" x1="384" x2="523" y1="275.7821" y2="275.7821"/><line style="stroke:#000000;stroke-width:1.0;" x1="523" x2="523" y1="275.7821" y2="359.7921"/><text fill="#000000" font-family="Verdana" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="73" x="418" y="292.8573">Worker 2</text></g><!--entity PS--><g id="elem_PS"><rect fill="#FFFFFF" height="37.0146" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="134" x="37" y="163.4721"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="114" x="47" y="187.5473">Portainer Server</text></g><!--entity AM--><g id="elem_AM"><rect fill="#FFFFFF" height="37.0146" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="62" x="73" y="306.7821"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="42" x="83" y="330.8573">Agent</text></g><!--entity AW1--><g id="elem_AW1"><rect fill="#FFFFFF" height="37.0146" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="62" x="227" y="306.7821"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="42" x="237" y="330.8573">Agent</text></g><!--entity AW2--><g id="elem_AW2"><rect fill="#FFFFFF" height="37.0146" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="62" x="400" y="306.7821"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="42" x="410" y="330.8573">Agent</text></g><!--entity Browser--><g id="elem_Browser"><path d="M60.7481,21.6711 C63.1933,16.8735 67.2022,16.318 70.8421,20.2972 C73.1607,14.406 78.8867,12.9842 83.268,17.9326 C86.0815,12.9368 91.5378,11.4285 94.7889,17.4761 C97.4688,11.9046 101.1169,11 105.8132,15.2016 C110.6925,11.1324 113.6948,12.1588 115.3483,18.2338 C120.0365,12.2436 124.2925,12.2341 127.77,19.3787 C131.8816,14.2671 137.4281,14.7179 139.8452,21.1509 C143.4361,15.9719 147.2059,16.9313 149.9994,21.9453 C158.6858,24.0455 161.9,29.7969 155.8086,37.4381 C159.878,44.9094 159.0625,51.1824 149.1237,52.3911 C147.3575,57.7094 142.5594,57.8987 139.3018,53.9764 C136.5044,59.8875 131.8921,58.9246 128.5586,54.5357 C125.4283,61.896 121.2623,62.219 115.8697,56.7783 C112.0385,61.8162 107.9383,60.8669 104.8512,55.9544 C101.0845,61.3248 96.807,60.4839 93.7219,55.2398 C89.8839,60.4131 84.5183,59.3688 81.6847,54.0838 C78.4528,58.9998 74.6415,58.3395 71.945,53.5468 C68.6266,58.2663 62.8033,58.0592 59.9727,52.9525 C49.9783,51.6704 48.651,44.4174 54.1571,37.3556 C49.3129,29.2105 51.9657,24.09 60.7481,21.6711 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="76" x="66" y="41.5273">Navigateur</text></g><g id="elem_GMN14"><path d="M206,161.1821 L206,177.9821 L171.17,181.9821 L206,185.9821 L206,202.7808 A0,0 0 0 0 206,202.7808 L364,202.7808 A0,0 0 0 0 364,202.7808 L364,171.1821 L354,161.1821 L206,161.1821 A0,0 0 0 0 206,161.1821 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M354,161.1821 L354,171.1821 L364,171.1821 L354,161.1821 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="137" x="212" y="179.252">Collecte les donn&#233;es</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="122" x="212" y="195.0513">de tous les agents</text></g><!--link Browser to PS--><g id="link_Browser_PS"><path d="M104,59.7821 C104,88.4921 104,131.1921 104,157.2621 " fill="none" id="Browser-to-PS" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="104,163.2621,108,154.2621,104,158.2621,100,154.2621,104,163.2621" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="86" x="105" y="103.542">HTTPS :9443</text></g><!--link PS to AM--><g id="link_PS_AM"><path d="M104,200.8721 C104,228.0521 104,273.4421 104,300.5321 " fill="none" id="PS-to-AM" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="104,306.5321,108,297.5321,104,301.5321,100,297.5321,104,306.5321" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="63" x="105" y="246.852">tcp :9001</text></g><!--link PS to AW1--><g id="link_PS_AW1"><path d="M133.64,200.8121 C147.41,209.6821 163.65,221.0121 177,232.7821 C203.26,255.9221 225.6109,282.5359 240.8209,301.8759 " fill="none" id="PS-to-AW1" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="244.53,306.5921,242.1105,297.0451,241.4391,302.662,235.8222,301.9905,244.53,306.5921" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="63" x="194.98" y="246.852">tcp :9001</text></g><!--link PS to AW2--><g id="link_PS_AW2"><path d="M171.36,200.0821 C201.19,208.5321 236.37,219.7321 267,232.7821 C316.94,254.0521 366.2058,283.1761 398.1058,303.1661 " fill="none" id="PS-to-AW2" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="403.19,306.3521,397.6877,298.1837,398.9531,303.6971,393.4397,304.9626,403.19,306.3521" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="63" x="300.6" y="246.852">tcp :9001</text></g><!--SRC=[RP2nJiD038RtUmgJlL8Jki205Bgm15LAfGo8mIJc6kLoZdoN8eHu89w35yDN2YgYq_a-_xP_-oBkQ2IO7FRUXA7t4mgEy8JjO8LdtwtPiK0Kz45JvEE9gkLnOg-iZg-EGAYDwAqZOpnt15c57Yr91cy6u6734dKA2TGaUv97m02REgLAgqqE_x8oxp_b3SkWwlnOVo9gyd-gueogIAhMyTn1Te_xtcAaMUreybRu9P0OSmnWiRXHCt0DTzjjUgzMgqkZGU9bfJosazBbCl-bJNuU5t-msenwczxk8l3pzy9wLAV78d0Ke6FlFpyeADTz8i_XW34j4Wpv3bA7Bm00]--></g></svg></div><section class="chapter"><h4 id="exemple-pratique-portainer" data-toc="exemple-pratique-portainer">Exemple pratique</h4><p id="z4in3b4_48">Une fois Portainer d&eacute;ploy&eacute;, connectez-vous et explorez les fonctionnalit&eacute;s principales :</p><ol class="list _decimal" id="z4in3b4_49" type="1"><li class="list__item" id="z4in3b4_51"><p id="z4in3b4_55">Dans le menu lat&eacute;ral, cliquez sur &quot;Stacks&quot; pour voir les stacks d&eacute;ploy&eacute;es</p></li><li class="list__item" id="z4in3b4_52"><p id="z4in3b4_56">Cliquez sur &quot;Services&quot; pour lister tous les services Swarm</p></li><li class="list__item" id="z4in3b4_53"><p id="z4in3b4_57">S&eacute;lectionnez un service et consultez ses logs, ses t&acirc;ches, et ses d&eacute;tails de configuration</p></li><li class="list__item" id="z4in3b4_54"><p id="z4in3b4_58">Dans &quot;Swarm&quot;, visualisez les noeuds du cluster avec leur statut et leurs ressources</p></li></ol><p id="z4in3b4_50">Portainer permet aussi de d&eacute;ployer de nouvelles stacks directement depuis l'interface, en collant un fichier Compose ou en pointant vers un d&eacute;p&ocirc;t Git.</p></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="z4in3b4_59">D&eacute;ployez la stack Portainer sur votre cluster en utilisant le fichier Compose fourni ci-dessus. Connectez-vous &agrave; l'interface, puis utilisez Portainer pour scaler le service <code class="code" id="z4in3b4_61">web-test</code> (cr&eacute;&eacute; pr&eacute;c&eacute;demment) de 6 &agrave; 3 r&eacute;plicas, directement depuis l'interface graphique. V&eacute;rifiez le r&eacute;sultat en ligne de commande avec <code class="code" id="z4in3b4_62">docker service ls</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# 1. Créer le fichier portainer-stack.yml
+#    (copier le contenu fourni dans la partie)
+
+# 2. Déployer la stack
+docker stack deploy \
+  -c portainer-stack.yml portainer
+
+# 3. Vérifier le déploiement
+docker stack services portainer
+</div><p id="z4in3b4_64">Apr&egrave;s le d&eacute;ploiement, acc&eacute;dez &agrave; <code class="code" id="z4in3b4_69">https://&lt;ip-manager&gt;:9443</code>. Lors de la premi&egrave;re connexion, cr&eacute;ez un utilisateur admin avec un mot de passe s&eacute;curis&eacute;.</p><p id="z4in3b4_65">Pour scaler le service depuis Portainer :</p><ol class="list _decimal" id="z4in3b4_66" type="1"><li class="list__item" id="z4in3b4_70"><p id="z4in3b4_75">Cliquez sur &quot;Services&quot; dans le menu lat&eacute;ral</p></li><li class="list__item" id="z4in3b4_71"><p id="z4in3b4_76">Trouvez le service <code class="code" id="z4in3b4_77">web-test</code> dans la liste</p></li><li class="list__item" id="z4in3b4_72"><p id="z4in3b4_78">Cliquez dessus pour ouvrir ses d&eacute;tails</p></li><li class="list__item" id="z4in3b4_73"><p id="z4in3b4_79">Modifiez le champ &quot;Replicas&quot; de 6 &agrave; 3</p></li><li class="list__item" id="z4in3b4_74"><p id="z4in3b4_80">Cliquez sur &quot;Update the service&quot;</p></li></ol><p id="z4in3b4_67">V&eacute;rification en ligne de commande :</p><div class="code-block" data-lang="bash">
+docker service ls
+# Le service web-test doit afficher 3/3 réplicas
+</div></div></div></section></section></section><section class="chapter"><h3 id="prometheus-et-grafana-les-m-triques-en-profondeur" data-toc="prometheus-et-grafana-les-m-triques-en-profondeur">Prometheus et Grafana : les m&eacute;triques en profondeur</h3><p id="z4in3b4_81">Le Visualizer et Portainer vous donnent une vue d'ensemble, mais ils ne r&eacute;pondent pas &agrave; des questions comme : &quot;Quelle est la consommation CPU moyenne de mon API sur les derni&egrave;res 24 heures ?&quot; ou &quot;&Agrave; quel moment la m&eacute;moire a-t-elle commenc&eacute; &agrave; augmenter ?&quot;. Pour cela, vous avez besoin d'un syst&egrave;me de m&eacute;triques avec historique.</p><p id="z4in3b4_82">Avez-vous d&eacute;j&agrave; consult&eacute; un relev&eacute; bancaire ? Vous ne regardez pas seulement votre solde actuel : vous analysez l'&eacute;volution de vos d&eacute;penses dans le temps pour rep&eacute;rer des tendances. Le monitoring par m&eacute;triques fonctionne de la m&ecirc;me mani&egrave;re. Il collecte des mesures &agrave; intervalles r&eacute;guliers et vous permet de les visualiser sous forme de graphiques temporels.</p><p id="z4in3b4_83">La stack de monitoring standard dans l'&eacute;cosyst&egrave;me Docker et Kubernetes repose sur trois composants compl&eacute;mentaires :</p><p id="z4in3b4_84"><span class="control" id="z4in3b4_95">cAdvisor</span> (Container Advisor) tourne sur chaque noeud et collecte les m&eacute;triques des conteneurs : CPU, m&eacute;moire, r&eacute;seau, entr&eacute;es/sorties disque. Il expose ces m&eacute;triques au format Prometheus.</p><p id="z4in3b4_85"><span class="control" id="z4in3b4_96">Prometheus</span> est un syst&egrave;me de collecte et de stockage de m&eacute;triques. Il fonctionne en mode &quot;pull&quot; : &agrave; intervalles r&eacute;guliers, il interroge les sources de m&eacute;triques (comme cAdvisor) et stocke les valeurs dans sa base de donn&eacute;es temporelle. Prometheus dispose aussi d'un langage de requ&ecirc;te puissant appel&eacute; PromQL.</p><p id="z4in3b4_86"><span class="control" id="z4in3b4_97">Grafana</span> est un outil de visualisation qui se connecte &agrave; Prometheus (et &agrave; d'autres sources) pour afficher les m&eacute;triques sous forme de dashboards interactifs avec des graphiques, des jauges et des alertes.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="429px" preserveAspectRatio="none" style="width:582px;height:429px;" version="1.1" viewBox="0 0 582 429" width="582px" zoomAndPan="magnify"><defs/><g><!--cluster Chaque noeud--><g id="cluster_Chaque noeud"><rect fill="#FFFFFF" height="256.04" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="152" x="12" y="167.02"/><text fill="#000000" font-family="Verdana" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="112" x="32" y="183.0952">Chaque noeud</text></g><!--entity CA--><g id="elem_CA"><rect fill="#FFFFFF" height="47.0146" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="99" x="29.5" y="203.02"/><rect fill="#FFFFFF" height="10" style="stroke:#000000;stroke-width:1.0;" width="15" x="108.5" y="208.02"/><rect fill="#FFFFFF" height="2" style="stroke:#000000;stroke-width:1.0;" width="4" x="106.5" y="210.02"/><rect fill="#FFFFFF" height="2" style="stroke:#000000;stroke-width:1.0;" width="4" x="106.5" y="214.02"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="59" x="44.5" y="237.0952">cAdvisor</text></g><!--entity APP--><g id="elem_APP"><rect fill="#FFFFFF" height="64.0293" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="120" x="28" y="343.03"/><rect fill="#FFFFFF" height="10" style="stroke:#000000;stroke-width:1.0;" width="15" x="128" y="348.03"/><rect fill="#FFFFFF" height="2" style="stroke:#000000;stroke-width:1.0;" width="4" x="126" y="350.03"/><rect fill="#FFFFFF" height="2" style="stroke:#000000;stroke-width:1.0;" width="4" x="126" y="354.03"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="80" x="43" y="377.1052">Conteneurs</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="71" x="43" y="394.1198">applicatifs</text></g><!--entity PROM--><g id="elem_PROM"><path d="M233.5,213.52 C233.5,203.52 285,203.52 285,203.52 C285,203.52 336.5,203.52 336.5,213.52 L336.5,239.5346 C336.5,249.5346 285,249.5346 285,249.5346 C285,249.5346 233.5,249.5346 233.5,239.5346 L233.5,213.52 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M233.5,213.52 C233.5,223.52 285,223.52 285,223.52 C285,223.52 336.5,223.52 336.5,213.52 " fill="none" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="83" x="243.5" y="241.5952">Prometheus</text></g><!--entity GRAF--><g id="elem_GRAF"><rect fill="#FFFFFF" height="47.0146" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="95" x="449.5" y="203.02"/><rect fill="#FFFFFF" height="10" style="stroke:#000000;stroke-width:1.0;" width="15" x="524.5" y="208.02"/><rect fill="#FFFFFF" height="2" style="stroke:#000000;stroke-width:1.0;" width="4" x="522.5" y="210.02"/><rect fill="#FFFFFF" height="2" style="stroke:#000000;stroke-width:1.0;" width="4" x="522.5" y="214.02"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="55" x="464.5" y="237.0952">Grafana</text></g><!--entity DEV--><g id="elem_DEV"><ellipse cx="497" cy="19" fill="#FFFFFF" rx="8" ry="8" style="stroke:#000000;stroke-width:1.0;"/><path d="M497,27 L497,54 M484,35 L510,35 M497,54 L484,69 M497,54 L510,69 " fill="none" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="88" x="453" y="85.0752">D&#233;veloppeur</text></g><g id="elem_GMN12"><path d="M202.5,346.35 L202.5,403.7479 A0,0 0 0 0 202.5,403.7479 L367.5,403.7479 A0,0 0 0 0 367.5,403.7479 L367.5,356.35 L357.5,346.35 L289,346.35 L285,249.78 L281,346.35 L202.5,346.35 A0,0 0 0 0 202.5,346.35 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M357.5,346.35 L357.5,356.35 L367.5,356.35 L357.5,346.35 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="126" x="208.5" y="364.4198">Stockage temporel</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="112" x="208.5" y="380.2191">Langage PromQL</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="144" x="208.5" y="396.0185">Scrape toutes les 15s</text></g><!--link CA to APP--><g id="link_CA_APP"><path d="M80.41,250.42 C81.93,275.21 84.0025,308.9213 85.7025,336.6213 " fill="none" id="CA-to-APP" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="86.07,342.61,89.5112,333.3819,85.7637,337.6194,81.5262,333.8719,86.07,342.61" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="51" x="93.04" y="294.0998">collecte</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="67" x="85.04" y="309.8991">m&#233;triques</text></g><!--link CA to PROM--><g id="link_CA_PROM"><path d="M128.87,226.52 C160.42,226.52 195.14,226.52 227.08,226.52 " fill="none" id="CA-to-PROM" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="233.08,226.52,224.08,222.52,228.08,226.52,224.08,230.52,233.08,226.52" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="68" x="147" y="204.5898">exposition</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="56" x="153" y="220.3891">/metrics</text></g><!--link PROM to GRAF--><g id="link_PROM_GRAF"><path d="M336.86,226.52 C371.18,226.52 409.86,226.52 443.3,226.52 " fill="none" id="PROM-to-GRAF" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="449.3,226.52,440.3,222.52,444.3,226.52,440.3,230.52,449.3,226.52" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="44" x="371" y="204.5898">source</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="76" x="355" y="220.3891">de donn&#233;es</text></g><!--link DEV to GRAF--><g id="link_DEV_GRAF"><path d="M497,88.09 C497,122.98 497,167.47 497,196.55 " fill="none" id="DEV-to-GRAF" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="497,202.55,501,193.55,497,197.55,493,193.55,497,202.55" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="55" x="508.5" y="132.0898">consulte</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="76" x="498" y="147.8891">dashboards</text></g><!--SRC=[LP6nJWCn38RtF8Mv7I465WQaqnMw5550OkhY9cuRDMU7n0T8Y0VgS_J5y1seWY6B_Td__pjdkgEU82UCxEe-SiQ2FQpHxxT51WwT92cW1RbQYrYTA-GLUPi8ccw7hmC12msXWKy7uANFmiP1uzlm5gkK1h12r_vlTi9AJ4EfAyQSK_IeSLCdjbqk3UvQE0_opkStOm6kRJebawOLzyU3bcZArNqv5r1nZTNiB8lqP8c6dptBfuTxCsN87-5vmGqoJi3ygRrpRXGgSRjJKvf6he4-ijIeKNZ55xQoH5_Tr3kHuwoHLORYpL8W2C9yF9WdXrxjQCtiU7YZ93bRp4blTllYx9ro_UxmmdL8Ox20TRSMBC6Mi2Z1MbIb1zbCpkmgpof-Zri29OjKA5bjORynbiRuZuiHyWMp8J8eLKZsBg-g8mumBlq6]--></g></svg></div><p id="z4in3b4_88">Voici un fichier Compose pour d&eacute;ployer cette stack de monitoring sur votre cluster Swarm :</p><div class="code-block" data-lang="yaml">
+# monitoring-stack.yml
+version: &quot;3.8&quot;
+
+services:
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - monitoring
+    deploy:
+      mode: global
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - &quot;9090:9090&quot;
+    volumes:
+      - prometheus-data:/prometheus
+    configs:
+      - source: prometheus-config
+        target: /etc/prometheus/prometheus.yml
+    networks:
+      - monitoring
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - &quot;3000:3000&quot;
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    networks:
+      - monitoring
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+networks:
+  monitoring:
+    driver: overlay
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+configs:
+  prometheus-config:
+    file: ./prometheus.yml
+</div><p id="z4in3b4_90">Le fichier de configuration Prometheus associ&eacute; :</p><div class="code-block" data-lang="yaml">
+# prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: &quot;cadvisor&quot;
+    dns_sd_configs:
+      - names:
+          - &quot;tasks.cadvisor&quot;
+        type: &quot;A&quot;
+        port: 8080
+</div><p id="z4in3b4_92">La directive <code class="code" id="z4in3b4_98">dns_sd_configs</code> exploite la r&eacute;solution DNS interne de Swarm. Le nom <code class="code" id="z4in3b4_99">tasks.cadvisor</code> r&eacute;sout vers toutes les t&acirc;ches du service <code class="code" id="z4in3b4_100">cadvisor</code>, ce qui permet &agrave; Prometheus de d&eacute;couvrir automatiquement chaque instance de cAdvisor d&eacute;ploy&eacute;e sur les noeuds.</p><section class="chapter"><h4 id="exemple-pratique-prometheus" data-toc="exemple-pratique-prometheus">Exemple pratique</h4><p id="z4in3b4_101">D&eacute;ployons la stack de monitoring et v&eacute;rifions que les m&eacute;triques remontent correctement :</p><div class="code-block" data-lang="bash">
+# 1. Créer le fichier prometheus.yml
+cat &gt; prometheus.yml &lt;&lt; 'EOF'
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: &quot;cadvisor&quot;
+    dns_sd_configs:
+      - names:
+          - &quot;tasks.cadvisor&quot;
+        type: &quot;A&quot;
+        port: 8080
+EOF
+
+# 2. Déployer la stack
+docker stack deploy \
+  -c monitoring-stack.yml monitoring
+
+# 3. Vérifier que tous les services démarrent
+docker stack services monitoring
+
+# 4. Attendre 30 secondes, puis vérifier
+#    les cibles dans Prometheus
+# Ouvrir http://&lt;ip-manager&gt;:9090/targets
+</div><p id="z4in3b4_103">Dans Prometheus (port 9090), allez dans &quot;Status &gt; Targets&quot;. Vous devriez voir les cibles cAdvisor list&eacute;es avec le statut &quot;UP&quot; pour chaque noeud du cluster.</p><p id="z4in3b4_104">Pour Grafana (port 3000), connectez-vous avec admin/admin123 puis ajoutez Prometheus comme source de donn&eacute;es :</p><ol class="list _decimal" id="z4in3b4_105" type="1"><li class="list__item" id="z4in3b4_109"><p id="z4in3b4_113">Allez dans Configuration &gt; Data Sources &gt; Add data source</p></li><li class="list__item" id="z4in3b4_110"><p id="z4in3b4_114">S&eacute;lectionnez Prometheus</p></li><li class="list__item" id="z4in3b4_111"><p id="z4in3b4_115">URL : <code class="code" id="z4in3b4_116">http://prometheus:9090</code></p></li><li class="list__item" id="z4in3b4_112"><p id="z4in3b4_117">Cliquez sur &quot;Save &amp; Test&quot;</p></li></ol><p id="z4in3b4_106">Importez ensuite un dashboard pr&eacute;configur&eacute; pour Docker :</p><ol class="list _decimal" id="z4in3b4_107" type="1"><li class="list__item" id="z4in3b4_118"><p id="z4in3b4_122">Allez dans Dashboards &gt; Import</p></li><li class="list__item" id="z4in3b4_119"><p id="z4in3b4_123">Entrez l'ID <code class="code" id="z4in3b4_124">193</code> (Docker monitoring)</p></li><li class="list__item" id="z4in3b4_120"><p id="z4in3b4_125">S&eacute;lectionnez votre source Prometheus</p></li><li class="list__item" id="z4in3b4_121"><p id="z4in3b4_126">Cliquez sur Import</p></li></ol><p id="z4in3b4_108">Vous verrez appara&icirc;tre des graphiques de CPU, m&eacute;moire et r&eacute;seau pour tous vos conteneurs.</p></section><section class="chapter"><h4 id="exercice-3" data-toc="exercice-3">Exercice 3</h4><p id="z4in3b4_127">D&eacute;ployez la stack de monitoring compl&egrave;te (cAdvisor + Prometheus</p><ul class="list _bullet" id="z4in3b4_128"><li class="list__item" id="z4in3b4_130"><p id="z4in3b4_131">Grafana) sur votre cluster. Configurez Grafana pour afficher un dashboard Docker. Ensuite, lancez un service qui g&eacute;n&egrave;re de la charge CPU (par exemple avec l'image <code class="code" id="z4in3b4_132">progrium/stress</code>) et observez l'impact dans les graphiques Grafana.</p></li></ul><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-3" data-toc="correction-exercice-3">Correction exercice 3</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# 1. Préparer les fichiers
+#    (prometheus.yml et monitoring-stack.yml
+#    comme indiqué dans la partie)
+
+# 2. Déployer la stack
+docker stack deploy \
+  -c monitoring-stack.yml monitoring
+
+# 3. Attendre que tout soit opérationnel
+watch docker stack services monitoring
+
+# 4. Configurer Grafana
+# Accéder à http://&lt;ip-manager&gt;:3000
+# Login : admin / admin123
+# Ajouter la source Prometheus : http://prometheus:9090
+# Importer le dashboard ID 193
+
+# 5. Générer de la charge CPU
+docker service create \
+  --name stress-test \
+  --replicas 1 \
+  --constraint node.role==worker \
+  progrium/stress \
+  --cpu 2 --timeout 120s
+
+# 6. Observer dans Grafana pendant 2 minutes
+# Les graphiques CPU du worker concerné
+# doivent montrer une augmentation
+
+# 7. Nettoyer
+docker service rm stress-test
+</div><p id="z4in3b4_134">Dans Grafana, vous devriez voir une augmentation nette de la consommation CPU sur le noeud worker o&ugrave; le conteneur de stress a &eacute;t&eacute; plac&eacute;. Apr&egrave;s la suppression du service, la consommation redescend &agrave; son niveau normal. Ce type d'observation est exactement ce qui rend le monitoring indispensable : sans Grafana, vous n'auriez pas vu cette charge excessive.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="z4in3b4_135">Vous &ecirc;tes responsable DevOps d'une startup qui vient de d&eacute;ployer son application sur un cluster Swarm de 3 noeuds. Le CTO vous demande de mettre en place une solution de monitoring compl&egrave;te pour le cluster. Les exigences sont les suivantes :</p><ul class="list _bullet" id="z4in3b4_136"><li class="list__item" id="z4in3b4_139"><p id="z4in3b4_144">Portainer pour la gestion quotidienne du cluster</p></li><li class="list__item" id="z4in3b4_140"><p id="z4in3b4_145">La stack Prometheus + Grafana pour les m&eacute;triques et les graphiques</p></li><li class="list__item" id="z4in3b4_141"><p id="z4in3b4_146">Le Swarm Visualizer pour les d&eacute;monstrations aux d&eacute;veloppeurs</p></li><li class="list__item" id="z4in3b4_142"><p id="z4in3b4_147">Tous les outils doivent &ecirc;tre accessibles depuis la machine h&ocirc;te</p></li><li class="list__item" id="z4in3b4_143"><p id="z4in3b4_148">Les donn&eacute;es Prometheus et Grafana doivent &ecirc;tre persistantes (volumes nomm&eacute;s)</p></li></ul><p id="z4in3b4_137">R&eacute;digez un unique fichier Compose qui d&eacute;ploie l'ensemble de cette stack de monitoring. D&eacute;ployez-le sur votre cluster et v&eacute;rifiez que tous les outils sont op&eacute;rationnels.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+# monitoring-complet-stack.yml
+version: &quot;3.8&quot;
+
+services:
+  visualizer:
+    image: dockersamples/visualizer:latest
+    ports:
+      - &quot;8080:8080&quot;
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+  portainer-agent:
+    image: portainer/agent:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/volumes:/var/lib/docker/volumes
+    networks:
+      - monitoring
+    deploy:
+      mode: global
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    command: &gt;
+      -H tcp://tasks.portainer-agent:9001
+      --tlsskipverify
+    ports:
+      - &quot;9443:9443&quot;
+      - &quot;9000:9000&quot;
+    volumes:
+      - portainer-data:/data
+    networks:
+      - monitoring
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - monitoring
+    deploy:
+      mode: global
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - &quot;9090:9090&quot;
+    volumes:
+      - prometheus-data:/prometheus
+    configs:
+      - source: prometheus-config
+        target: /etc/prometheus/prometheus.yml
+    networks:
+      - monitoring
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - &quot;3000:3000&quot;
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    networks:
+      - monitoring
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+networks:
+  monitoring:
+    driver: overlay
+
+volumes:
+  portainer-data:
+  prometheus-data:
+  grafana-data:
+
+configs:
+  prometheus-config:
+    file: ./prometheus.yml
+</div><p id="z4in3b4_150">D&eacute;ploiement et v&eacute;rification :</p><div class="code-block" data-lang="bash">
+# Créer le fichier prometheus.yml
+cat &gt; prometheus.yml &lt;&lt; 'EOF'
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: &quot;cadvisor&quot;
+    dns_sd_configs:
+      - names:
+          - &quot;tasks.cadvisor&quot;
+        type: &quot;A&quot;
+        port: 8080
+EOF
+
+# Déployer la stack complète
+docker stack deploy \
+  -c monitoring-complet-stack.yml monitoring
+
+# Vérifier que tous les services sont opérationnels
+docker stack services monitoring
+</div><p id="z4in3b4_152">V&eacute;rification de chaque outil :</p><ul class="list _bullet" id="z4in3b4_153"><li class="list__item" id="z4in3b4_155"><p id="z4in3b4_159">Visualizer : <code class="code" id="z4in3b4_160">http://&lt;ip-manager&gt;:8080</code></p></li><li class="list__item" id="z4in3b4_156"><p id="z4in3b4_161">Portainer : <code class="code" id="z4in3b4_162">https://&lt;ip-manager&gt;:9443</code></p></li><li class="list__item" id="z4in3b4_157"><p id="z4in3b4_163">Prometheus : <code class="code" id="z4in3b4_164">http://&lt;ip-manager&gt;:9090/targets</code></p></li><li class="list__item" id="z4in3b4_158"><p id="z4in3b4_165">Grafana : <code class="code" id="z4in3b4_166">http://&lt;ip-manager&gt;:3000</code></p></li></ul><p id="z4in3b4_154">Les volumes nomm&eacute;s <code class="code" id="z4in3b4_167">portainer-data</code>, <code class="code" id="z4in3b4_168">prometheus-data</code> et <code class="code" id="z4in3b4_169">grafana-data</code> garantissent que les donn&eacute;es sont conserv&eacute;es m&ecirc;me si les conteneurs sont red&eacute;ploy&eacute;s. Attention cependant : ces volumes sont locaux au noeud manager. En production, il faudrait envisager un volume distribu&eacute; (NFS par exemple) pour une v&eacute;ritable persistance.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="z4in3b4_170">Dans cette partie, vous avez construit progressivement une stack d'observabilit&eacute; compl&egrave;te pour votre cluster Swarm. Le Swarm Visualizer offre une vue graphique simple de la r&eacute;partition des t&acirc;ches. Portainer ajoute une interface de gestion compl&egrave;te avec logs, services et configuration. Enfin, la combinaison cAdvisor + Prometheus + Grafana vous donne acc&egrave;s &agrave; des m&eacute;triques d&eacute;taill&eacute;es avec un historique et des dashboards personnalisables.</p><p id="z4in3b4_171">Ces outils ne sont pas un luxe : ils sont indispensables d&egrave;s que vous d&eacute;ployez une application en production. Ils vous permettent de d&eacute;tecter les probl&egrave;mes avant vos utilisateurs, de comprendre les tendances de consommation de ressources, et de prendre des d&eacute;cisions &eacute;clair&eacute;es pour le dimensionnement de votre infrastructure.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-06-00.html" class="navigation-links__prev">Docker Swarm : monitoring, maintenance et projet fil rouge</a><a href="module-06-02.html" class="navigation-links__next">Haute disponibilit&eacute; et tol&eacute;rance aux pannes</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

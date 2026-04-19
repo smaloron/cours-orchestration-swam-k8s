@@ -1,0 +1,355 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.048643"><title>Stockage et volumes dans Swarm | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Stockage et volumes dans Swarm | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-05-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Stockage et volumes dans Swarm | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-05-03.html#webpage",
+    "url": "writerside-documentation/module-05-03.html",
+    "name": "Stockage et volumes dans Swarm | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-05-03" data-main-title="Stockage et volumes dans Swarm" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-05-00.md|Docker Swarm : réseau, volumes et sécurité"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-05-03" id="module-05-03.md">Stockage et volumes dans Swarm</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-a5pwxv_6">Vos services tournent, communiquent entre eux via les r&eacute;seaux overlay, et sont accessibles depuis l'ext&eacute;rieur gr&acirc;ce au routing mesh. Mais posez-vous cette question : que deviennent les donn&eacute;es de votre base PostgreSQL quand Swarm d&eacute;cide de d&eacute;placer le conteneur d'un n&oelig;ud &agrave; un autre ? Si vous n'avez pas pris de pr&eacute;caution particuli&egrave;re, la r&eacute;ponse est brutale : elles disparaissent.</p><p id="-a5pwxv_7">Imaginez un artisan qui travaille dans un atelier partag&eacute;. Chaque soir, il range ses outils et ses cr&eacute;ations en cours dans un casier qui lui est r&eacute;serv&eacute;. Si on lui attribue un autre atelier le lendemain, il peut r&eacute;cup&eacute;rer son casier et reprendre son travail. Sans casier, il perdrait tout &agrave; chaque changement d'atelier. Les volumes dans Docker Swarm jouent exactement ce r&ocirc;le de casier : ils offrent un espace de stockage qui survit au cycle de vie des conteneurs. Mais dans un cluster multi-n&oelig;uds, la situation se complique : le casier doit &ecirc;tre accessible depuis n'importe quel atelier.</p><section class="chapter"><h3 id="le-probl-me-de-la-persistance-en-cluster" data-toc="le-probl-me-de-la-persistance-en-cluster">Le probl&egrave;me de la persistance en cluster</h3><p id="-a5pwxv_12">Pourquoi le stockage est-il un sujet si critique dans un environnement orchestr&eacute; ? Parce que l'orchestration est fondamentalement en tension avec la persistance des donn&eacute;es.</p><p id="-a5pwxv_13">Docker Swarm est con&ccedil;u pour d&eacute;placer les conteneurs d'un n&oelig;ud &agrave; l'autre : en cas de panne, lors d'un scaling, pendant une mise &agrave; jour ou une op&eacute;ration de maintenance (drain). Cette mobilit&eacute; est une force pour les services stateless (sans &eacute;tat), mais elle devient un d&eacute;fi pour les services stateful (avec &eacute;tat) comme les bases de donn&eacute;es, les syst&egrave;mes de fichiers ou les caches persistants.</p><p id="-a5pwxv_14">Avec un volume Docker classique (volume local), les donn&eacute;es sont stock&eacute;es sur le disque du n&oelig;ud h&ocirc;te, dans le r&eacute;pertoire <code class="code" id="-a5pwxv_19">/var/lib/docker/volumes/</code>. Ce volume est local au n&oelig;ud : si Swarm replanifie le conteneur sur un autre n&oelig;ud, le nouveau conteneur ne retrouvera pas les donn&eacute;es de l'ancien volume.</p><div class="code-block" data-lang="none">
+Scénario problématique avec volume local :
+
+1. PostgreSQL tourne sur worker-1 avec volume local
+   worker-1: [PostgreSQL] ──▶ /var/lib/docker/volumes/pgdata
+
+2. worker-1 tombe en panne, Swarm replanifie sur worker-2
+   worker-2: [PostgreSQL] ──▶ /var/lib/docker/volumes/pgdata
+                                (VIDE ! Données perdues)
+</div><p id="-a5pwxv_16">Vous avez trois strat&eacute;gies principales pour g&eacute;rer ce probl&egrave;me :</p><ol class="list _decimal" id="-a5pwxv_17" type="1"><li class="list__item" id="-a5pwxv_20"><p id="-a5pwxv_23"><span class="control" id="-a5pwxv_24">Contraindre le service</span> &agrave; un n&oelig;ud sp&eacute;cifique (simple, mais supprime la haute disponibilit&eacute;)</p></li><li class="list__item" id="-a5pwxv_21"><p id="-a5pwxv_25"><span class="control" id="-a5pwxv_26">Utiliser un volume partag&eacute;</span> accessible depuis tous les n&oelig;uds (NFS, GlusterFS)</p></li><li class="list__item" id="-a5pwxv_22"><p id="-a5pwxv_27"><span class="control" id="-a5pwxv_28">Utiliser un plugin de volume distribu&eacute;</span> (REX-Ray, Portworx, cloud provider)</p></li></ol><section class="chapter"><h4 id="exemple-probleme-persistence" data-toc="exemple-probleme-persistence">Exemple pratique</h4><p id="-a5pwxv_29">D&eacute;montrons le probl&egrave;me avec un volume local :</p><div class="code-block" data-lang="bash">
+# Créer un service avec un volume local
+docker service create \
+  --name test-db \
+  --mount type=volume,src=testdata,dst=/data \
+  --constraint node.hostname==worker-1 \
+  alpine sh -c &quot;echo 'données importantes' \
+    &gt; /data/test.txt &amp;&amp; sleep 3600&quot;
+
+# Vérifier que les données existent
+docker exec $(docker ps -q -f name=test-db) \
+  cat /data/test.txt
+# -&gt; données importantes
+
+# Changer la contrainte vers worker-2
+docker service update \
+  --constraint-rm node.hostname==worker-1 \
+  --constraint-add node.hostname==worker-2 \
+  test-db
+
+# Les données sont perdues sur worker-2
+docker exec $(docker ps -q -f name=test-db) \
+  cat /data/test.txt
+# -&gt; cat: can't open '/data/test.txt':
+#    No such file or directory
+</div><p id="-a5pwxv_31">Ce test illustre clairement le probl&egrave;me : le volume <code class="code" id="-a5pwxv_32">testdata</code> est rest&eacute; sur <code class="code" id="-a5pwxv_33">worker-1</code>, et le nouveau conteneur sur <code class="code" id="-a5pwxv_34">worker-2</code> a cr&eacute;&eacute; un volume vide.</p></section></section><section class="chapter"><h3 id="volumes-locaux-avec-contrainte-de-n-ud" data-toc="volumes-locaux-avec-contrainte-de-n-ud">Volumes locaux avec contrainte de n&oelig;ud</h3><p id="-a5pwxv_35">La solution la plus simple (mais la moins r&eacute;siliente) est de contraindre un service stateful &agrave; toujours s'ex&eacute;cuter sur le m&ecirc;me n&oelig;ud. C'est une approche pragmatique pour des environnements de d&eacute;veloppement ou des petites infrastructures.</p><p id="-a5pwxv_36">Vous utilisez les labels de n&oelig;uds et les contraintes de placement pour ancrer le service :</p><div class="code-block" data-lang="bash">
+# Labelliser le nœud dédié au stockage
+docker node update \
+  --label-add storage=true \
+  worker-1
+
+# Créer le service avec contrainte
+docker service create \
+  --name postgres \
+  --mount type=volume,src=pgdata,dst=/var/lib/postgresql/data \
+  --constraint node.labels.storage==true \
+  -e POSTGRES_PASSWORD=secret \
+  postgres:16-alpine
+</div><p id="-a5pwxv_38">En Compose :</p><div class="code-block" data-lang="yaml">
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    deploy:
+      placement:
+        constraints:
+          - node.labels.storage == true
+
+volumes:
+  pgdata:
+</div><aside class="prompt" data-type="tip" data-title="" id="-a5pwxv_40"><p id="-a5pwxv_42"><span class="control" id="-a5pwxv_43">Attention</span>: cette approche sacrifie la haute disponibilit&eacute;. Si le n&oelig;ud labellis&eacute; tombe en panne, le service ne peut pas &ecirc;tre replanifi&eacute; ailleurs (les donn&eacute;es ne sont pas accessibles depuis les autres n&oelig;uds). C'est acceptable pour un environnement de d&eacute;veloppement, mais insuffisant pour la production.</p></aside><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="-a5pwxv_44">Labellisez le n&oelig;ud <code class="code" id="-a5pwxv_46">worker-2</code> avec le label <code class="code" id="-a5pwxv_47">db=primary</code>. D&eacute;ployez un service PostgreSQL contraint &agrave; ce n&oelig;ud avec un volume nomm&eacute; <code class="code" id="-a5pwxv_48">postgres-data</code>. Ins&eacute;rez des donn&eacute;es de test en vous connectant au conteneur, puis supprimez et recr&eacute;ez le service avec la m&ecirc;me contrainte et le m&ecirc;me volume. V&eacute;rifiez que les donn&eacute;es sont toujours pr&eacute;sentes.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><ol class="list _decimal" id="-a5pwxv_49" type="1"><li class="list__item" id="-a5pwxv_58"><p id="-a5pwxv_59"><span class="control" id="-a5pwxv_60">Labelliser le n&oelig;ud</span>:</p></li></ol><div class="code-block" data-lang="bash">
+docker node update \
+  --label-add db=primary \
+  worker-2
+</div><ol class="list _decimal" id="-a5pwxv_51" type="1" start="2"><li class="list__item" id="-a5pwxv_61"><p id="-a5pwxv_62"><span class="control" id="-a5pwxv_63">D&eacute;ployer PostgreSQL</span>:</p></li></ol><div class="code-block" data-lang="bash">
+docker service create \
+  --name pg-test \
+  --mount type=volume,src=postgres-data,\
+dst=/var/lib/postgresql/data \
+  --constraint node.labels.db==primary \
+  -e POSTGRES_PASSWORD=testpass \
+  -e POSTGRES_DB=testdb \
+  postgres:16-alpine
+</div><ol class="list _decimal" id="-a5pwxv_53" type="1" start="3"><li class="list__item" id="-a5pwxv_64"><p id="-a5pwxv_65"><span class="control" id="-a5pwxv_66">Ins&eacute;rer des donn&eacute;es</span>:</p></li></ol><div class="code-block" data-lang="bash">
+# Attendre le démarrage complet
+sleep 15
+
+# Se connecter et créer une table
+docker exec -it $(docker ps -q -f name=pg-test) \
+  psql -U postgres -d testdb -c &quot;
+    CREATE TABLE test (
+      id SERIAL PRIMARY KEY,
+      message TEXT
+    );
+    INSERT INTO test (message)
+    VALUES ('Données persistantes');
+  &quot;
+</div><ol class="list _decimal" id="-a5pwxv_55" type="1" start="4"><li class="list__item" id="-a5pwxv_67"><p id="-a5pwxv_68"><span class="control" id="-a5pwxv_69">Supprimer et recr&eacute;er le service</span>:</p></li></ol><div class="code-block" data-lang="bash">
+docker service rm pg-test
+
+# Recréer avec le même volume
+docker service create \
+  --name pg-test \
+  --mount type=volume,src=postgres-data,\
+dst=/var/lib/postgresql/data \
+  --constraint node.labels.db==primary \
+  -e POSTGRES_PASSWORD=testpass \
+  -e POSTGRES_DB=testdb \
+  postgres:16-alpine
+
+sleep 15
+
+# Vérifier la persistance
+docker exec $(docker ps -q -f name=pg-test) \
+  psql -U postgres -d testdb -c \
+  &quot;SELECT * FROM test;&quot;
+</div><p id="-a5pwxv_57">Les donn&eacute;es sont toujours pr&eacute;sentes car le volume <code class="code" id="-a5pwxv_70">postgres-data</code> persiste sur le disque de <code class="code" id="-a5pwxv_71">worker-2</code> ind&eacute;pendamment du cycle de vie du conteneur.</p></div></div></section></section></section><section class="chapter"><h3 id="solution-de-volume-partag-avec-nfs" data-toc="solution-de-volume-partag-avec-nfs">Solution de volume partag&eacute; avec NFS</h3><p id="-a5pwxv_72">Comment garantir que les donn&eacute;es restent accessibles quel que soit le n&oelig;ud sur lequel Swarm planifie votre service ? La solution la plus courante en environnement on-premise est NFS (Network File System) : un syst&egrave;me de fichiers partag&eacute; sur le r&eacute;seau.</p><p id="-a5pwxv_73">NFS existe depuis les ann&eacute;es 1980 et reste l'une des solutions de stockage partag&eacute; les plus simples &agrave; mettre en place. Le principe est straightforward : un serveur expose un r&eacute;pertoire sur le r&eacute;seau, et les clients le montent comme s'il &eacute;tait local. Dans le contexte de Swarm, cela signifie que tous les n&oelig;uds peuvent acc&eacute;der aux m&ecirc;mes donn&eacute;es via le montage NFS.</p><div class="code-block" data-lang="none">
+Architecture NFS pour Swarm :
+
+┌──────────────────────────────────────────┐
+│           Serveur NFS (manager1)         │
+│     /srv/nfs/pgdata (répertoire partagé) │
+└────────────┬─────────────────────────────┘
+             │ NFS (port 2049)
+     ┌───────┼───────┐
+     ▼       ▼       ▼
+┌────────┐┌────────┐┌────────┐
+│manager1││worker-1││worker-2│
+│ montage││ montage││ montage│
+│  NFS   ││  NFS   ││  NFS   │
+└────────┘└────────┘└────────┘
+</div><p id="-a5pwxv_75">Voici la mise en place pas &agrave; pas sur les VM Multipass.</p><p id="-a5pwxv_76"><span class="control" id="-a5pwxv_88">Sur le serveur NFS</span> (nous utiliserons <code class="code" id="-a5pwxv_89">manager1</code>) :</p><div class="code-block" data-lang="bash">
+# Installer le serveur NFS
+sudo apt-get update
+sudo apt-get install -y nfs-kernel-server
+
+# Créer le répertoire partagé
+sudo mkdir -p /srv/nfs/pgdata
+sudo chown nobody:nogroup /srv/nfs/pgdata
+sudo chmod 777 /srv/nfs/pgdata
+
+# Configurer les exports
+echo &quot;/srv/nfs/pgdata *(rw,sync,no_subtree_check,\
+no_root_squash)&quot; \
+  | sudo tee -a /etc/exports
+
+# Appliquer la configuration
+sudo exportfs -ra
+sudo systemctl restart nfs-kernel-server
+</div><p id="-a5pwxv_78"><span class="control" id="-a5pwxv_90">Sur chaque n&oelig;ud client</span> (workers) :</p><div class="code-block" data-lang="bash">
+# Installer le client NFS
+sudo apt-get update
+sudo apt-get install -y nfs-common
+</div><p id="-a5pwxv_80"><span class="control" id="-a5pwxv_91">Utilisation dans un service Swarm</span>:</p><div class="code-block" data-lang="bash">
+# Créer un service utilisant un volume NFS
+docker service create \
+  --name postgres \
+  --mount type=volume,src=pgdata,dst=/var/lib/\
+postgresql/data,volume-driver=local,\
+volume-opt=type=nfs,\
+volume-opt=o=addr=&lt;IP-MANAGER1&gt;,\
+volume-opt=device=:/srv/nfs/pgdata \
+  -e POSTGRES_PASSWORD=secret \
+  postgres:16-alpine
+</div><p id="-a5pwxv_82">En fichier Compose, la syntaxe est plus lisible :</p><div class="code-block" data-lang="yaml">
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    deploy:
+      replicas: 1
+
+volumes:
+  pgdata:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: &quot;addr=192.168.64.2,nolock,soft,rw&quot;
+      device: &quot;:/srv/nfs/pgdata&quot;
+</div><p id="-a5pwxv_84">Les options NFS m&eacute;ritent une explication :</p><ul class="list _bullet" id="-a5pwxv_85"><li class="list__item" id="-a5pwxv_92"><p id="-a5pwxv_96"><code class="code" id="-a5pwxv_97">addr</code>: adresse IP du serveur NFS</p></li><li class="list__item" id="-a5pwxv_93"><p id="-a5pwxv_98"><code class="code" id="-a5pwxv_99">nolock</code>: d&eacute;sactive le verrouillage de fichiers NFS (souvent n&eacute;cessaire dans Docker)</p></li><li class="list__item" id="-a5pwxv_94"><p id="-a5pwxv_100"><code class="code" id="-a5pwxv_101">soft</code>: en cas de panne NFS, les op&eacute;rations &eacute;chouent au lieu de bloquer ind&eacute;finiment</p></li><li class="list__item" id="-a5pwxv_95"><p id="-a5pwxv_102"><code class="code" id="-a5pwxv_103">rw</code>: acc&egrave;s en lecture et &eacute;criture</p></li></ul><section class="chapter"><h4 id="exemple-nfs-complet" data-toc="exemple-nfs-complet">Exemple pratique</h4><p id="-a5pwxv_104">Mettons en place un partage NFS complet et testons la persistance entre n&oelig;uds :</p><div class="code-block" data-lang="bash">
+# 1. Sur manager1 : configurer le serveur NFS
+multipass shell manager1
+
+sudo apt-get update &amp;&amp; \
+sudo apt-get install -y nfs-kernel-server
+sudo mkdir -p /srv/nfs/appdata
+sudo chown nobody:nogroup /srv/nfs/appdata
+sudo chmod 777 /srv/nfs/appdata
+echo &quot;/srv/nfs/appdata *(rw,sync,\
+no_subtree_check,no_root_squash)&quot; \
+  | sudo tee -a /etc/exports
+sudo exportfs -ra
+sudo systemctl restart nfs-kernel-server
+exit
+
+# 2. Sur chaque worker : installer nfs-common
+multipass exec worker-1 -- \
+  sudo apt-get install -y nfs-common
+multipass exec worker-2 -- \
+  sudo apt-get install -y nfs-common
+
+# 3. Récupérer l'IP du manager
+MANAGER_IP=$(multipass info manager1 \
+  | grep IPv4 | awk '{print $2}')
+
+# 4. Déployer un service avec volume NFS
+multipass shell manager1
+docker service create \
+  --name nfs-test \
+  --mount type=volume,src=shared,\
+dst=/data,volume-driver=local,\
+volume-opt=type=nfs,\
+volume-opt=o=addr=$MANAGER_IP,\
+volume-opt=device=:/srv/nfs/appdata \
+  alpine sh -c \
+  &quot;echo $(hostname) &gt; /data/host.txt \
+   &amp;&amp; sleep 3600&quot;
+</div></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="-a5pwxv_106">Configurez un serveur NFS sur <code class="code" id="-a5pwxv_108">manager1</code> avec un partage <code class="code" id="-a5pwxv_109">/srv/nfs/redis-data</code>. D&eacute;ployez un service Redis utilisant ce volume NFS pour persister ses donn&eacute;es dans <code class="code" id="-a5pwxv_110">/data</code>. &Eacute;crivez une cl&eacute; dans Redis, supprimez le service, recr&eacute;ez-le et v&eacute;rifiez que la cl&eacute; est toujours pr&eacute;sente.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><ol class="list _decimal" id="-a5pwxv_111" type="1"><li class="list__item" id="-a5pwxv_121"><p id="-a5pwxv_122"><span class="control" id="-a5pwxv_123">Configurer le partage NFS</span> (sur manager1) :</p></li></ol><div class="code-block" data-lang="bash">
+sudo mkdir -p /srv/nfs/redis-data
+sudo chown nobody:nogroup /srv/nfs/redis-data
+sudo chmod 777 /srv/nfs/redis-data
+echo &quot;/srv/nfs/redis-data *(rw,sync,\
+no_subtree_check,no_root_squash)&quot; \
+  | sudo tee -a /etc/exports
+sudo exportfs -ra
+</div><ol class="list _decimal" id="-a5pwxv_113" type="1" start="2"><li class="list__item" id="-a5pwxv_124"><p id="-a5pwxv_125"><span class="control" id="-a5pwxv_126">D&eacute;ployer Redis avec volume NFS</span>:</p></li></ol><div class="code-block" data-lang="bash">
+MANAGER_IP=$(hostname -I | awk '{print $1}')
+
+docker service create \
+  --name redis \
+  --mount type=volume,src=redis-vol,\
+dst=/data,volume-driver=local,\
+volume-opt=type=nfs,\
+volume-opt=o=addr=$MANAGER_IP,\
+volume-opt=device=:/srv/nfs/redis-data \
+  redis:7-alpine \
+  redis-server --appendonly yes
+</div><p id="-a5pwxv_115">L'option <code class="code" id="-a5pwxv_127">--appendonly yes</code> active la persistance AOF de Redis.</p><ol class="list _decimal" id="-a5pwxv_116" type="1" start="3"><li class="list__item" id="-a5pwxv_128"><p id="-a5pwxv_129"><span class="control" id="-a5pwxv_130">&Eacute;crire une cl&eacute;</span>:</p></li></ol><div class="code-block" data-lang="bash">
+sleep 10
+docker exec $(docker ps -q -f name=redis) \
+  redis-cli SET test:key &quot;valeur persistante&quot;
+docker exec $(docker ps -q -f name=redis) \
+  redis-cli GET test:key
+# -&gt; &quot;valeur persistante&quot;
+</div><ol class="list _decimal" id="-a5pwxv_118" type="1" start="4"><li class="list__item" id="-a5pwxv_131"><p id="-a5pwxv_132"><span class="control" id="-a5pwxv_133">Supprimer et recr&eacute;er</span>:</p></li></ol><div class="code-block" data-lang="bash">
+docker service rm redis
+
+docker service create \
+  --name redis \
+  --mount type=volume,src=redis-vol,\
+dst=/data,volume-driver=local,\
+volume-opt=type=nfs,\
+volume-opt=o=addr=$MANAGER_IP,\
+volume-opt=device=:/srv/nfs/redis-data \
+  redis:7-alpine \
+  redis-server --appendonly yes
+
+sleep 10
+docker exec $(docker ps -q -f name=redis) \
+  redis-cli GET test:key
+# -&gt; &quot;valeur persistante&quot;
+</div><p id="-a5pwxv_120">Les donn&eacute;es persistent gr&acirc;ce au volume NFS, quel que soit le n&oelig;ud sur lequel Redis est replanifi&eacute;.</p></div></div></section></section></section><section class="chapter"><h3 id="plugins-de-volumes-distribu-s" data-toc="plugins-de-volumes-distribu-s">Plugins de volumes distribu&eacute;s</h3><p id="-a5pwxv_134">NFS est une solution simple et &eacute;prouv&eacute;e, mais elle a ses limites : point de d&eacute;faillance unique, performances limit&eacute;es en &eacute;criture concurrente, pas de r&eacute;plication native. Pour des besoins plus avanc&eacute;s, des plugins de volumes distribu&eacute;s offrent des fonctionnalit&eacute;s suppl&eacute;mentaires.</p><p id="-a5pwxv_135">Sans entrer dans le d&eacute;tail de leur installation (qui sort du cadre de cette formation), voici les principales solutions &agrave; conna&icirc;tre en tant que CDA :</p><ul class="list _bullet" id="-a5pwxv_136"><li class="list__item" id="-a5pwxv_138"><p id="-a5pwxv_142"><span class="control" id="-a5pwxv_143">REX-Ray</span>: plugin open source qui s'int&egrave;gre avec les fournisseurs de stockage cloud (AWS EBS, Azure Disk, GCE PD). Id&eacute;al si votre cluster tourne chez un cloud provider</p></li><li class="list__item" id="-a5pwxv_139"><p id="-a5pwxv_144"><span class="control" id="-a5pwxv_145">Portworx</span>: solution de stockage distribu&eacute; haute performance avec r&eacute;plication, snapshots et chiffrement int&eacute;gr&eacute;. Adapt&eacute; aux workloads exigeants en production</p></li><li class="list__item" id="-a5pwxv_140"><p id="-a5pwxv_146"><span class="control" id="-a5pwxv_147">GlusterFS</span>: syst&egrave;me de fichiers distribu&eacute; open source, alternative &agrave; NFS avec r&eacute;plication et pas de point de d&eacute;faillance unique</p></li><li class="list__item" id="-a5pwxv_141"><p id="-a5pwxv_148"><span class="control" id="-a5pwxv_149">Longhorn</span>: solution de stockage distribu&eacute; l&eacute;g&egrave;re, d&eacute;velopp&eacute;e par Rancher, particuli&egrave;rement adapt&eacute;e &agrave; Kubernetes mais utilisable avec Docker</p></li></ul><p id="-a5pwxv_137">Le choix d&eacute;pend de votre contexte : cloud vs on-premise, budget, niveau de r&eacute;silience requis, comp&eacute;tences de l'&eacute;quipe.</p></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-a5pwxv_150">Vous devez d&eacute;ployer la base de donn&eacute;es PostgreSQL du projet fil rouge avec les contraintes suivantes :</p><ul class="list _bullet" id="-a5pwxv_151"><li class="list__item" id="-a5pwxv_154"><p id="-a5pwxv_158">Les donn&eacute;es doivent persister m&ecirc;me si le conteneur est d&eacute;plac&eacute; sur un autre n&oelig;ud</p></li><li class="list__item" id="-a5pwxv_155"><p id="-a5pwxv_159">Le serveur NFS est sur <code class="code" id="-a5pwxv_160">manager1</code> avec le partage <code class="code" id="-a5pwxv_161">/srv/nfs/fil-rouge-db</code></p></li><li class="list__item" id="-a5pwxv_156"><p id="-a5pwxv_162">PostgreSQL doit &ecirc;tre accessible uniquement depuis le r&eacute;seau overlay <code class="code" id="-a5pwxv_163">backend-net</code></p></li><li class="list__item" id="-a5pwxv_157"><p id="-a5pwxv_164">La base de donn&eacute;es doit &ecirc;tre initialis&eacute;e avec un utilisateur <code class="code" id="-a5pwxv_165">app_user</code> et une base <code class="code" id="-a5pwxv_166">fil_rouge</code></p></li></ul><p id="-a5pwxv_152">Configurez le serveur NFS, cr&eacute;ez le r&eacute;seau overlay et d&eacute;ployez PostgreSQL avec la configuration appropri&eacute;e.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><ol class="list _decimal" id="-a5pwxv_167" type="1"><li class="list__item" id="-a5pwxv_178"><p id="-a5pwxv_179"><span class="control" id="-a5pwxv_180">Configurer le serveur NFS</span> (sur manager1) :</p></li></ol><div class="code-block" data-lang="bash">
+sudo mkdir -p /srv/nfs/fil-rouge-db
+sudo chown nobody:nogroup /srv/nfs/fil-rouge-db
+sudo chmod 777 /srv/nfs/fil-rouge-db
+echo &quot;/srv/nfs/fil-rouge-db *(rw,sync,\
+no_subtree_check,no_root_squash)&quot; \
+  | sudo tee -a /etc/exports
+sudo exportfs -ra
+</div><ol class="list _decimal" id="-a5pwxv_169" type="1" start="2"><li class="list__item" id="-a5pwxv_181"><p id="-a5pwxv_182"><span class="control" id="-a5pwxv_183">Cr&eacute;er le r&eacute;seau overlay</span>:</p></li></ol><div class="code-block" data-lang="bash">
+docker network create \
+  --driver overlay \
+  --opt encrypted \
+  backend-net
+</div><ol class="list _decimal" id="-a5pwxv_171" type="1" start="3"><li class="list__item" id="-a5pwxv_184"><p id="-a5pwxv_185"><span class="control" id="-a5pwxv_186">D&eacute;ployer PostgreSQL</span> avec le fichier Compose suivant :</p></li></ol><div class="code-block" data-lang="yaml">
+# docker-compose-db.yml
+version: &quot;3.8&quot;
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: s3cur3P@ss
+      POSTGRES_DB: fil_rouge
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend-net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+networks:
+  backend-net:
+    external: true
+
+volumes:
+  pgdata:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: &quot;addr=192.168.64.2,nolock,soft,rw&quot;
+      device: &quot;:/srv/nfs/fil-rouge-db&quot;
+</div><ol class="list _decimal" id="-a5pwxv_173" type="1" start="4"><li class="list__item" id="-a5pwxv_187"><p id="-a5pwxv_188"><span class="control" id="-a5pwxv_189">D&eacute;ployer et v&eacute;rifier</span>:</p></li></ol><div class="code-block" data-lang="bash">
+# Remplacer l'IP par celle de manager1
+docker stack deploy -c docker-compose-db.yml filrouge
+
+# Attendre le démarrage
+sleep 15
+
+# Vérifier le service
+docker service ls
+docker service ps filrouge_postgres
+
+# Tester la connexion
+docker exec $(docker ps -q \
+  -f name=filrouge_postgres) \
+  psql -U app_user -d fil_rouge -c &quot;\l&quot;
+</div><ol class="list _decimal" id="-a5pwxv_175" type="1" start="5"><li class="list__item" id="-a5pwxv_190"><p id="-a5pwxv_191"><span class="control" id="-a5pwxv_192">Tester la persistance</span>:</p></li></ol><div class="code-block" data-lang="bash">
+# Insérer des données
+docker exec $(docker ps -q \
+  -f name=filrouge_postgres) \
+  psql -U app_user -d fil_rouge -c &quot;
+    CREATE TABLE users (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(100)
+    );
+    INSERT INTO users (name) VALUES ('Alice');
+  &quot;
+
+# Forcer le redéploiement
+docker service update \
+  --force filrouge_postgres
+
+sleep 15
+
+# Vérifier la persistance
+docker exec $(docker ps -q \
+  -f name=filrouge_postgres) \
+  psql -U app_user -d fil_rouge -c \
+  &quot;SELECT * FROM users;&quot;
+# -&gt; 1 | Alice
+</div><p id="-a5pwxv_177">Les donn&eacute;es survivent au red&eacute;ploiement gr&acirc;ce au volume NFS partag&eacute;.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-a5pwxv_193">Le stockage persistant est le maillon essentiel qui permet de faire tourner des services stateful dans un cluster Swarm. Vous avez vu que les volumes locaux, bien que simples, ne survivent pas au d&eacute;placement d'un conteneur entre n&oelig;uds. La contrainte de n&oelig;ud est un palliatif acceptable en d&eacute;veloppement, mais NFS offre une solution de partage accessible depuis tous les n&oelig;uds du cluster. Vous ma&icirc;trisez d&eacute;sormais la configuration d'un serveur NFS, la d&eacute;claration de volumes NFS dans Docker et leur utilisation dans les stacks Compose. Pour des besoins plus exigeants en production, des plugins comme Portworx ou GlusterFS compl&egrave;tent l'offre. Dans la partie suivante, vous apprendrez &agrave; prot&eacute;ger les donn&eacute;es sensibles &mdash; comme le mot de passe PostgreSQL que nous avons laiss&eacute; en clair dans nos exemples.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-05-02.html" class="navigation-links__prev">Routage mesh (ingress)</a><a href="module-05-04.html" class="navigation-links__next">Secrets et configs</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

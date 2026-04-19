@@ -1,0 +1,240 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:31.93344"><title>TP : D&eacute;ploiement d'une application micro-services sur Docker Swarm | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-pr-paration-de-l-infrastructure","level":0,"title":"Étape 1 : Préparation de l\u0027infrastructure","anchor":"#tape-1-pr-paration-de-l-infrastructure"},{"id":"tape-2-r-daction-du-fichier-compose","level":0,"title":"Étape 2 : Rédaction du fichier Compose","anchor":"#tape-2-r-daction-du-fichier-compose"},{"id":"tape-3-d-ploiement-et-v-rification","level":0,"title":"Étape 3 : Déploiement et vérification","anchor":"#tape-3-d-ploiement-et-v-rification"},{"id":"tape-4-cycle-de-mise-jour","level":0,"title":"Étape 4 : Cycle de mise à jour","anchor":"#tape-4-cycle-de-mise-jour"},{"id":"tape-5-documentation","level":0,"title":"Étape 5 : Documentation","anchor":"#tape-5-documentation"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : D&eacute;ploiement d'une application micro-services sur Docker Swarm | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-04-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : D&eacute;ploiement d'une application micro-services sur Docker Swarm | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-04-98-tp.html#webpage",
+    "url": "writerside-documentation/module-04-98-tp.html",
+    "name": "TP : D&eacute;ploiement d'une application micro-services sur Docker Swarm | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-04-98-TP" data-main-title="TP : Déploiement d'une application micro-services sur Docker Swarm" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-04-00.md|Docker Swarm : déploiement et services"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-04-98-TP" id="module-04-98-TP.md">TP : Déploiement d'une application micro-services sur Docker Swarm</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-mjatb_14">Vous venez d'&ecirc;tre recrut&eacute; comme d&eacute;veloppeur dans une startup qui d&eacute;veloppe une plateforme de gestion de t&acirc;ches collaboratives. L'&eacute;quipe a travaill&eacute; sur une premi&egrave;re version compos&eacute;e de plusieurs micro-services, et votre mission est de la d&eacute;ployer sur le cluster Swarm de pr&eacute;-production.</p><p id="-mjatb_15">L'application se compose d'un frontend web (Nginx servant une page statique), d'une API backend (simul&eacute;e par un serveur HTTP echo), d'une base de donn&eacute;es PostgreSQL pour la persistance et d'un cache Redis pour am&eacute;liorer les performances. Votre responsable vous demande de r&eacute;diger le fichier Compose, de d&eacute;ployer la stack, de simuler un cycle de mise &agrave; jour complet (rolling update puis rollback), et de documenter la proc&eacute;dure pour l'&eacute;quipe.</p><p id="-mjatb_16">Ce TP mobilise l'ensemble des comp&eacute;tences acquises dans ce module : cr&eacute;ation de services, scaling, rolling updates, modes de d&eacute;ploiement, contraintes de placement et stacks Compose.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-mjatb_17"><li class="list__item" id="-mjatb_18"><p id="-mjatb_23">Concevoir un fichier <code class="code" id="-mjatb_24">docker-compose.yml</code> complet pour une application multi-services avec les directives <code class="code" id="-mjatb_25">deploy</code></p></li><li class="list__item" id="-mjatb_19"><p id="-mjatb_26">D&eacute;ployer et v&eacute;rifier une stack Swarm fonctionnelle</p></li><li class="list__item" id="-mjatb_20"><p id="-mjatb_27">Effectuer un cycle complet de mise &agrave; jour et de rollback</p></li><li class="list__item" id="-mjatb_21"><p id="-mjatb_28">Simuler un pic de charge avec du scaling dynamique</p></li><li class="list__item" id="-mjatb_22"><p id="-mjatb_29">Mettre en place un agent de monitoring en mode global</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-mjatb_30">2 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-mjatb_31"><li class="list__item" id="-mjatb_32"><p id="-mjatb_36">Cluster Swarm op&eacute;rationnel avec 3 n&oelig;uds (1 manager + 2 workers) sur Multipass</p></li><li class="list__item" id="-mjatb_33"><p id="-mjatb_37">Docker install&eacute; sur tous les n&oelig;uds</p></li><li class="list__item" id="-mjatb_34"><p id="-mjatb_38">Acc&egrave;s SSH au n&oelig;ud manager</p></li><li class="list__item" id="-mjatb_35"><p id="-mjatb_39">Connaissances des parties 4.1 &agrave; 4.4 du module</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-pr-paration-de-l-infrastructure" data-toc="tape-1-pr-paration-de-l-infrastructure">&Eacute;tape 1 : Pr&eacute;paration de l'infrastructure</h2><section class="chapter"><h3 id="1-1-v-rification-du-cluster" data-toc="1-1-v-rification-du-cluster">1.1 V&eacute;rification du cluster</h3><p id="-mjatb_43">Connectez-vous au n&oelig;ud manager et v&eacute;rifiez l'&eacute;tat du cluster :</p><div class="code-block" data-lang="bash">
+multipass shell manager1
+docker node ls
+</div><p id="-mjatb_45">Tous les n&oelig;uds doivent &ecirc;tre en &eacute;tat <code class="code" id="-mjatb_46">Ready</code> et <code class="code" id="-mjatb_47">Active</code>. Si un n&oelig;ud est en &eacute;tat <code class="code" id="-mjatb_48">Down</code>, relancez-le avec <code class="code" id="-mjatb_49">multipass start</code>.</p></section><section class="chapter"><h3 id="1-2-configuration-des-labels" data-toc="1-2-configuration-des-labels">1.2 Configuration des labels</h3><p id="-mjatb_50">Pr&eacute;parez les n&oelig;uds avec les labels suivants pour organiser le placement des services :</p><ul class="list _bullet" id="-mjatb_51"><li class="list__item" id="-mjatb_53"><p id="-mjatb_55"><code class="code" id="-mjatb_56">worker-1</code>: <code class="code" id="-mjatb_57">tier=app</code> (services applicatifs)</p></li><li class="list__item" id="-mjatb_54"><p id="-mjatb_58"><code class="code" id="-mjatb_59">worker-2</code>: <code class="code" id="-mjatb_60">tier=data</code> (services de donn&eacute;es)</p></li></ul><p id="-mjatb_52">V&eacute;rifiez les labels avec <code class="code" id="-mjatb_61">docker node inspect --pretty</code>.</p></section><section class="chapter"><h3 id="1-3-cr-ation-de-la-page-d-accueil-personnalis-e" data-toc="1-3-cr-ation-de-la-page-d-accueil-personnalis-e">1.3 Cr&eacute;ation de la page d'accueil personnalis&eacute;e</h3><p id="-mjatb_62">Cr&eacute;ez un fichier HTML simple qui servira de page d'accueil pour le frontend. Stockez-le sur le manager dans <code class="code" id="-mjatb_64">/home/ubuntu/frontend/index.html</code>:</p><div class="code-block" data-lang="markup">
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;TaskManager - Accueil&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;TaskManager v1.0&lt;/h1&gt;
+    &lt;p&gt;Plateforme de gestion de taches&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</div></section></section><section class="chapter"><h2 id="tape-2-r-daction-du-fichier-compose" data-toc="tape-2-r-daction-du-fichier-compose">&Eacute;tape 2 : R&eacute;daction du fichier Compose</h2><section class="chapter"><h3 id="2-1-architecture-cible" data-toc="2-1-architecture-cible">2.1 Architecture cible</h3><p id="-mjatb_67">R&eacute;digez un fichier <code class="code" id="-mjatb_79">docker-compose.yml</code> qui d&eacute;crit l'architecture suivante :</p><p id="-mjatb_68"><span class="control" id="-mjatb_80">Service <code class="code" id="-mjatb_81">frontend</code></span>:</p><ul class="list _bullet" id="-mjatb_69"><li class="list__item" id="-mjatb_82"><p id="-mjatb_89">Image : <code class="code" id="-mjatb_90">nginx:1.25-alpine</code></p></li><li class="list__item" id="-mjatb_83"><p id="-mjatb_91">Port publi&eacute; : 80</p></li><li class="list__item" id="-mjatb_84"><p id="-mjatb_92">R&eacute;plicas : 2</p></li><li class="list__item" id="-mjatb_85"><p id="-mjatb_93">R&eacute;seau : <code class="code" id="-mjatb_94">public-net</code></p></li><li class="list__item" id="-mjatb_86"><p id="-mjatb_95">Contrainte : n&oelig;uds avec <code class="code" id="-mjatb_96">tier=app</code></p></li><li class="list__item" id="-mjatb_87"><p id="-mjatb_97">Ressources : limite 0.25 CPU, 128M RAM</p></li><li class="list__item" id="-mjatb_88"><p id="-mjatb_98">Rolling update : 1 &agrave; la fois, d&eacute;lai 10s</p></li></ul><p id="-mjatb_70"><span class="control" id="-mjatb_99">Service <code class="code" id="-mjatb_100">api</code></span>:</p><ul class="list _bullet" id="-mjatb_71"><li class="list__item" id="-mjatb_101"><p id="-mjatb_109">Image : <code class="code" id="-mjatb_110">hashicorp/http-echo</code></p></li><li class="list__item" id="-mjatb_102"><p id="-mjatb_111">Commande : <code class="code" id="-mjatb_112">-text=TaskManager API v1.0 -listen=:5678</code></p></li><li class="list__item" id="-mjatb_103"><p id="-mjatb_113">Port publi&eacute; : 8080 (vers port interne 5678)</p></li><li class="list__item" id="-mjatb_104"><p id="-mjatb_114">R&eacute;plicas : 3</p></li><li class="list__item" id="-mjatb_105"><p id="-mjatb_115">R&eacute;seaux : <code class="code" id="-mjatb_116">public-net</code> et <code class="code" id="-mjatb_117">private-net</code></p></li><li class="list__item" id="-mjatb_106"><p id="-mjatb_118">Contrainte : <code class="code" id="-mjatb_119">node.role == worker</code></p></li><li class="list__item" id="-mjatb_107"><p id="-mjatb_120">Ressources : r&eacute;servation 0.1 CPU et 64M RAM, limite 0.5 CPU et 256M RAM</p></li><li class="list__item" id="-mjatb_108"><p id="-mjatb_121">Rolling update : 1 &agrave; la fois, d&eacute;lai 15s, rollback automatique en cas d'&eacute;chec</p></li></ul><p id="-mjatb_72"><span class="control" id="-mjatb_122">Service <code class="code" id="-mjatb_123">database</code></span>:</p><ul class="list _bullet" id="-mjatb_73"><li class="list__item" id="-mjatb_124"><p id="-mjatb_131">Image : <code class="code" id="-mjatb_132">postgres:16-alpine</code></p></li><li class="list__item" id="-mjatb_125"><p id="-mjatb_133">Variables d'environnement : <code class="code" id="-mjatb_134">POSTGRES_DB=taskmanager</code>, <code class="code" id="-mjatb_135">POSTGRES_USER=taskapp</code>, <code class="code" id="-mjatb_136">POSTGRES_PASSWORD=tp-secret-2024</code></p></li><li class="list__item" id="-mjatb_126"><p id="-mjatb_137">Volume nomm&eacute; : <code class="code" id="-mjatb_138">pg-data</code> mont&eacute; sur <code class="code" id="-mjatb_139">/var/lib/postgresql/data</code></p></li><li class="list__item" id="-mjatb_127"><p id="-mjatb_140">R&eacute;plicas : 1</p></li><li class="list__item" id="-mjatb_128"><p id="-mjatb_141">R&eacute;seau : <code class="code" id="-mjatb_142">private-net</code></p></li><li class="list__item" id="-mjatb_129"><p id="-mjatb_143">Contrainte : n&oelig;uds avec <code class="code" id="-mjatb_144">tier=data</code></p></li><li class="list__item" id="-mjatb_130"><p id="-mjatb_145">Ressources : r&eacute;servation 0.5 CPU et 256M RAM</p></li></ul><p id="-mjatb_74"><span class="control" id="-mjatb_146">Service <code class="code" id="-mjatb_147">redis</code></span>:</p><ul class="list _bullet" id="-mjatb_75"><li class="list__item" id="-mjatb_148"><p id="-mjatb_152">Image : <code class="code" id="-mjatb_153">redis:7-alpine</code></p></li><li class="list__item" id="-mjatb_149"><p id="-mjatb_154">R&eacute;plicas : 1</p></li><li class="list__item" id="-mjatb_150"><p id="-mjatb_155">R&eacute;seau : <code class="code" id="-mjatb_156">private-net</code></p></li><li class="list__item" id="-mjatb_151"><p id="-mjatb_157">Ressources : limite 64M RAM</p></li></ul><p id="-mjatb_76"><span class="control" id="-mjatb_158">Service <code class="code" id="-mjatb_159">monitoring</code></span>:</p><ul class="list _bullet" id="-mjatb_77"><li class="list__item" id="-mjatb_160"><p id="-mjatb_164">Image : <code class="code" id="-mjatb_165">prom/node-exporter</code></p></li><li class="list__item" id="-mjatb_161"><p id="-mjatb_166">Port publi&eacute; : 9100</p></li><li class="list__item" id="-mjatb_162"><p id="-mjatb_167">Mode : global</p></li><li class="list__item" id="-mjatb_163"><p id="-mjatb_168">R&eacute;seaux : aucun r&eacute;seau applicatif (r&eacute;seau par d&eacute;faut)</p></li></ul><p id="-mjatb_78">D&eacute;clarez les r&eacute;seaux <code class="code" id="-mjatb_169">public-net</code> et <code class="code" id="-mjatb_170">private-net</code> en overlay et le volume <code class="code" id="-mjatb_171">pg-data</code>.</p></section><section class="chapter"><h3 id="2-2-validation-du-fichier" data-toc="2-2-validation-du-fichier">2.2 Validation du fichier</h3><p id="-mjatb_172">Avant de d&eacute;ployer, v&eacute;rifiez la syntaxe de votre fichier :</p><div class="code-block" data-lang="bash">
+docker compose -f docker-compose.yml config
+</div><p id="-mjatb_174">Cette commande affiche la configuration r&eacute;solue. Si une erreur de syntaxe existe, elle sera signal&eacute;e.</p></section></section><section class="chapter"><h2 id="tape-3-d-ploiement-et-v-rification" data-toc="tape-3-d-ploiement-et-v-rification">&Eacute;tape 3 : D&eacute;ploiement et v&eacute;rification</h2><section class="chapter"><h3 id="3-1-d-ploiement-de-la-stack" data-toc="3-1-d-ploiement-de-la-stack">3.1 D&eacute;ploiement de la stack</h3><p id="-mjatb_177">D&eacute;ployez votre stack avec le nom <code class="code" id="-mjatb_179">taskmanager</code>:</p><div class="code-block" data-lang="bash">
+docker stack deploy -c docker-compose.yml taskmanager
+</div></section><section class="chapter"><h3 id="3-2-v-rification-compl-te" data-toc="3-2-v-rification-compl-te">3.2 V&eacute;rification compl&egrave;te</h3><p id="-mjatb_180">Effectuez les v&eacute;rifications suivantes et notez les r&eacute;sultats :</p><ol class="list _decimal" id="-mjatb_181" type="1"><li class="list__item" id="-mjatb_182"><p id="-mjatb_188">Listez les stacks d&eacute;ploy&eacute;es</p></li><li class="list__item" id="-mjatb_183"><p id="-mjatb_189">Listez les services de la stack avec leur nombre de r&eacute;plicas</p></li><li class="list__item" id="-mjatb_184"><p id="-mjatb_190">Affichez toutes les t&acirc;ches et v&eacute;rifiez le placement de chaque service</p></li><li class="list__item" id="-mjatb_185"><p id="-mjatb_191">V&eacute;rifiez que le monitoring tourne sur chaque n&oelig;ud</p></li><li class="list__item" id="-mjatb_186"><p id="-mjatb_192">Testez l'acc&egrave;s au frontend (port 80) et &agrave; l'API (port 8080) depuis n'importe quel n&oelig;ud</p></li><li class="list__item" id="-mjatb_187"><p id="-mjatb_193">V&eacute;rifiez la cr&eacute;ation des r&eacute;seaux overlay et du volume</p></li></ol></section></section><section class="chapter"><h2 id="tape-4-cycle-de-mise-jour" data-toc="tape-4-cycle-de-mise-jour">&Eacute;tape 4 : Cycle de mise &agrave; jour</h2><section class="chapter"><h3 id="4-1-simulation-d-un-pic-de-charge" data-toc="4-1-simulation-d-un-pic-de-charge">4.1 Simulation d'un pic de charge</h3><p id="-mjatb_198">L'&eacute;quipe marketing lance une campagne. Scalez le service <code class="code" id="-mjatb_199">api</code> &agrave; 6 r&eacute;plicas en modifiant le fichier Compose et en red&eacute;ployant la stack. Observez la cr&eacute;ation des nouvelles t&acirc;ches et leur r&eacute;partition sur les n&oelig;uds.</p></section><section class="chapter"><h3 id="4-2-mise-jour-de-l-api" data-toc="4-2-mise-jour-de-l-api">4.2 Mise &agrave; jour de l'API</h3><p id="-mjatb_200">L'&eacute;quipe d&eacute;veloppement a livr&eacute; la version 2.0 de l'API. Modifiez le fichier Compose pour changer le texte renvoy&eacute; par le service <code class="code" id="-mjatb_203">api</code> en &quot;TaskManager API v2.0&quot;. Red&eacute;ployez la stack et observez le rolling update en temps r&eacute;el avec :</p><div class="code-block" data-lang="bash">
+watch docker stack ps taskmanager
+</div><p id="-mjatb_202">V&eacute;rifiez que l'API renvoie bien le nouveau texte.</p></section><section class="chapter"><h3 id="4-3-rollback-d-urgence" data-toc="4-3-rollback-d-urgence">4.3 Rollback d'urgence</h3><p id="-mjatb_204">Un bug critique est d&eacute;couvert dans la v2.0. Effectuez un rollback du service <code class="code" id="-mjatb_207">api</code>:</p><div class="code-block" data-lang="bash">
+docker service rollback taskmanager_api
+</div><p id="-mjatb_206">V&eacute;rifiez que l'API renvoie &agrave; nouveau le texte de la v1.0.</p></section><section class="chapter"><h3 id="4-4-retour-la-normale" data-toc="4-4-retour-la-normale">4.4 Retour &agrave; la normale</h3><p id="-mjatb_208">La campagne marketing est termin&eacute;e et le bug est corrig&eacute; dans la v2.1. Effectuez les deux op&eacute;rations suivantes en modifiant le fichier Compose :</p><ol class="list _decimal" id="-mjatb_209" type="1"><li class="list__item" id="-mjatb_211"><p id="-mjatb_213">R&eacute;duisez l'API &agrave; 3 r&eacute;plicas</p></li><li class="list__item" id="-mjatb_212"><p id="-mjatb_214">Remettez &agrave; jour le texte vers &quot;TaskManager API v2.1&quot;</p></li></ol><p id="-mjatb_210">Red&eacute;ployez et v&eacute;rifiez.</p></section></section><section class="chapter"><h2 id="tape-5-documentation" data-toc="tape-5-documentation">&Eacute;tape 5 : Documentation</h2><section class="chapter"><h3 id="5-1-rapport-de-d-ploiement" data-toc="5-1-rapport-de-d-ploiement">5.1 Rapport de d&eacute;ploiement</h3><p id="-mjatb_216">R&eacute;digez un court document (10-15 lignes) r&eacute;sumant :</p><ul class="list _bullet" id="-mjatb_217"><li class="list__item" id="-mjatb_218"><p id="-mjatb_222">L'architecture d&eacute;ploy&eacute;e (services, r&eacute;plicas, placement)</p></li><li class="list__item" id="-mjatb_219"><p id="-mjatb_223">Les commandes cl&eacute;s utilis&eacute;es</p></li><li class="list__item" id="-mjatb_220"><p id="-mjatb_224">Les points d'attention identifi&eacute;s durant le TP</p></li><li class="list__item" id="-mjatb_221"><p id="-mjatb_225">Les am&eacute;liorations possibles pour un passage en production r&eacute;elle</p></li></ul></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-pr-paration" data-toc="tape-1-pr-paration">&Eacute;tape 1 : Pr&eacute;paration</h3><div class="code-block" data-lang="bash">
+# 1.1 Vérification
+docker node ls
+# ID      HOSTNAME   STATUS   AVAILABILITY   MANAGER STATUS
+# ...     manager1   Ready    Active         Leader
+# ...     worker-1   Ready    Active
+# ...     worker-2   Ready    Active
+
+# 1.2 Labels
+docker node update --label-add tier=app worker-1
+docker node update --label-add tier=data worker-2
+
+# Vérification
+docker node inspect --pretty worker-1 | grep -A5 Labels
+docker node inspect --pretty worker-2 | grep -A5 Labels
+
+# 1.3 Page HTML
+mkdir -p /home/ubuntu/frontend
+cat &gt; /home/ubuntu/frontend/index.html &lt;&lt; 'EOF'
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;TaskManager - Accueil&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;TaskManager v1.0&lt;/h1&gt;
+    &lt;p&gt;Plateforme de gestion de taches&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+EOF
+</div></section><section class="chapter"><h3 id="tape-2-fichier-compose" data-toc="tape-2-fichier-compose">&Eacute;tape 2 : Fichier Compose</h3><div class="code-block" data-lang="yaml">
+# docker-compose.yml
+version: &quot;3.8&quot;
+
+services:
+  frontend:
+    image: nginx:1.25-alpine
+    ports:
+      - &quot;80:80&quot;
+    networks:
+      - public-net
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: &quot;0.25&quot;
+          memory: 128M
+      placement:
+        constraints:
+          - node.labels.tier == app
+
+  api:
+    image: hashicorp/http-echo
+    command:
+      - &quot;-text=TaskManager API v1.0&quot;
+      - &quot;-listen=:5678&quot;
+    ports:
+      - &quot;8080:5678&quot;
+    networks:
+      - public-net
+      - private-net
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 15s
+        failure_action: rollback
+      resources:
+        reservations:
+          cpus: &quot;0.10&quot;
+          memory: 64M
+        limits:
+          cpus: &quot;0.50&quot;
+          memory: 256M
+      placement:
+        constraints:
+          - node.role == worker
+
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: taskmanager
+      POSTGRES_USER: taskapp
+      POSTGRES_PASSWORD: tp-secret-2024
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - private-net
+    deploy:
+      replicas: 1
+      resources:
+        reservations:
+          cpus: &quot;0.50&quot;
+          memory: 256M
+      placement:
+        constraints:
+          - node.labels.tier == data
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - private-net
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 64M
+
+  monitoring:
+    image: prom/node-exporter
+    ports:
+      - &quot;9100:9100&quot;
+    deploy:
+      mode: global
+
+networks:
+  public-net:
+    driver: overlay
+  private-net:
+    driver: overlay
+
+volumes:
+  pg-data:
+</div></section><section class="chapter"><h3 id="tape-3-d-ploiement-et-v-rification" data-toc="tape-3-d-ploiement-et-v-rification">&Eacute;tape 3 : D&eacute;ploiement et v&eacute;rification</h3><div class="code-block" data-lang="bash">
+# 3.1 Déploiement
+docker stack deploy -c docker-compose.yml taskmanager
+
+# 3.2 Vérifications
+# 1. Stacks
+docker stack ls
+# NAME          SERVICES   ORCHESTRATOR
+# taskmanager   5          Swarm
+
+# 2. Services
+docker stack services taskmanager
+# NAME                     MODE        REPLICAS  IMAGE
+# taskmanager_frontend     replicated  2/2       nginx:1.25-alpine
+# taskmanager_api          replicated  3/3       hashicorp/http-echo
+# taskmanager_database     replicated  1/1       postgres:16-alpine
+# taskmanager_redis        replicated  1/1       redis:7-alpine
+# taskmanager_monitoring   global      3/3       prom/node-exporter
+
+# 3. Placement
+docker stack ps taskmanager
+# frontend     -&gt; worker-1 (tier=app)
+# api          -&gt; worker-1 et worker-2
+# database     -&gt; worker-2 (tier=data)
+# redis        -&gt; n'importe quel nœud
+# monitoring   -&gt; tous les nœuds
+
+# 4. Monitoring global
+docker service ps taskmanager_monitoring
+# 3 tâches, une par nœud
+
+# 5. Tests d'accès
+curl http://localhost:80      # Page Nginx
+curl http://localhost:8080    # TaskManager API v1.0
+curl http://localhost:9100    # Métriques node-exporter
+
+# 6. Réseaux et volumes
+docker network ls | grep taskmanager
+# taskmanager_public-net    overlay
+# taskmanager_private-net   overlay
+
+docker volume ls | grep taskmanager
+# taskmanager_pg-data
+</div></section><section class="chapter"><h3 id="tape-4-cycle-de-mise-jour" data-toc="tape-4-cycle-de-mise-jour">&Eacute;tape 4 : Cycle de mise &agrave; jour</h3><div class="code-block" data-lang="bash">
+# 4.1 Scale up de l'API
+# Modifier docker-compose.yml : replicas: 6 pour api
+docker stack deploy -c docker-compose.yml taskmanager
+docker stack services taskmanager
+# taskmanager_api  replicated  6/6
+
+# 4.2 Mise à jour API v2.0
+# Modifier docker-compose.yml :
+#   command: [&quot;-text=TaskManager API v2.0&quot;, &quot;-listen=:5678&quot;]
+docker stack deploy -c docker-compose.yml taskmanager
+watch docker stack ps taskmanager
+# Observer le remplacement progressif des tâches
+
+curl http://localhost:8080
+# TaskManager API v2.0
+
+# 4.3 Rollback
+docker service rollback taskmanager_api
+docker service ps taskmanager_api
+curl http://localhost:8080
+# TaskManager API v1.0
+
+# 4.4 Retour à la normale
+# Modifier docker-compose.yml :
+#   replicas: 3 pour api
+#   command: [&quot;-text=TaskManager API v2.1&quot;, &quot;-listen=:5678&quot;]
+docker stack deploy -c docker-compose.yml taskmanager
+docker stack services taskmanager
+# taskmanager_api  replicated  3/3
+
+curl http://localhost:8080
+# TaskManager API v2.1
+</div></section><section class="chapter"><h3 id="tape-5-exemple-de-rapport" data-toc="tape-5-exemple-de-rapport">&Eacute;tape 5 : Exemple de rapport</h3><p id="-mjatb_235">La stack <code class="code" id="-mjatb_239">taskmanager</code> a &eacute;t&eacute; d&eacute;ploy&eacute;e avec succ&egrave;s sur un cluster Swarm de 3 n&oelig;uds. L'architecture comprend 5 services : un frontend Nginx (2 r&eacute;plicas sur le n&oelig;ud applicatif), une API HTTP Echo (3 r&eacute;plicas sur les workers), une base PostgreSQL (1 r&eacute;plica sur le n&oelig;ud de donn&eacute;es), un cache Redis (1 r&eacute;plica) et un agent de monitoring Node Exporter en mode global (1 par n&oelig;ud).</p><p id="-mjatb_236">Les commandes cl&eacute;s sont <code class="code" id="-mjatb_240">docker stack deploy</code> pour le d&eacute;ploiement et les mises &agrave; jour, <code class="code" id="-mjatb_241">docker service rollback</code> pour les retours arri&egrave;re, et <code class="code" id="-mjatb_242">docker stack services</code>/<code class="code" id="-mjatb_243">docker stack ps</code> pour la supervision.</p><p id="-mjatb_237">Points d'attention identifi&eacute;s : le mot de passe PostgreSQL est en clair dans le fichier Compose (&agrave; remplacer par des secrets Docker en production), le frontend avec contrainte sur un seul n&oelig;ud n'est pas hautement disponible, et le volume PostgreSQL est local au n&oelig;ud (&agrave; remplacer par du stockage distribu&eacute;).</p><p id="-mjatb_238">Am&eacute;liorations pour la production : utiliser les secrets Docker pour les credentials, mettre en place un stockage NFS ou distribu&eacute;, ajouter des healthchecks &agrave; tous les services, configurer un registre priv&eacute; pour les images applicatives, et s&eacute;parer le fichier Compose en fichiers de surcharge pour dev/staging/production.</p></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-04-04.html" class="navigation-links__prev">Stacks et fichiers Compose pour Swarm</a><a href="module-04-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.407732"><title>Installation et premiers pas | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Installation et premiers pas | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-02-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Installation et premiers pas | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-02-02.html#webpage",
+    "url": "writerside-documentation/module-02-02.html",
+    "name": "Installation et premiers pas | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-02-02" data-main-title="Installation et premiers pas" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-02-00.md|Multipass : mise en place de l'environnement"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-02-02" id="module-02-02.md">Installation et premiers pas</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="gu6ndn_6">Vous savez maintenant ce qu'est Multipass et pourquoi il est l'outil id&eacute;al pour notre formation. Mais un outil, aussi bon soit-il, ne sert &agrave; rien tant qu'il n'est pas install&eacute; et ma&icirc;tris&eacute;.</p><p id="gu6ndn_7">Pensez &agrave; votre premier jour dans un nouveau bureau. Avant de commencer &agrave; travailler, vous devez installer votre poste : brancher l'&eacute;cran, configurer votre session, retrouver vos raccourcis. C'est un investissement de temps qui para&icirc;t improductif, mais qui conditionne toute votre efficacit&eacute; future. L'installation de Multipass, c'est exactement cela : quelques minutes pour vous doter d'un outil que vous utiliserez intensivement pendant toute la formation.</p><section class="chapter"><h3 id="installation-sur-les-diff-rents-syst-mes" data-toc="installation-sur-les-diff-rents-syst-mes">Installation sur les diff&eacute;rents syst&egrave;mes</h3><p id="gu6ndn_12">Comment installe-t-on Multipass ? La r&eacute;ponse d&eacute;pend de votre syst&egrave;me d'exploitation, mais le processus reste simple dans tous les cas. Canonical propose des installeurs pour les trois grandes plateformes.</p><section class="chapter"><h4 id="installation-sur-macos" data-toc="installation-sur-macos">Installation sur macOS</h4><p id="gu6ndn_18">Sur macOS, vous avez deux options. La plus courante utilise Homebrew, le gestionnaire de paquets populaire :</p><div class="code-block" data-lang="bash">
+# Installation via Homebrew
+brew install --cask multipass
+</div><p id="gu6ndn_20">Si vous n'utilisez pas Homebrew, t&eacute;l&eacute;chargez l'installeur <code class="code" id="gu6ndn_23">.pkg</code> depuis le site officiel de Multipass (https://multipass.run/install) et suivez l'assistant.</p><p id="gu6ndn_21">Apr&egrave;s l'installation, Multipass utilise par d&eacute;faut HyperKit comme hyperviseur. Vous pouvez v&eacute;rifier le backend actif avec :</p><div class="code-block" data-lang="bash">
+# Vérifier le backend hyperviseur
+multipass get local.driver
+</div></section><section class="chapter"><h4 id="installation-sur-windows" data-toc="installation-sur-windows">Installation sur Windows</h4><p id="gu6ndn_24">Sur Windows, deux pr&eacute;requis importants :</p><ul class="list _bullet" id="gu6ndn_25"><li class="list__item" id="gu6ndn_29"><p id="gu6ndn_31"><span class="control" id="gu6ndn_32">Windows 10/11 Pro ou Enterprise</span> est n&eacute;cessaire pour Hyper-V</p></li><li class="list__item" id="gu6ndn_30"><p id="gu6ndn_33">Si vous &ecirc;tes sur Windows Home, Multipass utilisera VirtualBox comme backend (&agrave; installer s&eacute;par&eacute;ment)</p></li></ul><p id="gu6ndn_26">T&eacute;l&eacute;chargez l'installeur <code class="code" id="gu6ndn_34">.exe</code> depuis https://multipass.run/install et lancez-le. L'assistant vous proposera d'activer Hyper-V si ce n'est pas d&eacute;j&agrave; fait (un red&eacute;marrage sera n&eacute;cessaire).</p><p id="gu6ndn_27">Apr&egrave;s installation, ouvrez PowerShell ou le terminal Windows :</p><div class="code-block" data-lang="powershell">
+# Vérifier l'installation
+multipass version
+</div></section><section class="chapter"><h4 id="installation-sur-linux" data-toc="installation-sur-linux">Installation sur Linux</h4><p id="gu6ndn_35">Sur les distributions bas&eacute;es sur Ubuntu/Debian, l'installation passe par Snap :</p><div class="code-block" data-lang="bash">
+# Installation via Snap (Ubuntu/Debian)
+sudo snap install multipass
+
+# Vérification
+multipass version
+</div><p id="gu6ndn_37">Sur les autres distributions, consultez la documentation officielle pour les instructions sp&eacute;cifiques.</p></section><section class="chapter"><h4 id="v-rification-commune-tous-les-syst-mes" data-toc="v-rification-commune-tous-les-syst-mes">V&eacute;rification commune &agrave; tous les syst&egrave;mes</h4><p id="gu6ndn_38">Quel que soit votre OS, v&eacute;rifiez que tout fonctionne avec :</p><div class="code-block" data-lang="bash">
+# Version installée
+multipass version
+
+# Lancer une VM de test
+multipass launch --name test-vm
+
+# Vérifier qu'elle tourne
+multipass list
+
+# Se connecter
+multipass shell test-vm
+
+# Supprimer la VM de test
+exit
+multipass delete test-vm
+multipass purge
+</div><p id="gu6ndn_40">Si la commande <code class="code" id="gu6ndn_41">multipass launch</code> r&eacute;ussit et que vous obtenez un shell Ubuntu, votre installation est fonctionnelle.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="gu6ndn_42">Installez Multipass sur votre machine et v&eacute;rifiez son bon fonctionnement en lan&ccedil;ant une VM de test. Notez la version install&eacute;e et le backend hyperviseur utilis&eacute;.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="gu6ndn_44">Voici les commandes &agrave; ex&eacute;cuter, adapt&eacute;es &agrave; votre syst&egrave;me :</p><p id="gu6ndn_45"><span class="control" id="gu6ndn_49">Installation</span> (choisir selon votre OS) :</p><div class="code-block" data-lang="bash">
+# macOS
+brew install --cask multipass
+
+# Linux (Ubuntu/Debian)
+sudo snap install multipass
+
+# Windows : installeur graphique depuis
+# https://multipass.run/install
+</div><p id="gu6ndn_47"><span class="control" id="gu6ndn_50">V&eacute;rification</span>:</p><div class="code-block" data-lang="bash">
+# Afficher la version
+multipass version
+# Résultat attendu : multipass 1.x.x
+
+# Vérifier le backend
+multipass get local.driver
+# Résultat attendu : qemu, hyperkit,
+# ou hyper-v selon votre OS
+
+# Lancer une VM de test
+multipass launch --name test-install
+
+# Vérifier la liste des VM
+multipass list
+# Résultat attendu : test-install Running ...
+
+# Se connecter et vérifier
+multipass shell test-install
+# Vous êtes maintenant dans la VM
+cat /etc/os-release
+# Résultat : Ubuntu ...
+exit
+
+# Nettoyage
+multipass delete test-install
+multipass purge
+</div></div></div></section></section></section><section class="chapter"><h3 id="commandes-essentielles" data-toc="commandes-essentielles">Commandes essentielles</h3><p id="gu6ndn_51">Quelles sont les commandes que vous utiliserez au quotidien avec Multipass ? Comme tout bon outil en ligne de commande, Multipass s'organise autour d'un ensemble de sous-commandes. Comparons-les au cycle de vie d'un document : vous le cr&eacute;ez, vous l'ouvrez, vous travaillez dessus, vous le fermez, et parfois vous le supprimez.</p><p id="gu6ndn_52">Voici le cycle de vie complet d'une VM Multipass :</p><svg aria-roledescription="stateDiagram" role="graphics-document document" viewBox="0 0 470.8828125 574" style="max-width: 470.8828125px;" class="statediagram" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid"><g><defs><marker orient="auto" markerUnits="userSpaceOnUse" markerHeight="14" markerWidth="20" refY="7" refX="19" id="mermaid_stateDiagram-barbEnd"><path d="M 19,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge0" d="M231.969,22L231.969,28.167C231.969,34.333,231.969,46.667,231.969,55.917C231.969,65.167,231.969,71.333,231.969,77.5C231.969,83.667,231.969,89.833,231.969,92.917L231.969,96"></path><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge1" d="M231.969,136L231.969,142.167C231.969,148.333,231.969,160.667,231.969,169.917C231.969,179.167,231.969,185.333,231.969,191.5C231.969,197.667,231.969,203.833,231.969,206.917L231.969,210"></path><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge2" d="M210.012,250L203.241,256.167C196.471,262.333,182.931,274.667,179.546,283.917C176.161,293.167,182.931,299.333,189.701,305.5C196.471,311.667,203.241,317.833,206.626,320.917L210.012,324"></path><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge3" d="M253.926,324L260.696,317.833C267.466,311.667,281.007,299.333,284.392,290.083C287.777,280.833,281.007,274.667,274.236,268.5C267.466,262.333,260.696,256.167,257.311,253.083L253.926,250"></path><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge4" d="M195.672,242.591L174.335,249.992C152.997,257.394,110.323,272.197,88.986,289.098C67.648,306,67.648,325,67.648,344C67.648,363,67.648,382,78.336,395.207C89.023,408.415,110.398,415.829,131.773,423.244C153.148,430.659,174.523,438.073,185.211,441.78L195.898,445.488"></path><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge5" d="M231.969,364L231.969,370.167C231.969,376.333,231.969,388.667,231.969,397.917C231.969,407.167,231.969,413.333,231.969,419.5C231.969,425.667,231.969,431.833,231.969,434.917L231.969,438"></path><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge6" d="M231.969,478L231.969,484.167C231.969,490.333,231.969,502.667,231.969,511.917C231.969,521.167,231.969,527.333,231.969,533.5C231.969,539.667,231.969,545.833,231.969,548.917L231.969,552"></path><path marker-end="url(#mermaid_stateDiagram-barbEnd)" style=";fill:none" class="edge-thickness-normal edge-pattern-solid transition" id="edge7" d="M268.039,445.705L289.897,438.254C311.755,430.803,355.471,415.902,377.329,398.951C399.188,382,399.188,363,399.188,344C399.188,325,399.188,306,388.277,292.781C377.367,279.562,355.547,272.124,333.727,264.686C311.906,257.248,290.086,249.81,279.176,246.092L268.266,242.373"></path></g><g class="edgeLabels"><g transform="translate(231.96875, 59)" class="edgeLabel"><g transform="translate(-60.203125, -12)" class="label"><foreignObject height="24" width="120.40625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>multipass launch</p></span></div></foreignObject></g></g><g transform="translate(231.96875, 173)" class="edgeLabel"><g transform="translate(-51.5625, -12)" class="label"><foreignObject height="24" width="103.125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>(automatique)</p></span></div></foreignObject></g></g><g transform="translate(169.390625, 287)" class="edgeLabel"><g transform="translate(-51.703125, -12)" class="label"><foreignObject height="24" width="103.40625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>multipass stop</p></span></div></foreignObject></g></g><g transform="translate(294.546875, 287)" class="edgeLabel"><g transform="translate(-53.453125, -12)" class="label"><foreignObject height="24" width="106.90625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>multipass start</p></span></div></foreignObject></g></g><g transform="translate(67.6484375, 344)" class="edgeLabel"><g transform="translate(-59.6484375, -12)" class="label"><foreignObject height="24" width="119.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>multipass delete</p></span></div></foreignObject></g></g><g transform="translate(231.96875, 401)" class="edgeLabel"><g transform="translate(-59.6484375, -12)" class="label"><foreignObject height="24" width="119.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>multipass delete</p></span></div></foreignObject></g></g><g transform="translate(231.96875, 515)" class="edgeLabel"><g transform="translate(-56.875, -12)" class="label"><foreignObject height="24" width="113.75"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>multipass purge</p></span></div></foreignObject></g></g><g transform="translate(399.1875, 344)" class="edgeLabel"><g transform="translate(-63.6953125, -12)" class="label"><foreignObject height="24" width="127.390625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>multipass recover</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(231.96875, 15)" id="state-root_start-0" class="node default"><circle height="14" width="14" r="7" class="state-start"></circle></g><g transform="translate(231.96875, 116)" id="state-Créée-1" class="node  statediagram-state"><rect height="40" width="58.09375" y="-20" x="-29.046875" ry="5" data-et="node" data-id="abc" rx="5" style="" class="basic label-container"></rect><g transform="translate(-21.046875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="42.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Créée</p></span></div></foreignObject></g></g><g transform="translate(231.96875, 230)" id="state-Running-7" class="node  statediagram-state"><rect height="40" width="72.59375" y="-20" x="-36.296875" ry="5" data-et="node" data-id="abc" rx="5" style="" class="basic label-container"></rect><g transform="translate(-28.296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="56.59375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Running</p></span></div></foreignObject></g></g><g transform="translate(231.96875, 344)" id="state-Stopped-5" class="node  statediagram-state"><rect height="40" width="74.265625" y="-20" x="-37.1328125" ry="5" data-et="node" data-id="abc" rx="5" style="" class="basic label-container"></rect><g transform="translate(-29.1328125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="58.265625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Stopped</p></span></div></foreignObject></g></g><g transform="translate(231.96875, 458)" id="state-Deleted-7" class="node  statediagram-state"><rect height="40" width="72.140625" y="-20" x="-36.0703125" ry="5" data-et="node" data-id="abc" rx="5" style="" class="basic label-container"></rect><g transform="translate(-28.0703125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="56.140625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Deleted</p></span></div></foreignObject></g></g><g transform="translate(231.96875, 559)" id="state-root_end-6" class="node default"><circle height="14" width="14" r="7" class="state-start"></circle><circle height="10" width="10" r="5" class="state-end"></circle></g></g></g></g></svg><p id="gu6ndn_54">Les commandes se r&eacute;partissent en quatre cat&eacute;gories :</p><p id="gu6ndn_55"><span class="control" id="gu6ndn_64">Cr&eacute;ation et lancement</span>:</p><div class="code-block" data-lang="bash">
+# Lancer une VM avec le nom par défaut
+multipass launch
+
+# Lancer une VM nommée
+multipass launch --name ma-vm
+
+# Lancer avec une version Ubuntu spécifique
+multipass launch 22.04 --name ma-vm-jammy
+</div><p id="gu6ndn_57"><span class="control" id="gu6ndn_65">Inspection et information</span>:</p><div class="code-block" data-lang="bash">
+# Lister toutes les VM
+multipass list
+
+# Informations détaillées sur une VM
+multipass info ma-vm
+
+# Se connecter en shell interactif
+multipass shell ma-vm
+
+# Exécuter une commande sans ouvrir de shell
+multipass exec ma-vm -- ls -la /home/ubuntu
+</div><p id="gu6ndn_59"><span class="control" id="gu6ndn_66">Arr&ecirc;t et gestion</span>:</p><div class="code-block" data-lang="bash">
+# Arrêter une VM
+multipass stop ma-vm
+
+# Redémarrer une VM
+multipass start ma-vm
+
+# Arrêter toutes les VM
+multipass stop --all
+</div><p id="gu6ndn_61"><span class="control" id="gu6ndn_67">Suppression et nettoyage</span>:</p><div class="code-block" data-lang="bash">
+# Marquer une VM pour suppression
+multipass delete ma-vm
+
+# Récupérer une VM supprimée (avant purge)
+multipass recover ma-vm
+
+# Supprimer définitivement les VM marquées
+multipass purge
+</div><aside class="prompt" data-type="note" data-title="" id="gu6ndn_63"><p>La commande `multipass delete` ne supprime pas imm&eacute;diatement la VM. Elle la marque comme &quot;deleted&quot;. Seule la commande `multipass purge` lib&egrave;re r&eacute;ellement l'espace disque. C'est un filet de s&eacute;curit&eacute; contre les suppressions accidentelles.</p></aside></section><section class="chapter"><h3 id="personnalisation-des-ressources" data-toc="personnalisation-des-ressources">Personnalisation des ressources</h3><p id="gu6ndn_68">Vous allez bient&ocirc;t cr&eacute;er des VM qui h&eacute;bergeront Docker, voire des composants Kubernetes. Les ressources par d&eacute;faut d'une VM Multipass (1 CPU, 1 Go de RAM, 5 Go de disque) risquent de ne pas suffire. Heureusement, vous pouvez personnaliser chaque VM au lancement.</p><p id="gu6ndn_69">Les param&egrave;tres de personnalisation sont les suivants :</p><div class="code-block" data-lang="bash">
+# VM avec ressources personnalisées
+multipass launch \
+  --name k8s-control \
+  --cpus 2 \
+  --memory 2G \
+  --disk 20G
+</div><p id="gu6ndn_71">Voici les param&egrave;tres disponibles et leurs valeurs recommand&eacute;es pour notre formation :</p><div class="table-wrapper"><table class="wide" id="gu6ndn_72"><thead><tr class="ijRowHead" id="gu6ndn_78"><th id="gu6ndn_83"><p>Param&egrave;tre</p></th><th id="gu6ndn_84"><p>D&eacute;faut</p></th><th id="gu6ndn_85"><p>Recommand&eacute; (Swarm)</p></th><th id="gu6ndn_86"><p>Recommand&eacute; (K8s)</p></th></tr></thead><tbody><tr id="gu6ndn_79"><td id="gu6ndn_87"><p><code class="code" id="gu6ndn_91">--cpus</code></p></td><td id="gu6ndn_88"><p>1</p></td><td id="gu6ndn_89"><p>1-2</p></td><td id="gu6ndn_90"><p>2</p></td></tr><tr id="gu6ndn_80"><td id="gu6ndn_92"><p><code class="code" id="gu6ndn_96">--memory</code></p></td><td id="gu6ndn_93"><p>1G</p></td><td id="gu6ndn_94"><p>1G-2G</p></td><td id="gu6ndn_95"><p>2G</p></td></tr><tr id="gu6ndn_81"><td id="gu6ndn_97"><p><code class="code" id="gu6ndn_101">--disk</code></p></td><td id="gu6ndn_98"><p>5G</p></td><td id="gu6ndn_99"><p>10G</p></td><td id="gu6ndn_100"><p>20G</p></td></tr><tr id="gu6ndn_82"><td id="gu6ndn_102"><p><code class="code" id="gu6ndn_106">--name</code></p></td><td id="gu6ndn_103"><p>al&eacute;atoire</p></td><td id="gu6ndn_104"><p>nomm&eacute;</p></td><td id="gu6ndn_105"><p>nomm&eacute;</p></td></tr></tbody></table></div><aside class="prompt" data-type="warning" data-title="" id="gu6ndn_73"><p>Les ressources sont allou&eacute;es &agrave; la cr&eacute;ation et ne peuvent pas &ecirc;tre modifi&eacute;es ensuite (sauf en recr&eacute;ant la VM). Pr&eacute;voyez suffisamment d&egrave;s le d&eacute;part, en gardant &agrave; l'esprit que vous aurez 3 VM simultan&eacute;es.</p></aside><p id="gu6ndn_74">Pour v&eacute;rifier les ressources de votre machine h&ocirc;te et calculer ce que vous pouvez allouer :</p><div class="code-block" data-lang="bash">
+# Voir les ressources d'une VM existante
+multipass info k8s-control
+</div><p id="gu6ndn_76">Le r&eacute;sultat affiche entre autres :</p><div class="code-block" data-lang="none">
+Name:           k8s-control
+State:          Running
+IPv4:           192.168.64.2
+Release:        Ubuntu 24.04 LTS
+Image hash:     ...
+CPU(s):         2
+Load:           0.08 0.03 0.01
+Disk usage:     1.5G out of 19.2G
+Memory usage:   256.7M out of 1.9G
+Mounts:         --
+</div></section><section class="chapter"><h3 id="transfert-de-fichiers" data-toc="transfert-de-fichiers">Transfert de fichiers</h3><p id="gu6ndn_107">Comment &eacute;changer des fichiers entre votre machine h&ocirc;te et une VM ? C'est une question pratique essentielle : vous r&eacute;digerez souvent des fichiers de configuration sur votre poste avant de les envoyer dans la VM.</p><p id="gu6ndn_108">Multipass propose la commande <code class="code" id="gu6ndn_113">transfer</code> qui fonctionne dans les deux sens :</p><div class="code-block" data-lang="bash">
+# Copier un fichier de l'hôte vers la VM
+multipass transfer mon-fichier.txt ma-vm:/home/ubuntu/
+
+# Copier un fichier de la VM vers l'hôte
+multipass transfer ma-vm:/home/ubuntu/resultat.log ./
+
+# Copier plusieurs fichiers
+multipass transfer f1.txt f2.txt ma-vm:/home/ubuntu/
+</div><p id="gu6ndn_110">La syntaxe utilise le format <code class="code" id="gu6ndn_114">nom-vm:chemin</code> pour d&eacute;signer un fichier dans une VM, exactement comme <code class="code" id="gu6ndn_115">scp</code> pour le transfert SSH.</p><section class="chapter"><h4 id="exemple-transfert" data-toc="exemple-transfert">Exemple pratique</h4><p id="gu6ndn_116">Cr&eacute;ons un fichier de configuration sur l'h&ocirc;te et envoyons-le dans une VM :</p><div class="code-block" data-lang="bash">
+# Sur l'hôte : créer un fichier de config
+echo &quot;server_port=8080&quot; &gt; app.conf
+
+# Transférer vers la VM
+multipass transfer app.conf ma-vm:/home/ubuntu/
+
+# Vérifier dans la VM
+multipass exec ma-vm -- cat /home/ubuntu/app.conf
+# Résultat : server_port=8080
+</div></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="gu6ndn_118">R&eacute;alisez les op&eacute;rations suivantes :</p><ol class="list _decimal" id="gu6ndn_119" type="1"><li class="list__item" id="gu6ndn_121"><p id="gu6ndn_127">Cr&eacute;ez une VM nomm&eacute;e <code class="code" id="gu6ndn_128">web-server</code> avec 2 CPU, 2 Go de RAM et 15 Go de disque</p></li><li class="list__item" id="gu6ndn_122"><p id="gu6ndn_129">Affichez ses informations d&eacute;taill&eacute;es et notez son adresse IP</p></li><li class="list__item" id="gu6ndn_123"><p id="gu6ndn_130">Cr&eacute;ez un fichier <code class="code" id="gu6ndn_131">index.html</code> sur votre h&ocirc;te avec le contenu <code class="code" id="gu6ndn_132">&lt;h1&gt;Bonjour Multipass&lt;/h1&gt;</code></p></li><li class="list__item" id="gu6ndn_124"><p id="gu6ndn_133">Transf&eacute;rez ce fichier dans la VM</p></li><li class="list__item" id="gu6ndn_125"><p id="gu6ndn_134">V&eacute;rifiez le contenu du fichier depuis la VM</p></li><li class="list__item" id="gu6ndn_126"><p id="gu6ndn_135">Supprimez la VM et purgez</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><p id="gu6ndn_136">Voici la s&eacute;quence compl&egrave;te de commandes :</p><div class="code-block" data-lang="bash">
+# 1. Création de la VM personnalisée
+multipass launch \
+  --name web-server \
+  --cpus 2 \
+  --memory 2G \
+  --disk 15G
+
+# 2. Informations détaillées
+multipass info web-server
+# Notez l'adresse IPv4 affichée
+# (ex: 192.168.64.3)
+
+# 3. Création du fichier HTML sur l'hôte
+echo '&lt;h1&gt;Bonjour Multipass&lt;/h1&gt;' &gt; index.html
+
+# 4. Transfert vers la VM
+multipass transfer index.html \
+  web-server:/home/ubuntu/
+
+# 5. Vérification dans la VM
+multipass exec web-server -- \
+  cat /home/ubuntu/index.html
+# Résultat : &lt;h1&gt;Bonjour Multipass&lt;/h1&gt;
+
+# 6. Nettoyage
+multipass delete web-server
+multipass purge
+</div><p id="gu6ndn_138"><span class="control" id="gu6ndn_140">Points d'attention</span>:</p><ul class="list _bullet" id="gu6ndn_139"><li class="list__item" id="gu6ndn_141"><p id="gu6ndn_144">L'adresse IP est attribu&eacute;e automatiquement par Multipass. Elle change &agrave; chaque cr&eacute;ation de VM.</p></li><li class="list__item" id="gu6ndn_142"><p id="gu6ndn_145">Le fichier est transf&eacute;r&eacute; dans le r&eacute;pertoire <code class="code" id="gu6ndn_146">/home/ubuntu/</code> par d&eacute;faut, car c'est le home de l'utilisateur <code class="code" id="gu6ndn_147">ubuntu</code>.</p></li><li class="list__item" id="gu6ndn_143"><p id="gu6ndn_148">La commande <code class="code" id="gu6ndn_149">purge</code> est indispensable pour lib&eacute;rer l'espace disque. Sans elle, la VM reste en &eacute;tat &quot;Deleted&quot;.</p></li></ul></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="gu6ndn_150">Vous devez pr&eacute;parer un mini-environnement de trois machines pour un coll&egrave;gue qui va tester une application web. Cr&eacute;ez trois VM avec les sp&eacute;cifications suivantes :</p><ul class="list _bullet" id="gu6ndn_151"><li class="list__item" id="gu6ndn_156"><p id="gu6ndn_159"><code class="code" id="gu6ndn_160">lb</code> (load balancer) : 1 CPU, 512 Mo de RAM, 5 Go de disque</p></li><li class="list__item" id="gu6ndn_157"><p id="gu6ndn_161"><code class="code" id="gu6ndn_162">app-1</code> (serveur applicatif) : 2 CPU, 1 Go de RAM, 10 Go de disque</p></li><li class="list__item" id="gu6ndn_158"><p id="gu6ndn_163"><code class="code" id="gu6ndn_164">app-2</code> (serveur applicatif) : 2 CPU, 1 Go de RAM, 10 Go de disque</p></li></ul><p id="gu6ndn_152">Pour chaque VM, affichez ses informations et notez son adresse IP dans un fichier <code class="code" id="gu6ndn_165">inventaire.txt</code> sur votre h&ocirc;te au format :</p><div class="code-block" data-lang="none">
+lb: 192.168.x.x
+app-1: 192.168.x.x
+app-2: 192.168.x.x
+</div><p id="gu6ndn_154">Enfin, arr&ecirc;tez toutes les VM, puis supprimez-les proprement.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# Création des trois VM
+multipass launch \
+  --name lb \
+  --cpus 1 \
+  --memory 512M \
+  --disk 5G
+
+multipass launch \
+  --name app-1 \
+  --cpus 2 \
+  --memory 1G \
+  --disk 10G
+
+multipass launch \
+  --name app-2 \
+  --cpus 2 \
+  --memory 1G \
+  --disk 10G
+
+# Vérification de l'état
+multipass list
+# Les 3 VM doivent apparaître en Running
+
+# Récupération des adresses IP
+multipass info lb | grep IPv4
+multipass info app-1 | grep IPv4
+multipass info app-2 | grep IPv4
+
+# Création de l'inventaire (exemple)
+cat &lt;&lt;EOF &gt; inventaire.txt
+lb: $(multipass info lb \
+  | grep IPv4 | awk '{print $2}')
+app-1: $(multipass info app-1 \
+  | grep IPv4 | awk '{print $2}')
+app-2: $(multipass info app-2 \
+  | grep IPv4 | awk '{print $2}')
+EOF
+
+# Vérification
+cat inventaire.txt
+
+# Arrêt de toutes les VM
+multipass stop --all
+
+# Vérification de l'arrêt
+multipass list
+# Les 3 VM doivent être en Stopped
+
+# Suppression et purge
+multipass delete --all
+multipass purge
+
+# Vérification finale
+multipass list
+# Aucune VM ne doit apparaître
+</div><p id="gu6ndn_167"><span class="control" id="gu6ndn_168">Astuce</span>: la commande <code class="code" id="gu6ndn_169">cat &lt;&lt;EOF</code> combin&eacute;e avec la substitution de commande <code class="code" id="gu6ndn_170">$(...)</code> permet de construire automatiquement l'inventaire sans copier-coller manuellement les adresses IP. Ce type d'automatisation est une comp&eacute;tence pr&eacute;cieuse en administration syst&egrave;me.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="gu6ndn_171">Vous ma&icirc;trisez d&eacute;sormais les op&eacute;rations fondamentales de Multipass : installation, cr&eacute;ation de VM personnalis&eacute;es, inspection, transfert de fichiers et nettoyage. Ces commandes deviendront vos r&eacute;flexes quotidiens tout au long de la formation. Dans la partie suivante, vous allez d&eacute;couvrir cloud-init, un m&eacute;canisme d'automatisation qui transforme la cr&eacute;ation de VM en une op&eacute;ration enti&egrave;rement reproductible &mdash; un pas d&eacute;cisif vers l'infrastructure as code.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02-01.html" class="navigation-links__prev">Pr&eacute;sentation de Multipass</a><a href="module-02-03.html" class="navigation-links__next">Cloud-init et automatisation</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

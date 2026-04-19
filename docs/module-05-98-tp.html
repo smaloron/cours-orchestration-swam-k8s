@@ -1,0 +1,347 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.004819"><title>TP : d&eacute;ploiement s&eacute;curis&eacute; d'une application micro-services sur Swarm | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-conception-de-l-architecture-r-seau","level":0,"title":"Étape 1 : conception de l\u0027architecture réseau","anchor":"#tape-1-conception-de-l-architecture-r-seau"},{"id":"tape-2-mise-en-place-du-stockage-nfs","level":0,"title":"Étape 2 : mise en place du stockage NFS","anchor":"#tape-2-mise-en-place-du-stockage-nfs"},{"id":"tape-3-cr-ation-des-secrets-et-configs","level":0,"title":"Étape 3 : création des secrets et configs","anchor":"#tape-3-cr-ation-des-secrets-et-configs"},{"id":"tape-4-r-daction-du-fichier-compose-et-d-ploiement","level":0,"title":"Étape 4 : rédaction du fichier Compose et déploiement","anchor":"#tape-4-r-daction-du-fichier-compose-et-d-ploiement"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : d&eacute;ploiement s&eacute;curis&eacute; d'une application micro-services sur Swarm | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-05-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : d&eacute;ploiement s&eacute;curis&eacute; d'une application micro-services sur Swarm | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-05-98-tp.html#webpage",
+    "url": "writerside-documentation/module-05-98-tp.html",
+    "name": "TP : d&eacute;ploiement s&eacute;curis&eacute; d'une application micro-services sur Swarm | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-05-98-TP" data-main-title="TP : déploiement sécurisé d'une application micro-services sur Swarm" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-05-00.md|Docker Swarm : réseau, volumes et sécurité"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-05-98-TP" id="module-05-98-TP.md">TP : déploiement sécurisé d'une application micro-services sur Swarm</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-3vj9ls_13">Vous &ecirc;tes d&eacute;veloppeur dans une startup qui lance une application de gestion de t&acirc;ches collaboratives. L'application est compos&eacute;e de quatre micro-services : un frontend Nginx servant l'interface utilisateur, une API backend, une base de donn&eacute;es PostgreSQL et un cache Redis. Votre responsable technique vous demande de d&eacute;ployer cette application sur le cluster Swarm existant (1 manager + 2 workers) en respectant les bonnes pratiques de production : r&eacute;seau segment&eacute;, donn&eacute;es persistantes, secrets prot&eacute;g&eacute;s et configuration externalis&eacute;e.</p><p id="-3vj9ls_14">Jusqu'ici, l'&eacute;quipe d&eacute;ployait l'application avec des mots de passe en clair dans les fichiers Compose et des volumes locaux. Apr&egrave;s une revue de s&eacute;curit&eacute;, il est temps de passer &agrave; une architecture robuste. Ce TP reprend l'ensemble des comp&eacute;tences acquises dans ce module : r&eacute;seaux overlay, routage mesh, volumes NFS, secrets et configs.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-3vj9ls_15"><li class="list__item" id="-3vj9ls_16"><p id="-3vj9ls_21">Concevoir et impl&eacute;menter une architecture r&eacute;seau overlay segment&eacute;e pour une application micro-services</p></li><li class="list__item" id="-3vj9ls_17"><p id="-3vj9ls_22">Configurer un stockage NFS partag&eacute; pour les services stateful</p></li><li class="list__item" id="-3vj9ls_18"><p id="-3vj9ls_23">Prot&eacute;ger toutes les donn&eacute;es sensibles avec des secrets Docker</p></li><li class="list__item" id="-3vj9ls_19"><p id="-3vj9ls_24">Externaliser la configuration applicative avec les configs Docker</p></li><li class="list__item" id="-3vj9ls_20"><p id="-3vj9ls_25">D&eacute;ployer et valider la stack compl&egrave;te avec un fichier Compose</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-3vj9ls_26">2 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-3vj9ls_27"><li class="list__item" id="-3vj9ls_28"><p id="-3vj9ls_32">Cluster Swarm op&eacute;rationnel : 1 manager (<code class="code" id="-3vj9ls_33">manager1</code>) + 2 workers (<code class="code" id="-3vj9ls_34">worker-1</code>, <code class="code" id="-3vj9ls_35">worker-2</code>) sur Multipass</p></li><li class="list__item" id="-3vj9ls_29"><p id="-3vj9ls_36">Docker install&eacute; et fonctionnel sur les 3 n&oelig;uds</p></li><li class="list__item" id="-3vj9ls_30"><p id="-3vj9ls_37">Acc&egrave;s SSH &agrave; toutes les VM</p></li><li class="list__item" id="-3vj9ls_31"><p id="-3vj9ls_38">Connaissance des commandes Swarm de base (modules 3 et 4)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-conception-de-l-architecture-r-seau" data-toc="tape-1-conception-de-l-architecture-r-seau">&Eacute;tape 1 : conception de l'architecture r&eacute;seau</h2><section class="chapter"><h3 id="1-1-analyse-des-flux-de-communication" data-toc="1-1-analyse-des-flux-de-communication">1.1 Analyse des flux de communication</h3><p id="-3vj9ls_42">Avant de cr&eacute;er les r&eacute;seaux, identifiez les flux de communication n&eacute;cessaires entre les services :</p><ul class="list _bullet" id="-3vj9ls_43"><li class="list__item" id="-3vj9ls_45"><p id="-3vj9ls_50">Le <span class="control" id="-3vj9ls_51">frontend</span> (Nginx) doit pouvoir joindre l' <span class="control" id="-3vj9ls_52">API</span></p></li><li class="list__item" id="-3vj9ls_46"><p id="-3vj9ls_53">L' <span class="control" id="-3vj9ls_54">API</span> doit pouvoir joindre <span class="control" id="-3vj9ls_55">PostgreSQL</span> et <span class="control" id="-3vj9ls_56">Redis</span></p></li><li class="list__item" id="-3vj9ls_47"><p id="-3vj9ls_57">Le <span class="control" id="-3vj9ls_58">frontend</span> ne doit <span class="control" id="-3vj9ls_59">pas</span> pouvoir joindre directement PostgreSQL ou Redis</p></li><li class="list__item" id="-3vj9ls_48"><p id="-3vj9ls_60">Le <span class="control" id="-3vj9ls_61">frontend</span> doit &ecirc;tre accessible depuis l'ext&eacute;rieur sur le port 80</p></li><li class="list__item" id="-3vj9ls_49"><p id="-3vj9ls_62">L' <span class="control" id="-3vj9ls_63">API</span> doit &ecirc;tre accessible depuis l'ext&eacute;rieur sur le port 8080 (pour le d&eacute;veloppement)</p></li></ul><p id="-3vj9ls_44">Dessinez sur papier (ou dans un fichier texte) le sch&eacute;ma des r&eacute;seaux overlay n&eacute;cessaires, en indiquant quels services sont connect&eacute;s &agrave; quels r&eacute;seaux.</p></section><section class="chapter"><h3 id="1-2-cr-ation-des-r-seaux-overlay" data-toc="1-2-cr-ation-des-r-seaux-overlay">1.2 Cr&eacute;ation des r&eacute;seaux overlay</h3><p id="-3vj9ls_64">Cr&eacute;ez les r&eacute;seaux overlay suivants sur le manager :</p><ul class="list _bullet" id="-3vj9ls_65"><li class="list__item" id="-3vj9ls_67"><p id="-3vj9ls_69"><code class="code" id="-3vj9ls_70">task-frontend</code>: r&eacute;seau pour la communication frontend &harr; API</p></li><li class="list__item" id="-3vj9ls_68"><p id="-3vj9ls_71"><code class="code" id="-3vj9ls_72">task-backend</code>: r&eacute;seau chiffr&eacute; pour la communication API &harr; PostgreSQL &harr; Redis</p></li></ul><p id="-3vj9ls_66">V&eacute;rifiez la cr&eacute;ation avec <code class="code" id="-3vj9ls_73">docker network ls</code>.</p></section><section class="chapter"><h3 id="1-3-labellisation-des-n-uds" data-toc="1-3-labellisation-des-n-uds">1.3 Labellisation des n&oelig;uds</h3><p id="-3vj9ls_74">Pr&eacute;parez les n&oelig;uds pour les contraintes de placement :</p><ul class="list _bullet" id="-3vj9ls_75"><li class="list__item" id="-3vj9ls_76"><p id="-3vj9ls_78">Labellisez <code class="code" id="-3vj9ls_79">worker-1</code> avec <code class="code" id="-3vj9ls_80">role=app</code> (pour les services applicatifs)</p></li><li class="list__item" id="-3vj9ls_77"><p id="-3vj9ls_81">Labellisez <code class="code" id="-3vj9ls_82">worker-2</code> avec <code class="code" id="-3vj9ls_83">role=data</code> (pour les services de donn&eacute;es)</p></li></ul></section></section><section class="chapter"><h2 id="tape-2-mise-en-place-du-stockage-nfs" data-toc="tape-2-mise-en-place-du-stockage-nfs">&Eacute;tape 2 : mise en place du stockage NFS</h2><section class="chapter"><h3 id="2-1-configuration-du-serveur-nfs" data-toc="2-1-configuration-du-serveur-nfs">2.1 Configuration du serveur NFS</h3><p id="-3vj9ls_87">Sur <code class="code" id="-3vj9ls_90">manager1</code>, installez et configurez le serveur NFS avec deux partages :</p><ul class="list _bullet" id="-3vj9ls_88"><li class="list__item" id="-3vj9ls_91"><p id="-3vj9ls_93"><code class="code" id="-3vj9ls_94">/srv/nfs/taskapp-db</code>: pour les donn&eacute;es PostgreSQL</p></li><li class="list__item" id="-3vj9ls_92"><p id="-3vj9ls_95"><code class="code" id="-3vj9ls_96">/srv/nfs/taskapp-redis</code>: pour les donn&eacute;es Redis</p></li></ul><p id="-3vj9ls_89">Assurez-vous que les exports sont configur&eacute;s pour autoriser l'acc&egrave;s depuis tous les n&oelig;uds du cluster.</p></section><section class="chapter"><h3 id="2-2-configuration-des-clients-nfs" data-toc="2-2-configuration-des-clients-nfs">2.2 Configuration des clients NFS</h3><p id="-3vj9ls_97">Sur <code class="code" id="-3vj9ls_98">worker-1</code> et <code class="code" id="-3vj9ls_99">worker-2</code>, installez le client NFS (<code class="code" id="-3vj9ls_100">nfs-common</code>).</p></section><section class="chapter"><h3 id="2-3-test-de-connectivit-nfs" data-toc="2-3-test-de-connectivit-nfs">2.3 Test de connectivit&eacute; NFS</h3><p id="-3vj9ls_101">Depuis chaque worker, v&eacute;rifiez que le partage NFS est accessible :</p><div class="code-block" data-lang="bash">
+# Tester le montage (remplacer IP)
+sudo mount -t nfs &lt;IP-MANAGER&gt;:/srv/nfs/taskapp-db \
+  /mnt
+ls /mnt
+sudo umount /mnt
+</div></section></section><section class="chapter"><h2 id="tape-3-cr-ation-des-secrets-et-configs" data-toc="tape-3-cr-ation-des-secrets-et-configs">&Eacute;tape 3 : cr&eacute;ation des secrets et configs</h2><section class="chapter"><h3 id="3-1-secrets" data-toc="3-1-secrets">3.1 Secrets</h3><p id="-3vj9ls_105">Cr&eacute;ez les secrets suivants (inventez des valeurs r&eacute;alistes et s&eacute;curis&eacute;es) :</p><ul class="list _bullet" id="-3vj9ls_106"><li class="list__item" id="-3vj9ls_108"><p id="-3vj9ls_112"><code class="code" id="-3vj9ls_113">taskapp_pg_user</code>: nom d'utilisateur PostgreSQL</p></li><li class="list__item" id="-3vj9ls_109"><p id="-3vj9ls_114"><code class="code" id="-3vj9ls_115">taskapp_pg_password</code>: mot de passe PostgreSQL</p></li><li class="list__item" id="-3vj9ls_110"><p id="-3vj9ls_116"><code class="code" id="-3vj9ls_117">taskapp_redis_password</code>: mot de passe Redis</p></li><li class="list__item" id="-3vj9ls_111"><p id="-3vj9ls_118"><code class="code" id="-3vj9ls_119">taskapp_jwt_secret</code>: cl&eacute; secr&egrave;te pour les tokens JWT de l'API</p></li></ul><p id="-3vj9ls_107">Utilisez exclusivement la m&eacute;thode <code class="code" id="-3vj9ls_120">stdin</code> (pas de fichiers temporaires).</p></section><section class="chapter"><h3 id="3-2-configs" data-toc="3-2-configs">3.2 Configs</h3><p id="-3vj9ls_121">Cr&eacute;ez les configs suivantes :</p><p id="-3vj9ls_122"><span class="control" id="-3vj9ls_127">Config Nginx</span> (<code class="code" id="-3vj9ls_128">taskapp_nginx_conf</code>) : un fichier de configuration Nginx qui :</p><ul class="list _bullet" id="-3vj9ls_123"><li class="list__item" id="-3vj9ls_129"><p id="-3vj9ls_132">Sert le contenu statique sur <code class="code" id="-3vj9ls_133">/</code></p></li><li class="list__item" id="-3vj9ls_130"><p id="-3vj9ls_134">Proxy les requ&ecirc;tes <code class="code" id="-3vj9ls_135">/api/</code> vers le service <code class="code" id="-3vj9ls_136">api</code> sur le port 8080</p></li><li class="list__item" id="-3vj9ls_131"><p id="-3vj9ls_137">Expose un endpoint <code class="code" id="-3vj9ls_138">/health</code> renvoyant un code 200</p></li></ul><p id="-3vj9ls_124"><span class="control" id="-3vj9ls_139">Config API</span> (<code class="code" id="-3vj9ls_140">taskapp_api_conf</code>) : un fichier JSON contenant :</p><ul class="list _bullet" id="-3vj9ls_125"><li class="list__item" id="-3vj9ls_141"><p id="-3vj9ls_145">L'h&ocirc;te et le port de PostgreSQL</p></li><li class="list__item" id="-3vj9ls_142"><p id="-3vj9ls_146">L'h&ocirc;te et le port de Redis</p></li><li class="list__item" id="-3vj9ls_143"><p id="-3vj9ls_147">Le nom de la base de donn&eacute;es</p></li><li class="list__item" id="-3vj9ls_144"><p id="-3vj9ls_148">Le port d'&eacute;coute de l'API</p></li></ul><aside class="prompt" data-type="tip" data-title="" id="-3vj9ls_126"><p id="-3vj9ls_149"><span class="control" id="-3vj9ls_150">Rappel</span>: les configs contiennent les param&egrave;tres non sensibles. Les credentials (user, password, JWT) sont dans les secrets.</p></aside></section></section><section class="chapter"><h2 id="tape-4-r-daction-du-fichier-compose-et-d-ploiement" data-toc="tape-4-r-daction-du-fichier-compose-et-d-ploiement">&Eacute;tape 4 : r&eacute;daction du fichier Compose et d&eacute;ploiement</h2><section class="chapter"><h3 id="4-1-r-daction-du-fichier-compose" data-toc="4-1-r-daction-du-fichier-compose">4.1 R&eacute;daction du fichier Compose</h3><p id="-3vj9ls_154">R&eacute;digez un fichier <code class="code" id="-3vj9ls_164">docker-compose-taskapp.yml</code> qui d&eacute;ploie les quatre services avec les contraintes suivantes :</p><p id="-3vj9ls_155"><span class="control" id="-3vj9ls_165">Service <code class="code" id="-3vj9ls_166">web</code></span> (frontend) :</p><ul class="list _bullet" id="-3vj9ls_156"><li class="list__item" id="-3vj9ls_167"><p id="-3vj9ls_172">Image : <code class="code" id="-3vj9ls_173">nginx:alpine</code></p></li><li class="list__item" id="-3vj9ls_168"><p id="-3vj9ls_174">R&eacute;seaux : <code class="code" id="-3vj9ls_175">task-frontend</code></p></li><li class="list__item" id="-3vj9ls_169"><p id="-3vj9ls_176">Port : 80 (mode ingress)</p></li><li class="list__item" id="-3vj9ls_170"><p id="-3vj9ls_177">Config : <code class="code" id="-3vj9ls_178">taskapp_nginx_conf</code> mont&eacute;e sur <code class="code" id="-3vj9ls_179">/etc/nginx/conf.d/default.conf</code></p></li><li class="list__item" id="-3vj9ls_171"><p id="-3vj9ls_180">R&eacute;plicas : 2</p></li></ul><p id="-3vj9ls_157"><span class="control" id="-3vj9ls_181">Service <code class="code" id="-3vj9ls_182">api</code></span> (backend) :</p><ul class="list _bullet" id="-3vj9ls_158"><li class="list__item" id="-3vj9ls_183"><p id="-3vj9ls_191">Image : <code class="code" id="-3vj9ls_192">httpd:alpine</code> (simulation de l'API)</p></li><li class="list__item" id="-3vj9ls_184"><p id="-3vj9ls_193">R&eacute;seaux : <code class="code" id="-3vj9ls_194">task-frontend</code> et <code class="code" id="-3vj9ls_195">task-backend</code></p></li><li class="list__item" id="-3vj9ls_185"><p id="-3vj9ls_196">Port : 8080 (mode ingress)</p></li><li class="list__item" id="-3vj9ls_186"><p id="-3vj9ls_197">Secrets : <code class="code" id="-3vj9ls_198">taskapp_pg_user</code>, <code class="code" id="-3vj9ls_199">taskapp_pg_password</code>, <code class="code" id="-3vj9ls_200">taskapp_redis_password</code>, <code class="code" id="-3vj9ls_201">taskapp_jwt_secret</code></p></li><li class="list__item" id="-3vj9ls_187"><p id="-3vj9ls_202">Config : <code class="code" id="-3vj9ls_203">taskapp_api_conf</code> mont&eacute;e sur <code class="code" id="-3vj9ls_204">/app/config.json</code></p></li><li class="list__item" id="-3vj9ls_188"><p id="-3vj9ls_205">R&eacute;plicas : 3</p></li><li class="list__item" id="-3vj9ls_189"><p id="-3vj9ls_206">Contrainte : <code class="code" id="-3vj9ls_207">node.labels.role == app</code></p></li><li class="list__item" id="-3vj9ls_190"><p id="-3vj9ls_208">Rolling update : parall&eacute;lisme 1, d&eacute;lai 15s</p></li></ul><p id="-3vj9ls_159"><span class="control" id="-3vj9ls_209">Service <code class="code" id="-3vj9ls_210">postgres</code></span>:</p><ul class="list _bullet" id="-3vj9ls_160"><li class="list__item" id="-3vj9ls_211"><p id="-3vj9ls_217">Image : <code class="code" id="-3vj9ls_218">postgres:16-alpine</code></p></li><li class="list__item" id="-3vj9ls_212"><p id="-3vj9ls_219">R&eacute;seau : <code class="code" id="-3vj9ls_220">task-backend</code></p></li><li class="list__item" id="-3vj9ls_213"><p id="-3vj9ls_221">Secrets : <code class="code" id="-3vj9ls_222">taskapp_pg_user</code>, <code class="code" id="-3vj9ls_223">taskapp_pg_password</code> (utiliser la convention <code class="code" id="-3vj9ls_224">_FILE</code>)</p></li><li class="list__item" id="-3vj9ls_214"><p id="-3vj9ls_225">Volume NFS : donn&eacute;es persistantes</p></li><li class="list__item" id="-3vj9ls_215"><p id="-3vj9ls_226">R&eacute;plica : 1</p></li><li class="list__item" id="-3vj9ls_216"><p id="-3vj9ls_227">Contrainte : <code class="code" id="-3vj9ls_228">node.labels.role == data</code></p></li></ul><p id="-3vj9ls_161"><span class="control" id="-3vj9ls_229">Service <code class="code" id="-3vj9ls_230">redis</code></span>:</p><ul class="list _bullet" id="-3vj9ls_162"><li class="list__item" id="-3vj9ls_231"><p id="-3vj9ls_237">Image : <code class="code" id="-3vj9ls_238">redis:7-alpine</code></p></li><li class="list__item" id="-3vj9ls_232"><p id="-3vj9ls_239">R&eacute;seau : <code class="code" id="-3vj9ls_240">task-backend</code></p></li><li class="list__item" id="-3vj9ls_233"><p id="-3vj9ls_241">Secret : <code class="code" id="-3vj9ls_242">taskapp_redis_password</code></p></li><li class="list__item" id="-3vj9ls_234"><p id="-3vj9ls_243">Volume NFS : donn&eacute;es persistantes avec <code class="code" id="-3vj9ls_244">--appendonly yes</code></p></li><li class="list__item" id="-3vj9ls_235"><p id="-3vj9ls_245">R&eacute;plica : 1</p></li><li class="list__item" id="-3vj9ls_236"><p id="-3vj9ls_246">Contrainte : <code class="code" id="-3vj9ls_247">node.labels.role == data</code></p></li></ul><p id="-3vj9ls_163">D&eacute;clarez les r&eacute;seaux comme <code class="code" id="-3vj9ls_248">external: true</code> et les secrets comme <code class="code" id="-3vj9ls_249">external: true</code>.</p></section><section class="chapter"><h3 id="4-2-d-ploiement" data-toc="4-2-d-ploiement">4.2 D&eacute;ploiement</h3><p id="-3vj9ls_250">D&eacute;ployez la stack avec le nom <code class="code" id="-3vj9ls_251">taskapp</code> et v&eacute;rifiez que tous les services d&eacute;marrent correctement.</p></section><section class="chapter"><h3 id="4-3-validations" data-toc="4-3-validations">4.3 Validations</h3><p id="-3vj9ls_252">Effectuez les v&eacute;rifications suivantes et notez les r&eacute;sultats :</p><ol class="list _decimal" id="-3vj9ls_253" type="1"><li class="list__item" id="-3vj9ls_254"><p id="-3vj9ls_261"><code class="code" id="-3vj9ls_262">docker stack services taskapp</code>: tous les services ont le bon nombre de r&eacute;plicas</p></li><li class="list__item" id="-3vj9ls_255"><p id="-3vj9ls_263">Acc&egrave;s au frontend via <code class="code" id="-3vj9ls_264">curl http://&lt;IP-noeud&gt;:80</code> depuis n'importe quel n&oelig;ud</p></li><li class="list__item" id="-3vj9ls_256"><p id="-3vj9ls_265">Acc&egrave;s &agrave; l'API via <code class="code" id="-3vj9ls_266">curl http://&lt;IP-noeud&gt;:8080</code> depuis n'importe quel n&oelig;ud</p></li><li class="list__item" id="-3vj9ls_257"><p id="-3vj9ls_267">R&eacute;solution DNS : depuis un conteneur <code class="code" id="-3vj9ls_268">web</code>, v&eacute;rifier que <code class="code" id="-3vj9ls_269">nslookup api</code> fonctionne</p></li><li class="list__item" id="-3vj9ls_258"><p id="-3vj9ls_270">Isolation : depuis un conteneur <code class="code" id="-3vj9ls_271">web</code>, v&eacute;rifier que <code class="code" id="-3vj9ls_272">nslookup postgres</code> &eacute;choue</p></li><li class="list__item" id="-3vj9ls_259"><p id="-3vj9ls_273">Secrets : depuis un conteneur <code class="code" id="-3vj9ls_274">api</code>, v&eacute;rifier que <code class="code" id="-3vj9ls_275">/run/secrets/taskapp_pg_password</code> est accessible</p></li><li class="list__item" id="-3vj9ls_260"><p id="-3vj9ls_276">Persistance : ins&eacute;rer des donn&eacute;es dans PostgreSQL, forcer le red&eacute;ploiement avec <code class="code" id="-3vj9ls_277">docker service update --force</code>, v&eacute;rifier que les donn&eacute;es sont toujours l&agrave;</p></li></ol></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-architecture-r-seau" data-toc="tape-1-architecture-r-seau">&Eacute;tape 1 : architecture r&eacute;seau</h3><p id="-3vj9ls_283">Sch&eacute;ma de l'architecture :</p><div class="code-block" data-lang="none">
+                   Port 80        Port 8080
+                     │               │
+┌────────────────────┼───────────────┼──────────┐
+│            task-frontend (overlay)            │
+│  ┌──────────┐              ┌──────────┐       │
+│  │   web    │◄────DNS─────▶│   api    │       │
+│  │ (nginx)  │              │ (httpd)  │       │
+│  │ 2 repli. │              │ 3 repli. │       │
+│  └──────────┘              └─────┬────┘       │
+└──────────────────────────────────┼────────────┘
+                                   │
+┌──────────────────────────────────┼────────────┐
+│       task-backend (overlay, chiffré)         │
+│                            ┌─────┴────┐       │
+│                            │   api    │       │
+│                            └──┬────┬──┘       │
+│                     DNS       │    │  DNS     │
+│                  ┌────────────┘    └───────┐  │
+│            ┌─────┴──────┐          ┌───────┴┐ │
+│            │  postgres  │          │ redis  │ │
+│            │  (NFS vol) │          │(NFS v.)│ │
+│            └────────────┘          └────────┘ │
+└───────────────────────────────────────────────┘
+</div><p id="-3vj9ls_285">Commandes :</p><div class="code-block" data-lang="bash">
+# Réseaux overlay
+docker network create --driver overlay \
+  task-frontend
+docker network create --driver overlay \
+  --opt encrypted task-backend
+
+# Labels
+docker node update --label-add role=app worker-1
+docker node update --label-add role=data worker-2
+
+# Vérification
+docker network ls | grep task
+docker node inspect worker-1 \
+  --format '{{.Spec.Labels}}'
+docker node inspect worker-2 \
+  --format '{{.Spec.Labels}}'
+</div></section><section class="chapter"><h3 id="tape-2-stockage-nfs" data-toc="tape-2-stockage-nfs">&Eacute;tape 2 : stockage NFS</h3><p id="-3vj9ls_287">Sur <code class="code" id="-3vj9ls_293">manager1</code>:</p><div class="code-block" data-lang="bash">
+sudo apt-get update
+sudo apt-get install -y nfs-kernel-server
+
+sudo mkdir -p /srv/nfs/taskapp-db
+sudo mkdir -p /srv/nfs/taskapp-redis
+sudo chown nobody:nogroup /srv/nfs/taskapp-db
+sudo chown nobody:nogroup /srv/nfs/taskapp-redis
+sudo chmod 777 /srv/nfs/taskapp-db
+sudo chmod 777 /srv/nfs/taskapp-redis
+
+cat &lt;&lt; 'EOF' | sudo tee -a /etc/exports
+/srv/nfs/taskapp-db *(rw,sync,no_subtree_check,no_root_squash)
+/srv/nfs/taskapp-redis *(rw,sync,no_subtree_check,no_root_squash)
+EOF
+
+sudo exportfs -ra
+sudo systemctl restart nfs-kernel-server
+</div><p id="-3vj9ls_289">Sur chaque worker :</p><div class="code-block" data-lang="bash">
+sudo apt-get update
+sudo apt-get install -y nfs-common
+</div><p id="-3vj9ls_291">Test de connectivit&eacute; :</p><div class="code-block" data-lang="bash">
+# Sur worker-1
+MANAGER_IP=&lt;IP de manager1&gt;
+sudo mount -t nfs \
+  $MANAGER_IP:/srv/nfs/taskapp-db /mnt
+echo &quot;test&quot; | sudo tee /mnt/test.txt
+sudo umount /mnt
+
+# Sur worker-2 (vérifier que le fichier est visible)
+sudo mount -t nfs \
+  $MANAGER_IP:/srv/nfs/taskapp-db /mnt
+cat /mnt/test.txt  # -&gt; test
+sudo umount /mnt
+</div></section><section class="chapter"><h3 id="tape-3-secrets-et-configs" data-toc="tape-3-secrets-et-configs">&Eacute;tape 3 : secrets et configs</h3><p id="-3vj9ls_294">Secrets :</p><div class="code-block" data-lang="bash">
+printf &quot;taskapp_admin&quot; \
+  | docker secret create taskapp_pg_user -
+printf &quot;Str0ng!P@ss_2024#Task&quot; \
+  | docker secret create taskapp_pg_password -
+printf &quot;R3d1s_S3cur3_K3y!&quot; \
+  | docker secret create taskapp_redis_password -
+printf &quot;jwt_s3cr3t_k3y_f0r_t0k3ns_2024&quot; \
+  | docker secret create taskapp_jwt_secret -
+
+docker secret ls
+</div><p id="-3vj9ls_296">Config Nginx :</p><div class="code-block" data-lang="bash">
+cat &gt; taskapp-nginx.conf &lt;&lt; 'EOF'
+server {
+    listen 80;
+    server_name localhost;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://api:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP
+          $remote_addr;
+        proxy_set_header X-Forwarded-For
+          $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto
+          $scheme;
+    }
+
+    location /health {
+        access_log off;
+        return 200 'OK';
+        add_header Content-Type text/plain;
+    }
+}
+EOF
+
+docker config create \
+  taskapp_nginx_conf taskapp-nginx.conf
+</div><p id="-3vj9ls_298">Config API :</p><div class="code-block" data-lang="bash">
+cat &gt; taskapp-api.json &lt;&lt; 'EOF'
+{
+  &quot;database&quot;: {
+    &quot;host&quot;: &quot;postgres&quot;,
+    &quot;port&quot;: 5432,
+    &quot;name&quot;: &quot;taskapp_db&quot;
+  },
+  &quot;redis&quot;: {
+    &quot;host&quot;: &quot;redis&quot;,
+    &quot;port&quot;: 6379
+  },
+  &quot;server&quot;: {
+    &quot;port&quot;: 8080,
+    &quot;log_level&quot;: &quot;info&quot;
+  }
+}
+EOF
+
+docker config create \
+  taskapp_api_conf taskapp-api.json
+</div><p id="-3vj9ls_300">V&eacute;rification :</p><div class="code-block" data-lang="bash">
+docker config ls
+docker secret ls
+</div></section><section class="chapter"><h3 id="tape-4-fichier-compose-et-d-ploiement" data-toc="tape-4-fichier-compose-et-d-ploiement">&Eacute;tape 4 : fichier Compose et d&eacute;ploiement</h3><div class="code-block" data-lang="yaml">
+# docker-compose-taskapp.yml
+version: &quot;3.8&quot;
+
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - &quot;80:80&quot;
+    configs:
+      - source: taskapp_nginx_conf
+        target: /etc/nginx/conf.d/default.conf
+    networks:
+      - task-frontend
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  api:
+    image: httpd:alpine
+    ports:
+      - &quot;8080:80&quot;
+    secrets:
+      - taskapp_pg_user
+      - taskapp_pg_password
+      - taskapp_redis_password
+      - taskapp_jwt_secret
+    configs:
+      - source: taskapp_api_conf
+        target: /app/config.json
+    networks:
+      - task-frontend
+      - task-backend
+    deploy:
+      replicas: 3
+      placement:
+        constraints:
+          - node.labels.role == app
+      update_config:
+        parallelism: 1
+        delay: 15s
+        order: start-first
+      restart_policy:
+        condition: on-failure
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER_FILE: /run/secrets/taskapp_pg_user
+      POSTGRES_PASSWORD_FILE: &gt;-
+        /run/secrets/taskapp_pg_password
+      POSTGRES_DB: taskapp_db
+    secrets:
+      - taskapp_pg_user
+      - taskapp_pg_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - task-backend
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.role == data
+      restart_policy:
+        condition: on-failure
+
+  redis:
+    image: redis:7-alpine
+    command: &gt;
+      sh -c &quot;redis-server
+      --requirepass
+      $$(cat /run/secrets/taskapp_redis_password)
+      --appendonly yes&quot;
+    secrets:
+      - taskapp_redis_password
+    volumes:
+      - redisdata:/data
+    networks:
+      - task-backend
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.role == data
+      restart_policy:
+        condition: on-failure
+
+networks:
+  task-frontend:
+    external: true
+  task-backend:
+    external: true
+
+volumes:
+  pgdata:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: &quot;addr=192.168.64.2,nolock,soft,rw&quot;
+      device: &quot;:/srv/nfs/taskapp-db&quot;
+  redisdata:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: &quot;addr=192.168.64.2,nolock,soft,rw&quot;
+      device: &quot;:/srv/nfs/taskapp-redis&quot;
+
+secrets:
+  taskapp_pg_user:
+    external: true
+  taskapp_pg_password:
+    external: true
+  taskapp_redis_password:
+    external: true
+  taskapp_jwt_secret:
+    external: true
+
+configs:
+  taskapp_nginx_conf:
+    external: true
+  taskapp_api_conf:
+    external: true
+</div><aside class="prompt" data-type="tip" data-title="" id="-3vj9ls_303"><p id="-3vj9ls_306"><span class="control" id="-3vj9ls_307">Note</span>: remplacez <code class="code" id="-3vj9ls_308">192.168.64.2</code> par l'adresse IP r&eacute;elle de votre <code class="code" id="-3vj9ls_309">manager1</code> (obtenue avec <code class="code" id="-3vj9ls_310">multipass info manager1</code>).</p></aside><p id="-3vj9ls_304">D&eacute;ploiement :</p><div class="code-block" data-lang="bash">
+docker stack deploy \
+  -c docker-compose-taskapp.yml taskapp
+</div></section><section class="chapter"><h3 id="validations" data-toc="validations">Validations</h3><div class="code-block" data-lang="bash">
+# 1. Vérifier les services
+docker stack services taskapp
+# Tous les réplicas doivent être au bon nombre
+
+# 2. Accès frontend
+curl http://&lt;IP-manager1&gt;:80/health
+curl http://&lt;IP-worker-1&gt;:80/health
+curl http://&lt;IP-worker-2&gt;:80/health
+# -&gt; OK (routing mesh)
+
+# 3. Accès API
+curl http://&lt;IP-manager1&gt;:8080
+curl http://&lt;IP-worker-2&gt;:8080
+# -&gt; Page par défaut httpd
+
+# 4. Résolution DNS (frontend -&gt; API)
+docker exec $(docker ps -q \
+  -f name=taskapp_web) nslookup api
+# -&gt; Renvoie une adresse IP (VIP)
+
+# 5. Isolation (frontend -&gt; postgres = ÉCHEC)
+docker exec $(docker ps -q \
+  -f name=taskapp_web) nslookup postgres
+# -&gt; ** server can't find postgres: NXDOMAIN
+
+# 6. Secrets accessibles depuis l'API
+docker exec $(docker ps -q \
+  -f name=taskapp_api) \
+  cat /run/secrets/taskapp_pg_password
+# -&gt; Str0ng!P@ss_2024#Task
+
+# 7. Persistance PostgreSQL
+docker exec $(docker ps -q \
+  -f name=taskapp_postgres) \
+  psql -U taskapp_admin -d taskapp_db -c &quot;
+    CREATE TABLE tasks (
+      id SERIAL PRIMARY KEY,
+      title VARCHAR(200)
+    );
+    INSERT INTO tasks (title)
+    VALUES ('Tâche persistante');
+  &quot;
+
+# Forcer le redéploiement
+docker service update --force taskapp_postgres
+sleep 20
+
+# Vérifier la persistance
+docker exec $(docker ps -q \
+  -f name=taskapp_postgres) \
+  psql -U taskapp_admin -d taskapp_db \
+  -c &quot;SELECT * FROM tasks;&quot;
+# -&gt; 1 | Tâche persistante
+</div><p id="-3vj9ls_312">Tous les points de validation doivent &ecirc;tre confirm&eacute;s pour que le TP soit consid&eacute;r&eacute; comme r&eacute;ussi. L'architecture mise en place respecte les bonnes pratiques : segmentation r&eacute;seau, chiffrement du trafic backend, stockage persistant partag&eacute; et protection des donn&eacute;es sensibles.</p></section></div></div></section><div class="last-modified">17 avril 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-05-04.html" class="navigation-links__prev">Secrets et configs</a><a href="module-05-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

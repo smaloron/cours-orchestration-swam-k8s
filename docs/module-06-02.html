@@ -1,0 +1,312 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:36.911139"><title>Haute disponibilit&eacute; et tol&eacute;rance aux pannes | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Haute disponibilit&eacute; et tol&eacute;rance aux pannes | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-06-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Haute disponibilit&eacute; et tol&eacute;rance aux pannes | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-06-02.html#webpage",
+    "url": "writerside-documentation/module-06-02.html",
+    "name": "Haute disponibilit&eacute; et tol&eacute;rance aux pannes | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-06-02" data-main-title="Haute disponibilité et tolérance aux pannes" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-06-00.md|Docker Swarm : monitoring, maintenance et projet fil rouge"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-06-02" id="module-06-02.md">Haute disponibilité et tolérance aux pannes</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="z4inqan_6">Votre cluster Swarm est d&eacute;ploy&eacute;, monitor&eacute;, et tout fonctionne. Mais que se passe-t-il quand un serveur tombe en panne ? Quand un c&acirc;ble r&eacute;seau est d&eacute;branch&eacute; ? Quand une mise &agrave; jour syst&egrave;me red&eacute;marre une machine au mauvais moment ?</p><p id="z4inqan_7">Imaginez un orchestre symphonique en plein concert. Si un violoniste s'arr&ecirc;te soudainement de jouer, les autres musiciens continuent et le public remarque &agrave; peine la diff&eacute;rence. Mais si le chef d'orchestre s'effondre, c'est une tout autre affaire : il faut imm&eacute;diatement qu'un assistant prenne la rel&egrave;ve pour que le concert continue. Docker Swarm fonctionne exactement selon ce principe : la perte d'un worker est g&eacute;r&eacute;e automatiquement, mais la perte du manager leader n&eacute;cessite un processus d'&eacute;lection pour d&eacute;signer un nouveau chef.</p><p id="z4inqan_8">Dans cette partie, vous allez simuler des pannes r&eacute;elles sur votre cluster et observer les m&eacute;canismes de r&eacute;silience de Swarm en action. Vous comprendrez comment Swarm redistribue les t&acirc;ches, &eacute;lit un nouveau leader, et g&egrave;re les situations critiques comme la perte de quorum.</p><section class="chapter"><h3 id="perte-d-un-worker-le-re-scheduling-automatique" data-toc="perte-d-un-worker-le-re-scheduling-automatique">Perte d'un worker : le re-scheduling automatique</h3><p id="z4inqan_12">Que se passe-t-il lorsqu'un noeud worker devient indisponible ? Docker Swarm applique un principe simple : l'&eacute;tat d&eacute;sir&eacute; doit &ecirc;tre maintenu. Si vous avez demand&eacute; 3 r&eacute;plicas d'un service et qu'un worker tombe, Swarm d&eacute;tecte que l'une des t&acirc;ches n'est plus en cours d'ex&eacute;cution et en planifie une nouvelle sur un noeud disponible.</p><p id="z4inqan_13">Ce m&eacute;canisme s'appelle le <span class="control" id="z4inqan_18">self-healing</span> (auto-r&eacute;paration). Le scheduler de Swarm compare en permanence l'&eacute;tat d&eacute;sir&eacute; (ce que vous avez d&eacute;clar&eacute;) avec l'&eacute;tat courant (ce qui tourne r&eacute;ellement). D&egrave;s qu'un &eacute;cart est d&eacute;tect&eacute;, il agit pour r&eacute;tablir la situation.</p><p id="z4inqan_14">La d&eacute;tection de la panne ne se fait pas instantan&eacute;ment. Swarm utilise un m&eacute;canisme de heartbeat : chaque worker envoie r&eacute;guli&egrave;rement un signal au manager pour indiquer qu'il est actif. Si le manager ne re&ccedil;oit plus de heartbeat pendant un certain temps (environ 5 secondes par d&eacute;faut), il marque le noeud comme <code class="code" id="z4inqan_19">Down</code> et lance le re-scheduling des t&acirc;ches.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="569px" preserveAspectRatio="none" style="width:608px;height:569px;" version="1.1" viewBox="0 0 608 569" width="608px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="Verdana" font-size="22" font-weight="bold" lengthAdjust="spacing" textLength="359" x="120.375" y="37.1182">Sc&#233;nario : perte d'un worker</text><path d="M24.5,59.7373 L391,59.7373 A12.5,12.5 0 0 1 403.5,72.2373 L403.5,86.752 L12,86.752 L12,72.2373 A12.5,12.5 0 0 1 24.5,59.7373 " fill="#FFFFFF" style="stroke:#FFFFFF;stroke-width:1.0;"/><path d="M12,86.752 L403.5,86.752 L403.5,150.2813 A12.5,12.5 0 0 1 391,162.7813 L24.5,162.7813 A12.5,12.5 0 0 1 12,150.2813 L12,86.752 " fill="#FFFFFF" style="stroke:#FFFFFF;stroke-width:1.0;"/><rect fill="none" height="103.0439" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="391.5" x="12" y="59.7373"/><line style="stroke:#000000;stroke-width:1.0;" x1="12" x2="403.5" y1="86.752" y2="86.752"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="73" x="171.25" y="78.8125">&#201;tat initial</text><g id="S1.M1"><rect fill="#FFFFFF" height="50" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="80" x="24" y="100.772"/><line style="stroke:#000000;stroke-width:1.0;" x1="24" x2="104" y1="127.7866" y2="127.7866"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="60" x="34" y="119.8471">Manager</text></g><g id="S1.W1"><rect fill="#FFFFFF" height="54.0293" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="127" x="122.5" y="98.752"/><line style="stroke:#000000;stroke-width:1.0;" x1="122.5" x2="249.5" y1="142.7813" y2="142.7813"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="64" x="154" y="117.8271">Worker 1</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="107" x="132.5" y="134.8418">[api-1, front-1]</text></g><g id="S1.W2"><rect fill="#FFFFFF" height="54.0293" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="127" x="267.5" y="98.752"/><line style="stroke:#000000;stroke-width:1.0;" x1="267.5" x2="394.5" y1="142.7813" y2="142.7813"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="64" x="299" y="117.8271">Worker 2</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="107" x="277.5" y="134.8418">[api-2, front-2]</text></g><path d="M46,239.7873 L369.5,239.7873 A12.5,12.5 0 0 1 382,252.2873 L382,266.802 L33.5,266.802 L33.5,252.2873 A12.5,12.5 0 0 1 46,239.7873 " fill="#FFFFFF" style="stroke:#FFFFFF;stroke-width:1.0;"/><path d="M33.5,266.802 L382,266.802 L382,330.3312 A12.5,12.5 0 0 1 369.5,342.8312 L46,342.8312 A12.5,12.5 0 0 1 33.5,330.3312 L33.5,266.802 " fill="#FFFFFF" style="stroke:#FFFFFF;stroke-width:1.0;"/><rect fill="none" height="103.0439" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="348.5" x="33.5" y="239.7873"/><line style="stroke:#000000;stroke-width:1.0;" x1="33.5" x2="382" y1="266.802" y2="266.802"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="114" x="150.75" y="258.8625">Worker 1 tombe</text><g id="S2.M2"><rect fill="#FFFFFF" height="50" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="80" x="45.5" y="280.822"/><line style="stroke:#000000;stroke-width:1.0;" x1="45.5" x2="125.5" y1="307.8366" y2="307.8366"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="60" x="55.5" y="299.8971">Manager</text></g><g id="S2.W1D"><rect fill="#FFFFFF" height="54.0293" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="84" x="143.5" y="278.802"/><line style="stroke:#000000;stroke-width:1.0;" x1="143.5" x2="227.5" y1="322.8312" y2="322.8312"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="64" x="153.5" y="297.8771">Worker 1</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="58" x="156.5" y="314.8918">[DOWN]</text></g><g id="S2.W2B"><rect fill="#FFFFFF" height="54.0293" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="127" x="246" y="278.802"/><line style="stroke:#000000;stroke-width:1.0;" x1="246" x2="373" y1="322.8312" y2="322.8312"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="64" x="277.5" y="297.8771">Worker 2</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="107" x="256" y="314.8918">[api-2, front-2]</text></g><path d="M49,435.8273 L366.5,435.8273 A12.5,12.5 0 0 1 379,448.3273 L379,462.842 L36.5,462.842 L36.5,448.3273 A12.5,12.5 0 0 1 49,435.8273 " fill="#FFFFFF" style="stroke:#FFFFFF;stroke-width:1.0;"/><path d="M36.5,462.842 L379,462.842 L379,543.3859 A12.5,12.5 0 0 1 366.5,555.8859 L49,555.8859 A12.5,12.5 0 0 1 36.5,543.3859 L36.5,462.842 " fill="#FFFFFF" style="stroke:#FFFFFF;stroke-width:1.0;"/><rect fill="none" height="120.0586" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="342.5" x="36.5" y="435.8273"/><line style="stroke:#000000;stroke-width:1.0;" x1="36.5" x2="379" y1="462.842" y2="462.842"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="84" x="165.75" y="454.9025">Self-healing</text><g id="S3.M3"><rect fill="#FFFFFF" height="50" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="80" x="48.5" y="485.362"/><line style="stroke:#000000;stroke-width:1.0;" x1="48.5" x2="128.5" y1="512.3766" y2="512.3766"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="60" x="58.5" y="504.4371">Manager</text></g><g id="S3.W1E"><rect fill="#FFFFFF" height="54.0293" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="84" x="146.5" y="483.342"/><line style="stroke:#000000;stroke-width:1.0;" x1="146.5" x2="230.5" y1="527.3712" y2="527.3712"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="64" x="156.5" y="502.4171">Worker 1</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="58" x="159.5" y="519.4318">[DOWN]</text></g><g id="S3.W2C"><rect fill="#FFFFFF" height="71.0439" rx="12.5" ry="12.5" style="stroke:#000000;stroke-width:1.0;" width="121" x="249" y="474.842"/><line style="stroke:#000000;stroke-width:1.0;" x1="249" x2="370" y1="535.8859" y2="535.8859"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="64" x="277.5" y="493.9171">Worker 2</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="101" x="259" y="510.9318">[api-2, front-2</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="101" x="259" y="527.9464">api-1, front-1]</text></g><g id="elem_GMN16"><path d="M413.75,467.1573 L413.75,491.8573 L379.43,495.8573 L413.75,499.8573 L413.75,524.5553 A0,0 0 0 0 413.75,524.5553 L601.75,524.5553 A0,0 0 0 0 601.75,524.5553 L601.75,477.1573 L591.75,467.1573 L413.75,467.1573 A0,0 0 0 0 413.75,467.1573 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M591.75,467.1573 L591.75,477.1573 L601.75,477.1573 L591.75,467.1573 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="167" x="419.75" y="485.2271">Swarm recr&#233;e les t&#226;ches</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="155" x="419.75" y="501.0264">perdues sur les noeuds</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="74" x="419.75" y="516.8258">disponibles</text></g><!--link S1 to S2--><g id="link_S1_S2"><path d="M207.75,163.2873 C207.75,187.2273 207.75,209.6873 207.75,233.5873 " fill="none" id="S1-to-S2" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="207.75,239.5873,211.75,230.5873,207.75,234.5873,203.75,230.5873,207.75,239.5873" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="105" x="208.75" y="206.8571">panne worker 1</text></g><!--link S2 to S3--><g id="link_S2_S3"><path d="M207.75,343.1573 C207.75,371.1673 207.75,400.0773 207.75,429.3473 " fill="none" id="S2-to-S3" style="stroke:#000000;stroke-width:1.0;"/><polygon fill="#000000" points="207.75,435.3473,211.75,426.3473,207.75,430.3473,203.75,426.3473,207.75,435.3473" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="90" x="232.25" y="386.8971">re-scheduling</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="137" x="208.75" y="402.6964">(quelques secondes)</text></g><!--SRC=[bPAnJiCm48PtFyNH1P38a7HZOA1bB0mPEb06DxwcLfrpE3lgW7W0NeEjpv4NuvAcW4GhOB0i_V_lNv_kV1RNM27KJbjIOMEfrgmhMEfYKx9lo4oyymoHDGMnaA9IqKQ7a1VjZZHR3zTG8qS4SzuGR3rla9KAKOiqQj_a1aisMkr6e0FaARmeWC6VQT8bSk_CqYzztjT0kg17NTialO8LUuf9-jH7vp-ZsH3D3j5iY6RgzHFdK0lHLqlSysGdURAZFDE7-Vs1OleFZDjl73cwLR96xIoLUuhnIOhnhnHtVw1OqD4vPfEEIdQI6B-bvAORX-nJ4-6mIaYLQ9_sM6p691HhD4s7lw2BvmQTd0012qy6mwLIv0M7RRcEu5VoJ13phUPA7XVSxX2Sv6FxBZr1FFb1fczek7V8OsCwmzXGUx9B4HMIWQxt0m00]--></g></svg></div><section class="chapter"><h4 id="exemple-pratique-perte-worker" data-toc="exemple-pratique-perte-worker">Exemple pratique</h4><p id="z4inqan_20">Simulons la perte d'un worker et observons la r&eacute;action de Swarm. Assurez-vous d'avoir un service avec plusieurs r&eacute;plicas d&eacute;ploy&eacute; sur le cluster :</p><div class="code-block" data-lang="bash">
+# Vérifier les services et leur répartition
+docker service ls
+docker service ps web-test
+
+# Noter sur quel noeud tournent les tâches
+# Depuis la machine hôte, arrêter un worker
+multipass stop worker1
+
+# Attendre 10-15 secondes, puis vérifier
+docker node ls
+# worker1 apparaît comme &quot;Down&quot;
+
+docker service ps web-test
+# Les tâches de worker1 sont marquées &quot;Shutdown&quot;
+# De nouvelles tâches sont créées sur worker2
+# ou sur le manager
+
+# Redémarrer le worker
+multipass start worker1
+# Après quelques secondes :
+docker node ls
+# worker1 repasse en &quot;Ready&quot;
+</div><p id="z4inqan_22">Un point important : quand le worker revient en ligne, les t&acirc;ches ne sont pas automatiquement redistribu&eacute;es dessus. Elles restent sur les noeuds o&ugrave; elles ont &eacute;t&eacute; re-schedul&eacute;es. Pour r&eacute;&eacute;quilibrer, vous pouvez forcer une mise &agrave; jour du service :</p><div class="code-block" data-lang="bash">
+docker service update --force web-test
+</div></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="z4inqan_24">D&eacute;ployez un service <code class="code" id="z4inqan_26">nginx:alpine</code> nomm&eacute; <code class="code" id="z4inqan_27">ha-test</code> avec 6 r&eacute;plicas. V&eacute;rifiez que les r&eacute;plicas sont r&eacute;partis sur les 3 noeuds. Arr&ecirc;tez un worker avec <code class="code" id="z4inqan_28">multipass stop</code>, observez le re-scheduling, puis red&eacute;marrez le worker et forcez un r&eacute;&eacute;quilibrage.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# 1. Créer le service
+docker service create \
+  --name ha-test \
+  --replicas 6 \
+  --publish 8082:80 \
+  nginx:alpine
+
+# 2. Vérifier la répartition initiale
+docker service ps ha-test
+# Environ 2 réplicas par noeud
+
+# 3. Arrêter worker2
+multipass stop worker2
+
+# 4. Attendre 10-15 secondes
+sleep 15
+
+# 5. Vérifier l'état des noeuds
+docker node ls
+# worker2 : Status = Down
+
+# 6. Vérifier le re-scheduling
+docker service ps ha-test
+# Les tâches de worker2 sont &quot;Shutdown&quot;
+# Nouvelles tâches créées sur manager et worker1
+
+# 7. Redémarrer worker2
+multipass start worker2
+
+# 8. Vérifier le retour
+docker node ls
+# worker2 : Status = Ready
+
+# 9. Les tâches ne reviennent pas
+#    automatiquement sur worker2
+docker service ps ha-test --filter desired-state=running
+# Toutes les tâches sont sur manager et worker1
+
+# 10. Forcer le rééquilibrage
+docker service update --force ha-test
+
+# 11. Vérifier la nouvelle répartition
+docker service ps ha-test --filter desired-state=running
+# Les réplicas sont redistribués sur les 3 noeuds
+</div><p id="z4inqan_30">Le d&eacute;lai entre l'arr&ecirc;t du worker et le re-scheduling d&eacute;pend du timeout de heartbeat. En environnement de test, cela prend g&eacute;n&eacute;ralement entre 5 et 15 secondes. En production, ce d&eacute;lai est configurable selon vos besoins de r&eacute;activit&eacute;.</p></div></div></section></section></section><section class="chapter"><h3 id="perte-du-manager-leader-l-lection-raft" data-toc="perte-du-manager-leader-l-lection-raft">Perte du manager leader : l'&eacute;lection Raft</h3><p id="z4inqan_31">La perte d'un worker est relativement simple &agrave; g&eacute;rer : Swarm redistribue les t&acirc;ches et la vie continue. Mais que se passe-t-il quand c'est le manager leader qui tombe ?</p><p id="z4inqan_32">Pour comprendre, il faut revenir sur le fonctionnement interne de Swarm. Dans un cluster avec plusieurs managers, l'un d'entre eux est &eacute;lu &quot;leader&quot;. C'est lui qui prend les d&eacute;cisions d'ordonnancement et qui &eacute;crit les modifications dans la base de donn&eacute;es interne du cluster (le Raft log). Les autres managers sont des &quot;followers&quot; : ils r&eacute;pliquent les donn&eacute;es du leader et sont pr&ecirc;ts &agrave; prendre le relais.</p><p id="z4inqan_33">Le protocole <span class="control" id="z4inqan_40">Raft</span> est un algorithme de consensus distribu&eacute; qui garantit que tous les managers s'accordent sur l'&eacute;tat du cluster. Quand le leader devient indisponible, les followers d&eacute;tectent l'absence de heartbeat et d&eacute;clenchent une &eacute;lection. Chaque follower peut se porter candidat, et le premier &agrave; obtenir la majorit&eacute; des votes devient le nouveau leader.</p><p id="z4inqan_34">Pour que cette &eacute;lection fonctionne, il faut un <span class="control" id="z4inqan_41">quorum</span>, c'est- &agrave;-dire une majorit&eacute; de managers disponibles. Dans un cluster &agrave; 3 managers, le quorum est de 2. Dans un cluster &agrave; 5 managers, le quorum est de 3.</p><div class="table-wrapper"><table class="wide" id="z4inqan_35"><thead><tr class="ijRowHead" id="z4inqan_42"><th id="z4inqan_48"><p>Nombre de managers</p></th><th id="z4inqan_49"><p>Quorum (majorit&eacute;)</p></th><th id="z4inqan_50"><p>Pannes tol&eacute;r&eacute;es</p></th></tr></thead><tbody><tr id="z4inqan_43"><td id="z4inqan_51"><p>1</p></td><td id="z4inqan_52"><p>1</p></td><td id="z4inqan_53"><p>0</p></td></tr><tr id="z4inqan_44"><td id="z4inqan_54"><p>2</p></td><td id="z4inqan_55"><p>2</p></td><td id="z4inqan_56"><p>0</p></td></tr><tr id="z4inqan_45"><td id="z4inqan_57"><p>3</p></td><td id="z4inqan_58"><p>2</p></td><td id="z4inqan_59"><p>1</p></td></tr><tr id="z4inqan_46"><td id="z4inqan_60"><p>5</p></td><td id="z4inqan_61"><p>3</p></td><td id="z4inqan_62"><p>2</p></td></tr><tr id="z4inqan_47"><td id="z4inqan_63"><p>7</p></td><td id="z4inqan_64"><p>4</p></td><td id="z4inqan_65"><p>3</p></td></tr></tbody></table></div><p id="z4inqan_36">Remarquez qu'un cluster &agrave; 2 managers ne tol&egrave;re aucune panne (le quorum est de 2, donc les deux doivent &ecirc;tre disponibles). C'est pourquoi on recommande toujours un <span class="control" id="z4inqan_66">nombre impair</span> de managers : 1 pour le d&eacute;veloppement, 3 pour la production standard, 5 pour la haute disponibilit&eacute; critique.</p><style>.theme-dark .plantuml > svg {filter: hue-rotate(180deg) invert(0.9);}div.plantuml {overflow-x: auto;}</style><div class="plantuml"><?xml version="1.0" encoding="us-ascii" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="544px" preserveAspectRatio="none" style="width:524px;height:544px;" version="1.1" viewBox="0 0 524 544" width="524px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="Verdana" font-size="22" font-weight="bold" lengthAdjust="spacing" textLength="436" x="46" y="37.1182">&#201;lection Raft apr&#232;s perte du leader</text><line style="stroke:#000000;stroke-width:1.0;" x1="64" x2="64" y1="101.7666" y2="491.1577"/><line style="stroke:#000000;stroke-width:1.0;" x1="182" x2="182" y1="101.7666" y2="491.1577"/><line style="stroke:#000000;stroke-width:1.0;" x1="390" x2="390" y1="101.7666" y2="491.1577"/><rect fill="#FFFFFF" height="48.0293" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="88" x="20" y="52.7373"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="74" x="27" y="73.8125">Manager 1</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="59" x="34.5" y="90.8271">(Leader)</text><rect fill="#FFFFFF" height="48.0293" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="88" x="20" y="490.1577"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="74" x="27" y="511.2329">Manager 1</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="59" x="34.5" y="528.2476">(Leader)</text><rect fill="#FFFFFF" height="48.0293" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="88" x="138" y="52.7373"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="74" x="145" y="73.8125">Manager 2</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="69" x="147.5" y="90.8271">(Follower)</text><rect fill="#FFFFFF" height="48.0293" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="88" x="138" y="490.1577"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="74" x="145" y="511.2329">Manager 2</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="69" x="147.5" y="528.2476">(Follower)</text><rect fill="#FFFFFF" height="48.0293" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="88" x="346" y="52.7373"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="74" x="353" y="73.8125">Manager 3</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="69" x="355.5" y="90.8271">(Follower)</text><rect fill="#FFFFFF" height="48.0293" rx="2.5" ry="2.5" style="stroke:#000000;stroke-width:1.0;" width="88" x="346" y="490.1577"/><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="74" x="353" y="511.2329">Manager 3</text><text fill="#000000" font-family="Verdana" font-size="14" lengthAdjust="spacing" textLength="69" x="355.5" y="528.2476">(Follower)</text><polygon fill="#000000" points="170,129.5659,180,133.5659,170,137.5659,174,133.5659" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="64" x2="176" y1="133.5659" y2="133.5659"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="64" x="71" y="128.8364">heartbeat</text><polygon fill="#000000" points="378,159.3652,388,163.3652,378,167.3652,382,163.3652" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="64" x2="384" y1="163.3652" y2="163.3652"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="64" x="71" y="158.6357">heartbeat</text><path d="M31,176.3652 L31,201.3652 L97,201.3652 L97,186.3652 L87,176.3652 L31,176.3652 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M87,176.3652 L87,186.3652 L97,186.3652 L87,176.3652 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="45" x="37" y="194.4351">PANNE</text><line style="stroke:#000000;stroke-width:1.0;" x1="182" x2="224" y1="244.7632" y2="244.7632"/><line style="stroke:#000000;stroke-width:1.0;" x1="224" x2="224" y1="244.7632" y2="257.7632"/><line style="stroke:#000000;stroke-width:1.0;" x1="183" x2="224" y1="257.7632" y2="257.7632"/><polygon fill="#000000" points="193,253.7632,183,257.7632,193,261.7632,189,257.7632" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="120" x="189" y="224.2344">timeout heartbeat</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="49" x="189" y="240.0337">d&#233;tect&#233;</text><line style="stroke:#000000;stroke-width:1.0;" x1="390" x2="432" y1="303.3618" y2="303.3618"/><line style="stroke:#000000;stroke-width:1.0;" x1="432" x2="432" y1="303.3618" y2="316.3618"/><line style="stroke:#000000;stroke-width:1.0;" x1="391" x2="432" y1="316.3618" y2="316.3618"/><polygon fill="#000000" points="401,312.3618,391,316.3618,401,320.3618,397,316.3618" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="120" x="397" y="282.833">timeout heartbeat</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="49" x="397" y="298.6323">d&#233;tect&#233;</text><polygon fill="#000000" points="378,357.9604,388,361.9604,378,365.9604,382,361.9604" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="182" x2="384" y1="361.9604" y2="361.9604"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="84" x="189" y="341.4316">vote request</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="90" x="189" y="357.231">(candidature)</text><polygon fill="#000000" points="193,387.7598,183,391.7598,193,395.7598,189,391.7598" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="187" x2="389" y1="391.7598" y2="391.7598"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="86" x="199" y="387.0303">vote accord&#233;</text><path d="M94,404.7598 L94,445.7598 L269,445.7598 L269,414.7598 L259,404.7598 L94,404.7598 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><path d="M259,404.7598 L259,414.7598 L269,414.7598 L259,404.7598 " fill="#FFFFFF" style="stroke:#000000;stroke-width:1.0;"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="128" x="100" y="422.8296">&#201;lu nouveau leader</text><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="154" x="100" y="438.6289">(2/3 = quorum atteint)</text><polygon fill="#000000" points="378,469.1577,388,473.1577,378,477.1577,382,473.1577" style="stroke:#000000;stroke-width:1.0;"/><line style="stroke:#000000;stroke-width:1.0;" x1="182" x2="384" y1="473.1577" y2="473.1577"/><text fill="#000000" font-family="Verdana" font-size="13" lengthAdjust="spacing" textLength="184" x="189" y="468.4282">heartbeat (nouveau leader)</text><!--SRC=[VP51JiD034NtSmhJLRD0ACck4aW8mOfKY7KtxenfHvruqecdd86Rq7FaOZX8ALHKREttdotxIhRK4dG1FPj-vxd3X2siqUusAMPs3p7419AGUsqHYp7Y9H0C7u6i-CZmYcy2sANXiuUEaX2u387GKJ96G-Ajxv05PWqoRYX1kUBvypTGp01xQChBNANSKmmXlf_8wZ9P_oLhOveIhkyq0mlOaiRMX38LwxEYuQXxnuEgjB-0b_lbyb45rKaWlgMOvIUpOZSSHMym78tQ9kU_t2GSmSCuCT4-Kw_Ct28xxr1oecBoLHE6riRaHi6lFSUkVY43ntmWd6wkhkgcXblOvvXo2oX2dgKu6txQ3kRdwU8B]--></g></svg></div><section class="chapter"><h4 id="exemple-pratique-election" data-toc="exemple-pratique-election">Exemple pratique</h4><p id="z4inqan_67">Pour observer une &eacute;lection Raft, nous devons d'abord avoir plusieurs managers. Promouvons un worker en manager, puis simulons la perte du leader :</p><div class="code-block" data-lang="bash">
+# Promouvoir worker1 en manager
+docker node promote worker1
+
+# Vérifier les rôles
+docker node ls
+# manager1 : Leader
+# worker1  : Reachable (manager follower)
+# worker2  : worker
+
+# Identifier le leader actuel
+docker node ls --format \
+  &quot;{{.Hostname}} {{.ManagerStatus}}&quot;
+# manager1 Leader
+# worker1  Reachable
+
+# Simuler la perte du leader
+multipass stop manager1
+
+# Attendre 15-20 secondes pour l'élection
+
+# Se connecter à worker1 (devenu manager)
+multipass shell worker1
+
+# Vérifier le nouveau leader
+docker node ls
+# manager1 : Down / Unreachable
+# worker1  : Leader (élu)
+# worker2  : worker actif
+
+# Les services continuent de tourner
+docker service ls
+</div><p id="z4inqan_69">Red&eacute;marrez ensuite le manager initial :</p><div class="code-block" data-lang="bash">
+# Depuis la machine hôte
+multipass start manager1
+
+# Depuis worker1 (le nouveau leader)
+docker node ls
+# manager1 revient en &quot;Reachable&quot; (follower)
+# worker1 reste le Leader
+</div><p id="z4inqan_71">Le manager initial ne reprend pas automatiquement le r&ocirc;le de leader quand il revient. Il redevient follower. L'&eacute;lection n'est d&eacute;clench&eacute;e que quand le leader est indisponible.</p></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="z4inqan_72">Configurez votre cluster avec 2 managers et 1 worker (promouvez <code class="code" id="z4inqan_74">worker1</code> en manager si ce n'est pas d&eacute;j&agrave; fait). Identifiez le leader actuel, puis arr&ecirc;tez-le avec <code class="code" id="z4inqan_75">multipass stop</code>. Connectez-vous au manager restant et v&eacute;rifiez qu'une &eacute;lection a eu lieu. Listez les services pour confirmer que le cluster est toujours op&eacute;rationnel. Red&eacute;marrez le manager arr&ecirc;t&eacute; et v&eacute;rifiez son statut.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="bash">
+# 1. Promouvoir worker1 si nécessaire
+docker node promote worker1
+
+# 2. Identifier le leader
+docker node ls --format \
+  &quot;{{.Hostname}} {{.ManagerStatus}}&quot;
+
+# 3. Supposons que manager1 est le leader
+multipass stop manager1
+
+# 4. Attendre l'élection (15-20 secondes)
+sleep 20
+
+# 5. Se connecter au manager restant
+multipass shell worker1
+
+# 6. Vérifier l'élection
+docker node ls
+# worker1 devrait être marqué &quot;Leader&quot;
+# manager1 marqué &quot;Down&quot; ou &quot;Unreachable&quot;
+
+# 7. Vérifier que les services tournent
+docker service ls
+
+# 8. Redémarrer le manager arrêté
+# (depuis un autre terminal sur la machine hôte)
+multipass start manager1
+
+# 9. Vérifier le retour
+docker node ls
+# manager1 revient en &quot;Reachable&quot; (follower)
+</div><p id="z4inqan_77">L'&eacute;lection prend g&eacute;n&eacute;ralement entre 5 et 20 secondes. Pendant ce bref intervalle, les op&eacute;rations de gestion du cluster (cr&eacute;ation de services, scaling) ne sont pas disponibles, mais les conteneurs d&eacute;j&agrave; en cours d'ex&eacute;cution continuent de fonctionner normalement. C'est une distinction importante : le plan de donn&eacute;es (les conteneurs) est s&eacute;par&eacute; du plan de contr&ocirc;le (les managers).</p></div></div></section></section></section><section class="chapter"><h3 id="perte-de-quorum-et-r-cup-ration" data-toc="perte-de-quorum-et-r-cup-ration">Perte de quorum et r&eacute;cup&eacute;ration</h3><p id="z4inqan_78">La perte d'un manager est g&eacute;rable tant que le quorum est maintenu. Mais que se passe-t-il quand vous perdez la majorit&eacute; de vos managers ? C'est le sc&eacute;nario le plus critique : la perte de quorum.</p><p id="z4inqan_79">Avez-vous d&eacute;j&agrave; assist&eacute; &agrave; une r&eacute;union de copropri&eacute;t&eacute; ? Si moins de la moiti&eacute; des copropri&eacute;taires sont pr&eacute;sents, le vote ne peut pas avoir lieu : aucune d&eacute;cision ne peut &ecirc;tre prise. Le quorum dans Swarm fonctionne de la m&ecirc;me mani&egrave;re : sans majorit&eacute; de managers, le cluster ne peut plus prendre de d&eacute;cisions de gestion.</p><p id="z4inqan_80">Quand le quorum est perdu, les conteneurs existants continuent de tourner (le plan de donn&eacute;es n'est pas affect&eacute;), mais aucune op&eacute;ration de gestion n'est possible : pas de cr&eacute;ation de services, pas de scaling, pas de mise &agrave; jour. Le cluster est en mode &quot;lecture seule&quot; pour les op&eacute;rations de management.</p><p id="z4inqan_81">Pour r&eacute;cup&eacute;rer d'une perte de quorum, Swarm propose la commande <code class="code" id="z4inqan_86">docker swarm init --force-new-cluster</code>. Cette commande r&eacute;initialise le cluster &agrave; partir du Raft log du noeud courant, en cr&eacute;ant un nouveau cluster &agrave; un seul manager. Les services et leur configuration sont pr&eacute;serv&eacute;s.</p><div class="code-block" data-lang="bash">
+# Sur le manager survivant, forcer la création
+# d'un nouveau cluster
+docker swarm init --force-new-cluster \
+  --advertise-addr &lt;ip-du-manager&gt;
+
+# Vérifier que le cluster est fonctionnel
+docker node ls
+docker service ls
+
+# Rejoindre les autres noeuds
+docker swarm join-token worker
+# Utiliser le nouveau token sur les workers
+</div><p id="z4inqan_83">Cette proc&eacute;dure est un dernier recours. Elle doit &ecirc;tre document&eacute;e dans vos proc&eacute;dures op&eacute;rationnelles, mais l'objectif est de ne jamais avoir &agrave; l'utiliser gr&acirc;ce &agrave; un nombre suffisant de managers et de bonnes pratiques de maintenance.</p><section class="chapter"><h4 id="exemple-pratique-quorum" data-toc="exemple-pratique-quorum">Exemple pratique</h4><p id="z4inqan_87">Simulons une perte de quorum sur un cluster &agrave; 3 managers (manager1, worker1 promu manager, et worker2 promu manager) :</p><div class="code-block" data-lang="bash">
+# Promouvoir tous les noeuds en managers
+docker node promote worker1
+docker node promote worker2
+
+# Vérifier : 3 managers
+docker node ls
+
+# Arrêter 2 managers sur 3
+multipass stop worker1
+multipass stop worker2
+
+# Depuis manager1 (le seul survivant)
+docker node ls
+# Erreur : le quorum n'est plus atteint
+
+docker service ls
+# Erreur similaire : opérations bloquées
+
+# Les conteneurs sur manager1 tournent encore
+docker ps
+# Les conteneurs locaux sont toujours actifs
+
+# Récupération forcée
+docker swarm init --force-new-cluster \
+  --advertise-addr $(hostname -I | awk '{print $1}')
+
+# Le cluster est restauré avec 1 manager
+docker node ls
+docker service ls
+# Les services sont de retour
+
+# Redémarrer et rejoindre les autres noeuds
+multipass start worker1
+multipass start worker2
+
+# Sur worker1 et worker2 : quitter l'ancien Swarm
+docker swarm leave --force
+
+# Récupérer le nouveau token et rejoindre
+# (depuis manager1)
+docker swarm join-token worker
+</div></section><section class="chapter"><h4 id="exercice-3" data-toc="exercice-3">Exercice 3</h4><p id="z4inqan_89">Documentez sous forme d'un tableau les trois sc&eacute;narios de panne que nous avons &eacute;tudi&eacute;s. Pour chaque sc&eacute;nario, indiquez l'impact sur le cluster, la r&eacute;action automatique de Swarm, et l'intervention manuelle &eacute;ventuelle n&eacute;cessaire. Ensuite, simulez le sc&eacute;nario de votre choix sur votre cluster et observez le comportement.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-3" data-toc="correction-exercice-3">Correction exercice 3</h5></div><div class="collapse__content"><p id="z4inqan_91">Tableau r&eacute;capitulatif des sc&eacute;narios de panne :</p><div class="table-wrapper"><table class="wide" id="z4inqan_92"><thead><tr class="ijRowHead" id="z4inqan_95"><th id="z4inqan_99"><p>Sc&eacute;nario</p></th><th id="z4inqan_100"><p>Impact conteneurs</p></th><th id="z4inqan_101"><p>Impact gestion</p></th><th id="z4inqan_102"><p>R&eacute;action auto</p></th><th id="z4inqan_103"><p>Intervention</p></th></tr></thead><tbody><tr id="z4inqan_96"><td id="z4inqan_104"><p>Perte worker</p></td><td id="z4inqan_105"><p>T&acirc;ches du worker perdues</p></td><td id="z4inqan_106"><p>Aucun impact</p></td><td id="z4inqan_107"><p>Re-scheduling sur noeuds restants</p></td><td id="z4inqan_108"><p>R&eacute;&eacute;quilibrage optionnel (<code class="code" id="z4inqan_109">--force</code>)</p></td></tr><tr id="z4inqan_97"><td id="z4inqan_110"><p>Perte manager (quorum ok)</p></td><td id="z4inqan_111"><p>Aucun impact</p></td><td id="z4inqan_112"><p>Bref blocage pendant l'&eacute;lection</p></td><td id="z4inqan_113"><p>&Eacute;lection Raft d'un nouveau leader</p></td><td id="z4inqan_114"><p>Aucune intervention n&eacute;cessaire</p></td></tr><tr id="z4inqan_98"><td id="z4inqan_115"><p>Perte quorum</p></td><td id="z4inqan_116"><p>Conteneurs locaux actifs</p></td><td id="z4inqan_117"><p>Toute gestion bloqu&eacute;e</p></td><td id="z4inqan_118"><p>Aucune r&eacute;action automatique</p></td><td id="z4inqan_119"><p><code class="code" id="z4inqan_120">--force-new-cluster</code> + rejoin des noeuds</p></td></tr></tbody></table></div><p id="z4inqan_93">Pour la simulation, voici le sc&eacute;nario de perte d'un worker (le plus simple &agrave; tester et &agrave; r&eacute;tablir) :</p><div class="code-block" data-lang="bash">
+# Déployer un service de test
+docker service create \
+  --name panne-test \
+  --replicas 4 \
+  nginx:alpine
+
+# Vérifier la répartition
+docker service ps panne-test
+
+# Arrêter un worker
+multipass stop worker2
+sleep 15
+
+# Observer le re-scheduling
+docker node ls
+docker service ps panne-test
+
+# Rétablir
+multipass start worker2
+docker service update --force panne-test
+</div></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="z4inqan_121">Vous devez r&eacute;diger un <span class="control" id="z4inqan_125">plan de r&eacute;silience</span> pour un cluster Swarm de production compos&eacute; de 3 managers et 2 workers. Ce plan doit couvrir les sc&eacute;narios suivants :</p><ol class="list _decimal" id="z4inqan_122" type="1"><li class="list__item" id="z4inqan_126"><p id="z4inqan_129">Perte d'un seul worker : d&eacute;crivez les &eacute;tapes d'observation et de r&eacute;tablissement</p></li><li class="list__item" id="z4inqan_127"><p id="z4inqan_130">Perte du manager leader : d&eacute;crivez ce qui se passe automatiquement et les v&eacute;rifications &agrave; effectuer</p></li><li class="list__item" id="z4inqan_128"><p id="z4inqan_131">Perte de 2 managers : d&eacute;crivez la proc&eacute;dure de r&eacute;cup&eacute;ration compl&egrave;te</p></li></ol><p id="z4inqan_123">Pour chaque sc&eacute;nario, fournissez les commandes Docker n&eacute;cessaires. Ensuite, simulez le sc&eacute;nario 1 sur votre cluster et fournissez les sorties de <code class="code" id="z4inqan_132">docker node ls</code> et <code class="code" id="z4inqan_133">docker service ps</code> avant et apr&egrave;s la panne.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="z4inqan_134"><span class="control" id="z4inqan_146">Plan de r&eacute;silience - Cluster Swarm 3M/2W</span></p><p id="z4inqan_135"><span class="control" id="z4inqan_147">Sc&eacute;nario 1 : Perte d'un worker</span></p><div class="code-block" data-lang="bash">
+# Détection : le noeud passe en &quot;Down&quot;
+docker node ls
+
+# Vérification du re-scheduling
+docker service ps &lt;service-name&gt;
+# Les tâches sont recréées sur d'autres noeuds
+
+# Après rétablissement du worker
+docker node ls
+# Le noeud repasse en &quot;Ready&quot;
+
+# Rééquilibrage (optionnel)
+docker service update --force &lt;service-name&gt;
+</div><p id="z4inqan_137">Impact : aucune interruption de service si suffisamment de r&eacute;plicas sur les autres noeuds.</p><p id="z4inqan_138"><span class="control" id="z4inqan_148">Sc&eacute;nario 2 : Perte du manager leader</span></p><div class="code-block" data-lang="bash">
+# L'élection Raft est automatique
+# Attendre 5-20 secondes
+
+# Se connecter à un autre manager
+docker node ls
+# Un nouveau leader est élu
+
+# Vérification des services
+docker service ls
+docker service ps &lt;service-name&gt;
+
+# Quand le manager revient
+# Il redevient follower automatiquement
+docker node ls
+</div><p id="z4inqan_140">Impact : bref blocage des op&eacute;rations de gestion (5-20 secondes). Les conteneurs continuent de tourner.</p><p id="z4inqan_141"><span class="control" id="z4inqan_149">Sc&eacute;nario 3 : Perte de 2 managers (perte de quorum)</span></p><div class="code-block" data-lang="bash">
+# Sur le manager survivant
+docker swarm init --force-new-cluster \
+  --advertise-addr &lt;ip-manager-survivant&gt;
+
+# Vérifier la restauration
+docker node ls
+docker service ls
+
+# Les workers redémarrent et doivent rejoindre
+docker swarm join-token worker
+# Sur chaque worker :
+docker swarm leave --force
+docker swarm join --token &lt;nouveau-token&gt; \
+  &lt;ip-manager&gt;:2377
+
+# Les managers redémarrés doivent aussi rejoindre
+docker swarm join-token manager
+# Sur chaque manager récupéré :
+docker swarm leave --force
+docker swarm join --token &lt;nouveau-token-manager&gt; \
+  &lt;ip-manager&gt;:2377
+</div><p id="z4inqan_143">Impact : les conteneurs locaux au manager survivant continuent de tourner. Les conteneurs sur les noeuds perdus sont arr&ecirc;t&eacute;s. Apr&egrave;s r&eacute;cup&eacute;ration, les services sont red&eacute;ploy&eacute;s.</p><p id="z4inqan_144"><span class="control" id="z4inqan_150">Simulation du sc&eacute;nario 1 :</span></p><div class="code-block" data-lang="bash">
+# Avant la panne
+docker node ls
+# ID   HOSTNAME   STATUS  AVAILABILITY  MANAGER STATUS
+# ...  manager1   Ready   Active        Leader
+# ...  manager2   Ready   Active        Reachable
+# ...  manager3   Ready   Active        Reachable
+# ...  worker1    Ready   Active
+# ...  worker2    Ready   Active
+
+docker service create --name resilience-test \
+  --replicas 4 nginx:alpine
+
+docker service ps resilience-test
+# Répartition sur workers et managers
+
+# Panne de worker1
+multipass stop worker1
+sleep 15
+
+# Après la panne
+docker node ls
+# ...  worker1    Down    Active
+
+docker service ps resilience-test
+# Tâches de worker1 : Shutdown
+# Nouvelles tâches : Running sur autres noeuds
+</div></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="z4inqan_151">Dans cette partie, vous avez explor&eacute; les m&eacute;canismes de r&eacute;silience de Docker Swarm &agrave; travers trois sc&eacute;narios de panne progressivement critiques. La perte d'un worker est g&eacute;r&eacute;e automatiquement par le self-healing : Swarm redistribue les t&acirc;ches en quelques secondes. La perte du manager leader d&eacute;clenche une &eacute;lection Raft transparente, avec un bref blocage du plan de contr&ocirc;le. Enfin, la perte de quorum est le sc&eacute;nario le plus grave, n&eacute;cessitant une intervention manuelle avec <code class="code" id="z4inqan_153">--force-new-cluster</code>.</p><p id="z4inqan_152">La le&ccedil;on essentielle est que la haute disponibilit&eacute; se pr&eacute;pare en amont : nombre impair de managers, r&eacute;plicas suffisants pour chaque service, proc&eacute;dures document&eacute;es, et tests r&eacute;guliers de r&eacute;silience. Un cluster que vous n'avez jamais test&eacute; en conditions de panne est un cluster dont vous ne connaissez pas le comportement r&eacute;el.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-06-01.html" class="navigation-links__prev">Monitoring du cluster Swarm</a><a href="module-06-03.html" class="navigation-links__next">Mise &agrave; jour du cluster et maintenance</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

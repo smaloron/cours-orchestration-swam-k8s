@@ -1,0 +1,271 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:31.934076"><title>TP : Observabilit&eacute;, s&eacute;curit&eacute; et packaging Helm du projet fil rouge | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-mise-en-place-de-l-observabilit","level":0,"title":"Étape 1 : Mise en place de l\u0027observabilité","anchor":"#tape-1-mise-en-place-de-l-observabilit"},{"id":"tape-2-s-curisation-des-d-ploiements","level":0,"title":"Étape 2 : Sécurisation des déploiements","anchor":"#tape-2-s-curisation-des-d-ploiements"},{"id":"tape-3-cr-ation-du-chart-helm","level":0,"title":"Étape 3 : Création du chart Helm","anchor":"#tape-3-cr-ation-du-chart-helm"},{"id":"tape-4-v-rification-et-synth-se","level":0,"title":"Étape 4 : Vérification et synthèse","anchor":"#tape-4-v-rification-et-synth-se"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Observabilit&eacute;, s&eacute;curit&eacute; et packaging Helm du projet fil rouge | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-12-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Observabilit&eacute;, s&eacute;curit&eacute; et packaging Helm du projet fil rouge | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-12-98-tp.html#webpage",
+    "url": "writerside-documentation/module-12-98-tp.html",
+    "name": "TP : Observabilit&eacute;, s&eacute;curit&eacute; et packaging Helm du projet fil rouge | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-12-98-TP" data-main-title="TP : Observabilité, sécurité et packaging Helm du projet fil rouge" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-12-00.md|Kubernetes : observabilité, sécurité et Helm"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-12-98-TP" id="module-12-98-TP.md">TP : Observabilité, sécurité et packaging Helm du projet fil rouge</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-nue9rw_13">Vous &ecirc;tes d&eacute;veloppeur dans une startup qui pr&eacute;pare le passage en production de son application fil rouge (frontend React/Vue, API Node/Python, PostgreSQL, Redis). Le responsable technique vous demande de pr&eacute;parer le cluster pour la production en mettant en place trois chantiers essentiels :</p><ol class="list _decimal" id="-nue9rw_14" type="1"><li class="list__item" id="-nue9rw_15"><p id="-nue9rw_18"><span class="control" id="-nue9rw_19">L'observabilit&eacute;</span>: l'&eacute;quipe doit pouvoir visualiser les m&eacute;triques du cluster et des applications dans Grafana, et recevoir des alertes en cas de probl&egrave;me.</p></li><li class="list__item" id="-nue9rw_16"><p id="-nue9rw_20"><span class="control" id="-nue9rw_21">La s&eacute;curit&eacute;</span>: chaque composant doit tourner avec le minimum de privil&egrave;ges n&eacute;cessaires. Les pods doivent avoir des ServiceAccounts d&eacute;di&eacute;s, des SecurityContexts restrictifs et le namespace doit appliquer les Pod Security Standards.</p></li><li class="list__item" id="-nue9rw_17"><p id="-nue9rw_22"><span class="control" id="-nue9rw_23">Le packaging</span>: l'application doit &ecirc;tre packag&eacute;e dans un chart Helm avec des fichiers de valeurs pour les environnements dev et production, afin que les d&eacute;ploiements soient reproductibles et versionn&eacute;s.</p></li></ol></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-nue9rw_24"><li class="list__item" id="-nue9rw_25"><p id="-nue9rw_29">D&eacute;ployer la stack kube-prometheus-stack et v&eacute;rifier son fonctionnement</p></li><li class="list__item" id="-nue9rw_26"><p id="-nue9rw_30">S&eacute;curiser les d&eacute;ploiements applicatifs avec RBAC et SecurityContext</p></li><li class="list__item" id="-nue9rw_27"><p id="-nue9rw_31">Cr&eacute;er un chart Helm complet pour l'application fil rouge</p></li><li class="list__item" id="-nue9rw_28"><p id="-nue9rw_32">D&eacute;ployer l'application via Helm avec des valeurs par environnement</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-nue9rw_33">3 &agrave; 4 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-nue9rw_34"><li class="list__item" id="-nue9rw_35"><p id="-nue9rw_40">Cluster Kubernetes multi-n&oelig;uds op&eacute;rationnel (Multipass + kubeadm, cf. module 9)</p></li><li class="list__item" id="-nue9rw_36"><p id="-nue9rw_41">kubectl configur&eacute; et connect&eacute; au cluster</p></li><li class="list__item" id="-nue9rw_37"><p id="-nue9rw_42">Helm v3 install&eacute; sur la machine h&ocirc;te</p></li><li class="list__item" id="-nue9rw_38"><p id="-nue9rw_43">Application fil rouge (images Docker) disponible</p></li><li class="list__item" id="-nue9rw_39"><p id="-nue9rw_44">Connaissances des modules 7 &agrave; 11</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-mise-en-place-de-l-observabilit" data-toc="tape-1-mise-en-place-de-l-observabilit">&Eacute;tape 1 : Mise en place de l'observabilit&eacute;</h2><section class="chapter"><h3 id="1-1-installation-de-kube-prometheus-stack" data-toc="1-1-installation-de-kube-prometheus-stack">1.1 Installation de kube-prometheus-stack</h3><p id="-nue9rw_48">Installez la stack Prometheus/Grafana via Helm dans un namespace d&eacute;di&eacute; <code class="code" id="-nue9rw_53">monitoring</code>.</p><p id="-nue9rw_49">Param&egrave;tres &agrave; configurer :</p><ul class="list _bullet" id="-nue9rw_50"><li class="list__item" id="-nue9rw_54"><p id="-nue9rw_57">Mot de passe administrateur Grafana : <code class="code" id="-nue9rw_58">FilRouge2024</code></p></li><li class="list__item" id="-nue9rw_55"><p id="-nue9rw_59">R&eacute;tention des m&eacute;triques Prometheus : 7 jours</p></li><li class="list__item" id="-nue9rw_56"><p id="-nue9rw_60">D&eacute;sactivation de la persistance Prometheus (pour simplifier dans le cadre du TP)</p></li></ul><p id="-nue9rw_51">Commandes attendues :</p><ol class="list _decimal" id="-nue9rw_52" type="1"><li class="list__item" id="-nue9rw_61"><p id="-nue9rw_64">Ajouter le repository <code class="code" id="-nue9rw_65">prometheus-community</code></p></li><li class="list__item" id="-nue9rw_62"><p id="-nue9rw_66">Installer le chart avec les param&egrave;tres ci-dessus</p></li><li class="list__item" id="-nue9rw_63"><p id="-nue9rw_67">V&eacute;rifier que tous les pods du namespace <code class="code" id="-nue9rw_68">monitoring</code> sont en &eacute;tat <code class="code" id="-nue9rw_69">Running</code></p></li></ol></section><section class="chapter"><h3 id="1-2-exploration-de-grafana" data-toc="1-2-exploration-de-grafana">1.2 Exploration de Grafana</h3><p id="-nue9rw_70">Acc&eacute;dez &agrave; Grafana via port-forward et r&eacute;alisez les actions suivantes :</p><ol class="list _decimal" id="-nue9rw_71" type="1"><li class="list__item" id="-nue9rw_72"><p id="-nue9rw_77">Connectez-vous avec les identifiants administrateur</p></li><li class="list__item" id="-nue9rw_73"><p id="-nue9rw_78">Naviguez vers le dashboard &laquo; Kubernetes / Compute Resources / Cluster &raquo;</p></li><li class="list__item" id="-nue9rw_74"><p id="-nue9rw_79">Identifiez les m&eacute;triques suivantes et notez leurs valeurs :</p><ul class="list _bullet" id="-nue9rw_80"><li class="list__item" id="-nue9rw_81"><p id="-nue9rw_84">Utilisation CPU totale du cluster</p></li><li class="list__item" id="-nue9rw_82"><p id="-nue9rw_85">Utilisation m&eacute;moire totale du cluster</p></li><li class="list__item" id="-nue9rw_83"><p id="-nue9rw_86">Nombre de pods en cours d'ex&eacute;cution</p></li></ul></li><li class="list__item" id="-nue9rw_75"><p id="-nue9rw_87">Acc&eacute;dez au dashboard &laquo; Kubernetes / Compute Resources / Namespace (Pods) &raquo; et s&eacute;lectionnez le namespace <code class="code" id="-nue9rw_88">kube-system</code></p></li><li class="list__item" id="-nue9rw_76"><p id="-nue9rw_89">Prenez note des pods les plus consommateurs en CPU et en m&eacute;moire</p></li></ol></section><section class="chapter"><h3 id="1-3-requ-tes-promql" data-toc="1-3-requ-tes-promql">1.3 Requ&ecirc;tes PromQL</h3><p id="-nue9rw_90">Acc&eacute;dez &agrave; l'interface Prometheus via port-forward et ex&eacute;cutez les requ&ecirc;tes suivantes :</p><ol class="list _decimal" id="-nue9rw_91" type="1"><li class="list__item" id="-nue9rw_93"><p id="-nue9rw_96">Nombre total de pods par namespace</p></li><li class="list__item" id="-nue9rw_94"><p id="-nue9rw_97">Utilisation CPU par n&oelig;ud (en pourcentage)</p></li><li class="list__item" id="-nue9rw_95"><p id="-nue9rw_98">Quantit&eacute; de m&eacute;moire disponible par n&oelig;ud</p></li></ol><p id="-nue9rw_92">Notez les r&eacute;sultats obtenus pour chaque requ&ecirc;te.</p></section></section><section class="chapter"><h2 id="tape-2-s-curisation-des-d-ploiements" data-toc="tape-2-s-curisation-des-d-ploiements">&Eacute;tape 2 : S&eacute;curisation des d&eacute;ploiements</h2><section class="chapter"><h3 id="2-1-cr-ation-des-serviceaccounts" data-toc="2-1-cr-ation-des-serviceaccounts">2.1 Cr&eacute;ation des ServiceAccounts</h3><p id="-nue9rw_103">Cr&eacute;ez les ServiceAccounts suivants dans le namespace <code class="code" id="-nue9rw_105">dev</code>:</p><ul class="list _bullet" id="-nue9rw_104"><li class="list__item" id="-nue9rw_106"><p id="-nue9rw_108"><code class="code" id="-nue9rw_109">api-sa</code>: pour le service API (montage de token d&eacute;sactiv&eacute;)</p></li><li class="list__item" id="-nue9rw_107"><p id="-nue9rw_110"><code class="code" id="-nue9rw_111">frontend-sa</code>: pour le frontend (montage de token d&eacute;sactiv&eacute;)</p></li></ul></section><section class="chapter"><h3 id="2-2-mise-en-place-du-rbac" data-toc="2-2-mise-en-place-du-rbac">2.2 Mise en place du RBAC</h3><p id="-nue9rw_112">Cr&eacute;ez les r&ocirc;les et liaisons suivants :</p><ul class="list _bullet" id="-nue9rw_113"><li class="list__item" id="-nue9rw_114"><p id="-nue9rw_118">Un Role <code class="code" id="-nue9rw_119">api-role</code> qui autorise la lecture des ConfigMaps et des Secrets dans le namespace <code class="code" id="-nue9rw_120">dev</code></p></li><li class="list__item" id="-nue9rw_115"><p id="-nue9rw_121">Un RoleBinding <code class="code" id="-nue9rw_122">api-binding</code> liant <code class="code" id="-nue9rw_123">api-role</code> &agrave; <code class="code" id="-nue9rw_124">api-sa</code></p></li><li class="list__item" id="-nue9rw_116"><p id="-nue9rw_125">Un Role <code class="code" id="-nue9rw_126">frontend-role</code> qui autorise uniquement la lecture des ConfigMaps dans le namespace <code class="code" id="-nue9rw_127">dev</code></p></li><li class="list__item" id="-nue9rw_117"><p id="-nue9rw_128">Un RoleBinding <code class="code" id="-nue9rw_129">frontend-binding</code> liant <code class="code" id="-nue9rw_130">frontend-role</code> &agrave; <code class="code" id="-nue9rw_131">frontend-sa</code></p></li></ul></section><section class="chapter"><h3 id="2-3-application-des-securitycontexts" data-toc="2-3-application-des-securitycontexts">2.3 Application des SecurityContexts</h3><p id="-nue9rw_132">Modifiez les d&eacute;ploiements de l'API et du frontend pour appliquer les SecurityContexts suivants :</p><p id="-nue9rw_133"><span class="control" id="-nue9rw_137">Pour l'API</span>:</p><ul class="list _bullet" id="-nue9rw_134"><li class="list__item" id="-nue9rw_138"><p id="-nue9rw_143">Ex&eacute;cution non-root, UID 1000, GID 1000</p></li><li class="list__item" id="-nue9rw_139"><p id="-nue9rw_144">Syst&egrave;me de fichiers en lecture seule</p></li><li class="list__item" id="-nue9rw_140"><p id="-nue9rw_145">Aucune escalade de privil&egrave;ges</p></li><li class="list__item" id="-nue9rw_141"><p id="-nue9rw_146">Toutes les capabilities retir&eacute;es</p></li><li class="list__item" id="-nue9rw_142"><p id="-nue9rw_147">Volume <code class="code" id="-nue9rw_148">emptyDir</code> mont&eacute; sur <code class="code" id="-nue9rw_149">/tmp</code></p></li></ul><p id="-nue9rw_135"><span class="control" id="-nue9rw_150">Pour le frontend</span>:</p><ul class="list _bullet" id="-nue9rw_136"><li class="list__item" id="-nue9rw_151"><p id="-nue9rw_156">Ex&eacute;cution non-root, UID 1001, GID 1001</p></li><li class="list__item" id="-nue9rw_152"><p id="-nue9rw_157">Syst&egrave;me de fichiers en lecture seule</p></li><li class="list__item" id="-nue9rw_153"><p id="-nue9rw_158">Aucune escalade de privil&egrave;ges</p></li><li class="list__item" id="-nue9rw_154"><p id="-nue9rw_159">Toutes les capabilities retir&eacute;es</p></li><li class="list__item" id="-nue9rw_155"><p id="-nue9rw_160">Volumes <code class="code" id="-nue9rw_161">emptyDir</code> mont&eacute;s sur <code class="code" id="-nue9rw_162">/tmp</code> et <code class="code" id="-nue9rw_163">/var/cache/nginx</code></p></li></ul></section><section class="chapter"><h3 id="2-4-configuration-des-pod-security-standards" data-toc="2-4-configuration-des-pod-security-standards">2.4 Configuration des Pod Security Standards</h3><p id="-nue9rw_164">Appliquez les Pod Security Standards sur le namespace <code class="code" id="-nue9rw_166">dev</code>:</p><ol class="list _decimal" id="-nue9rw_165" type="1"><li class="list__item" id="-nue9rw_167"><p id="-nue9rw_170">D'abord en mode <code class="code" id="-nue9rw_171">warn</code> et <code class="code" id="-nue9rw_172">audit</code> au niveau <code class="code" id="-nue9rw_173">restricted</code></p></li><li class="list__item" id="-nue9rw_168"><p id="-nue9rw_174">V&eacute;rifiez qu'aucun avertissement n'appara&icirc;t lors du d&eacute;ploiement</p></li><li class="list__item" id="-nue9rw_169"><p id="-nue9rw_175">Passez en mode <code class="code" id="-nue9rw_176">enforce</code> au niveau <code class="code" id="-nue9rw_177">restricted</code></p></li></ol></section></section><section class="chapter"><h2 id="tape-3-cr-ation-du-chart-helm" data-toc="tape-3-cr-ation-du-chart-helm">&Eacute;tape 3 : Cr&eacute;ation du chart Helm</h2><section class="chapter"><h3 id="3-1-initialisation-du-chart" data-toc="3-1-initialisation-du-chart">3.1 Initialisation du chart</h3><p id="-nue9rw_182">Cr&eacute;ez un chart Helm nomm&eacute; <code class="code" id="-nue9rw_185">filrouge</code> avec la commande <code class="code" id="-nue9rw_186">helm create</code>. Nettoyez les fichiers g&eacute;n&eacute;r&eacute;s par d&eacute;faut et remplacez-les par vos propres templates.</p><p id="-nue9rw_183">Le chart doit contenir les templates suivants :</p><ul class="list _bullet" id="-nue9rw_184"><li class="list__item" id="-nue9rw_187"><p id="-nue9rw_193"><code class="code" id="-nue9rw_194">deployment-api.yaml</code></p></li><li class="list__item" id="-nue9rw_188"><p id="-nue9rw_195"><code class="code" id="-nue9rw_196">deployment-frontend.yaml</code></p></li><li class="list__item" id="-nue9rw_189"><p id="-nue9rw_197"><code class="code" id="-nue9rw_198">service-api.yaml</code></p></li><li class="list__item" id="-nue9rw_190"><p id="-nue9rw_199"><code class="code" id="-nue9rw_200">service-frontend.yaml</code></p></li><li class="list__item" id="-nue9rw_191"><p id="-nue9rw_201"><code class="code" id="-nue9rw_202">serviceaccount.yaml</code> (API et frontend)</p></li><li class="list__item" id="-nue9rw_192"><p id="-nue9rw_203"><code class="code" id="-nue9rw_204">ingress.yaml</code> (conditionnel via <code class="code" id="-nue9rw_205">ingress.enabled</code>)</p></li></ul></section><section class="chapter"><h3 id="3-2-r-daction-du-fichier-values-yaml" data-toc="3-2-r-daction-du-fichier-values-yaml">3.2 R&eacute;daction du fichier values.yaml</h3><p id="-nue9rw_206">Cr&eacute;ez un fichier <code class="code" id="-nue9rw_208">values.yaml</code> complet incluant :</p><ul class="list _bullet" id="-nue9rw_207"><li class="list__item" id="-nue9rw_209"><p id="-nue9rw_213">Configuration de l'API : image, r&eacute;plicas, port, ressources, SecurityContext</p></li><li class="list__item" id="-nue9rw_210"><p id="-nue9rw_214">Configuration du frontend : image, r&eacute;plicas, port, ressources, SecurityContext</p></li><li class="list__item" id="-nue9rw_211"><p id="-nue9rw_215">Configuration de l'Ingress : host, paths, className</p></li><li class="list__item" id="-nue9rw_212"><p id="-nue9rw_216">Configuration des ServiceAccounts</p></li></ul></section><section class="chapter"><h3 id="3-3-fichiers-de-valeurs-par-environnement" data-toc="3-3-fichiers-de-valeurs-par-environnement">3.3 Fichiers de valeurs par environnement</h3><p id="-nue9rw_217">Cr&eacute;ez deux fichiers de valeurs :</p><ul class="list _bullet" id="-nue9rw_218"><li class="list__item" id="-nue9rw_219"><p id="-nue9rw_221"><code class="code" id="-nue9rw_222">values-dev.yaml</code>: 1 r&eacute;plica API, 1 r&eacute;plica frontend, tag <code class="code" id="-nue9rw_223">latest</code>, ressources r&eacute;duites, Ingress sur <code class="code" id="-nue9rw_224">dev.filrouge.local</code></p></li><li class="list__item" id="-nue9rw_220"><p id="-nue9rw_225"><code class="code" id="-nue9rw_226">values-prod.yaml</code>: 3 r&eacute;plicas API, 2 r&eacute;plicas frontend, tag <code class="code" id="-nue9rw_227">1.0.0</code>, ressources augment&eacute;es, Ingress sur <code class="code" id="-nue9rw_228">filrouge.example.com</code></p></li></ul></section><section class="chapter"><h3 id="3-4-validation-et-d-ploiement" data-toc="3-4-validation-et-d-ploiement">3.4 Validation et d&eacute;ploiement</h3><ol class="list _decimal" id="-nue9rw_229" type="1"><li class="list__item" id="-nue9rw_230"><p id="-nue9rw_237">V&eacute;rifiez la syntaxe avec <code class="code" id="-nue9rw_238">helm lint</code></p></li><li class="list__item" id="-nue9rw_231"><p id="-nue9rw_239">G&eacute;n&eacute;rez les manifestes avec <code class="code" id="-nue9rw_240">helm template</code> pour les deux environnements et v&eacute;rifiez visuellement le r&eacute;sultat</p></li><li class="list__item" id="-nue9rw_232"><p id="-nue9rw_241">Installez le chart en environnement dev</p></li><li class="list__item" id="-nue9rw_233"><p id="-nue9rw_242">V&eacute;rifiez que tous les composants sont op&eacute;rationnels</p></li><li class="list__item" id="-nue9rw_234"><p id="-nue9rw_243">Mettez &agrave; jour la release en changeant le nombre de r&eacute;plicas de l'API &agrave; 2</p></li><li class="list__item" id="-nue9rw_235"><p id="-nue9rw_244">V&eacute;rifiez l'historique des r&eacute;visions</p></li><li class="list__item" id="-nue9rw_236"><p id="-nue9rw_245">Faites un rollback vers la r&eacute;vision 1</p></li></ol></section></section><section class="chapter"><h2 id="tape-4-v-rification-et-synth-se" data-toc="tape-4-v-rification-et-synth-se">&Eacute;tape 4 : V&eacute;rification et synth&egrave;se</h2><section class="chapter"><h3 id="4-1-v-rification-de-bout-en-bout" data-toc="4-1-v-rification-de-bout-en-bout">4.1 V&eacute;rification de bout en bout</h3><p id="-nue9rw_248">R&eacute;alisez les v&eacute;rifications suivantes :</p><ol class="list _decimal" id="-nue9rw_249" type="1"><li class="list__item" id="-nue9rw_250"><p id="-nue9rw_255">L'application est accessible via l'Ingress (ou port-forward)</p></li><li class="list__item" id="-nue9rw_251"><p id="-nue9rw_256">Les m&eacute;triques des pods applicatifs apparaissent dans Grafana</p></li><li class="list__item" id="-nue9rw_252"><p id="-nue9rw_257">Les pods tournent avec les SecurityContexts restrictifs (<code class="code" id="-nue9rw_258">kubectl get pod -o yaml | grep security</code>)</p></li><li class="list__item" id="-nue9rw_253"><p id="-nue9rw_259">Les ServiceAccounts sont correctement associ&eacute;s</p></li><li class="list__item" id="-nue9rw_254"><p id="-nue9rw_260">Le chart Helm peut &ecirc;tre mis &agrave; jour et annul&eacute; sans interruption</p></li></ol></section><section class="chapter"><h3 id="4-2-documentation" data-toc="4-2-documentation">4.2 Documentation</h3><p id="-nue9rw_261">R&eacute;digez un court document (1 page) qui r&eacute;sume :</p><ul class="list _bullet" id="-nue9rw_262"><li class="list__item" id="-nue9rw_263"><p id="-nue9rw_266">L'architecture d'observabilit&eacute; mise en place</p></li><li class="list__item" id="-nue9rw_264"><p id="-nue9rw_267">Les mesures de s&eacute;curit&eacute; appliqu&eacute;es</p></li><li class="list__item" id="-nue9rw_265"><p id="-nue9rw_268">La structure du chart Helm et les diff&eacute;rences entre les environnements dev et prod</p></li></ul></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-observabilit" data-toc="tape-1-observabilit">&Eacute;tape 1 : Observabilit&eacute;</h3><p id="-nue9rw_273"><span class="control" id="-nue9rw_280">1.1 Installation</span>:</p><div class="code-block" data-lang="bash">
+# Ajout du repository
+helm repo add prometheus-community \
+  https://prometheus-community.github.io/\
+helm-charts
+helm repo update
+
+# Installation
+helm install monitoring \
+  prometheus-community/kube-prometheus-stack \
+  --namespace monitoring \
+  --create-namespace \
+  --set grafana.adminPassword=FilRouge2024 \
+  --set prometheus.prometheusSpec.\
+retention=7d \
+  --set prometheus.prometheusSpec.\
+storageSpec=null
+
+# Vérification
+kubectl get pods -n monitoring
+</div><p id="-nue9rw_275"><span class="control" id="-nue9rw_281">1.2 Acc&egrave;s &agrave; Grafana</span>:</p><div class="code-block" data-lang="bash">
+kubectl port-forward -n monitoring \
+  svc/monitoring-grafana 3000:80
+# Ouvrir http://localhost:3000
+# Login : admin / FilRouge2024
+</div><p id="-nue9rw_277"><span class="control" id="-nue9rw_282">1.3 Requ&ecirc;tes PromQL</span>:</p><div class="code-block" data-lang="bash">
+kubectl port-forward -n monitoring \
+  svc/monitoring-kube-prometheus-prometheus \
+  9090:9090
+</div><div class="code-block" data-lang="promql">
+-- Nombre de pods par namespace
+count(kube_pod_info) by (namespace)
+
+-- Utilisation CPU par noeud (%)
+100 - (avg by (instance) (
+  rate(
+    node_cpu_seconds_total{mode=&quot;idle&quot;}[5m]
+  )
+) * 100)
+
+-- Mémoire disponible par noeud (Mo)
+node_memory_MemAvailable_bytes / 1024 / 1024
+</div></section><section class="chapter"><h3 id="tape-2-s-curit" data-toc="tape-2-s-curit">&Eacute;tape 2 : S&eacute;curit&eacute;</h3><p id="-nue9rw_283"><span class="control" id="-nue9rw_292">2.1 et 2.2 : ServiceAccounts et RBAC</span>:</p><div class="code-block" data-lang="yaml">
+# security.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-sa
+  namespace: dev
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: frontend-sa
+  namespace: dev
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: api-role
+  namespace: dev
+rules:
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;configmaps&quot;, &quot;secrets&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-binding
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: api-sa
+    namespace: dev
+roleRef:
+  kind: Role
+  name: api-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: frontend-role
+  namespace: dev
+rules:
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;configmaps&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: frontend-binding
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: frontend-sa
+    namespace: dev
+roleRef:
+  kind: Role
+  name: frontend-role
+  apiGroup: rbac.authorization.k8s.io
+</div><div class="code-block" data-lang="bash">
+kubectl apply -f security.yaml
+</div><p id="-nue9rw_286"><span class="control" id="-nue9rw_293">2.3 : Deployment s&eacute;curis&eacute; de l'API</span>:</p><div class="code-block" data-lang="yaml">
+# deployment-api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: dev
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: filrouge
+      component: api
+  template:
+    metadata:
+      labels:
+        app: filrouge
+        component: api
+    spec:
+      serviceAccountName: api-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: api
+          image: mon-api:1.0.0
+          ports:
+            - containerPort: 3000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+</div><p id="-nue9rw_288"><span class="control" id="-nue9rw_294">Deployment s&eacute;curis&eacute; du frontend</span>:</p><div class="code-block" data-lang="yaml">
+# deployment-frontend.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: filrouge
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: filrouge
+        component: frontend
+    spec:
+      serviceAccountName: frontend-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+      containers:
+        - name: frontend
+          image: mon-front:1.0.0
+          ports:
+            - containerPort: 80
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /var/cache/nginx
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
+</div><p id="-nue9rw_290"><span class="control" id="-nue9rw_295">2.4 : Pod Security Standards</span>:</p><div class="code-block" data-lang="bash">
+# Mode warn + audit d'abord
+kubectl label namespace dev \
+  pod-security.kubernetes.io/warn=restricted \
+  pod-security.kubernetes.io/audit=restricted
+
+# Redéployer pour vérifier
+kubectl apply -f deployment-api.yaml
+kubectl apply -f deployment-frontend.yaml
+
+# Si aucun avertissement, passer en enforce
+kubectl label namespace dev \
+  pod-security.kubernetes.io/\
+enforce=restricted
+</div></section><section class="chapter"><h3 id="tape-3-chart-helm" data-toc="tape-3-chart-helm">&Eacute;tape 3 : Chart Helm</h3><p id="-nue9rw_296">La structure compl&egrave;te du chart est document&eacute;e dans la correction de l'exercice final de la partie 12.3. Pour le d&eacute;ploiement :</p><div class="code-block" data-lang="bash">
+# Lint
+helm lint filrouge/
+
+# Template dev
+helm template filrouge-dev filrouge/ \
+  -f values-dev.yaml
+
+# Installation dev
+helm install filrouge-dev filrouge/ \
+  --namespace dev \
+  --create-namespace \
+  -f values-dev.yaml
+
+# Mise à jour (2 réplicas API)
+helm upgrade filrouge-dev filrouge/ \
+  --namespace dev \
+  -f values-dev.yaml \
+  --set api.replicaCount=2
+
+# Historique
+helm history filrouge-dev -n dev
+
+# Rollback
+helm rollback filrouge-dev 1 -n dev
+</div></section><section class="chapter"><h3 id="tape-4-v-rification" data-toc="tape-4-v-rification">&Eacute;tape 4 : V&eacute;rification</h3><div class="code-block" data-lang="bash">
+# Vérifier les pods
+kubectl get pods -n dev -o wide
+
+# Vérifier les SecurityContexts
+kubectl get pod -n dev \
+  -l component=api \
+  -o jsonpath='{.items[0].spec.containers[0]\
+.securityContext}'
+
+# Vérifier les ServiceAccounts
+kubectl get pod -n dev \
+  -l component=api \
+  -o jsonpath='{.items[0].spec\
+.serviceAccountName}'
+
+# Vérifier les métriques dans Grafana
+kubectl port-forward -n monitoring \
+  svc/monitoring-grafana 3000:80
+# Naviguer vers le dashboard Namespace (Pods)
+# et sélectionner le namespace dev
+</div></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-12-03.html" class="navigation-links__prev">Helm : le gestionnaire de packages Kubernetes</a><a href="module-12-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

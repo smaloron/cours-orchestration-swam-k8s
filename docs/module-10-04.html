@@ -1,0 +1,285 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:33.434935"><title>Autoscaling | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Autoscaling | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-10-04.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Autoscaling | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-10-04.html#webpage",
+    "url": "writerside-documentation/module-10-04.html",
+    "name": "Autoscaling | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-10-04" data-main-title="Autoscaling" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-10-00.md|Kubernetes : workloads et déploiements avancés"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-10-04" id="module-10-04.md">Autoscaling</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="gb1tyu_6">Vous avez configur&eacute; votre application avec un nombre fixe de r&eacute;plicas. Mais que se passe-t-il lors d'un pic de trafic &mdash; une vente flash, un lancement produit, un article viral ? Avec un nombre fixe de pods, soit vous sur-provisionnez en permanence (et gaspillez des ressources), soit vous sous-provisionnez (et vos utilisateurs subissent des lenteurs). Comment adapter automatiquement la capacit&eacute; &agrave; la demande r&eacute;elle ?</p><p id="gb1tyu_7">Pensez &agrave; un centre d'appels. En p&eacute;riode calme, 5 op&eacute;rateurs suffisent. Pendant les soldes, il en faut 30. Un bon gestionnaire ne garde pas 30 op&eacute;rateurs en permanence &mdash; il embauche des int&eacute;rimaires quand le volume d'appels augmente et r&eacute;duit l'effectif quand il diminue. Le HorizontalPodAutoscaler (HPA) de Kubernetes joue exactement ce r&ocirc;le : il surveille la charge de vos pods et ajuste leur nombre en temps r&eacute;el.</p><section class="chapter"><h3 id="le-metrics-server-source-de-donn-es-pour-le-scaling" data-toc="le-metrics-server-source-de-donn-es-pour-le-scaling">Le metrics-server : source de donn&eacute;es pour le scaling</h3><p id="gb1tyu_11">Avant de configurer l'autoscaling, une question se pose : comment Kubernetes conna&icirc;t-il la consommation de CPU et de m&eacute;moire de chaque pod ? Par d&eacute;faut, il ne la conna&icirc;t pas. C'est le r&ocirc;le du metrics-server, un composant l&eacute;ger qui collecte les m&eacute;triques de ressources aupr&egrave;s des kubelets de chaque n&oelig;ud.</p><p id="gb1tyu_12">Le metrics-server est le fournisseur des donn&eacute;es utilis&eacute;es par <code class="code" id="gb1tyu_19">kubectl top</code> et par le HPA. Sans lui, l'autoscaling ne peut pas fonctionner. Sur un cluster kubeadm, il doit &ecirc;tre install&eacute; manuellement.</p><div class="code-block" data-lang="bash">
+# Vérifier si metrics-server est installé
+kubectl get deployment metrics-server \
+  -n kube-system
+
+# Si absent, installer via le manifeste officiel
+kubectl apply -f \
+  https://github.com/kubernetes-sigs/\
+metrics-server/releases/latest/download/\
+components.yaml
+</div><aside class="prompt" data-type="warning" data-title="" id="gb1tyu_14"><p>Sur un cluster Multipass avec des certificats auto-sign&eacute;s, le metrics-server peut &eacute;chouer &agrave; se connecter aux kubelets. Dans ce cas, ajoutez l'argument `--kubelet-insecure-tls` au Deployment du metrics-server. Ce param&egrave;tre ne doit jamais &ecirc;tre utilis&eacute; en production.</p></aside><p id="gb1tyu_15">Pour v&eacute;rifier que le metrics-server fonctionne :</p><div class="code-block" data-lang="bash">
+# Métriques des nœuds
+kubectl top nodes
+
+# Métriques des pods
+kubectl top pods
+
+# Résultat attendu :
+# NAME        CPU(cores)  MEMORY(bytes)
+# api-xyz     25m         64Mi
+# api-abc     30m         68Mi
+</div><p id="gb1tyu_17">Si <code class="code" id="gb1tyu_20">kubectl top</code> retourne des r&eacute;sultats, le metrics-server est op&eacute;rationnel et le HPA pourra fonctionner.</p><section class="chapter"><h4 id="exemple-pratique-metrics" data-toc="exemple-pratique-metrics">Exemple pratique</h4><p id="gb1tyu_21">Explorons les m&eacute;triques disponibles :</p><div class="code-block" data-lang="bash">
+# Métriques détaillées par namespace
+kubectl top pods -n default \
+  --sort-by=cpu
+
+# Métriques d'un pod spécifique
+kubectl top pod api-filrouge-xyz
+
+# Métriques de tous les conteneurs d'un pod
+kubectl top pod api-filrouge-xyz \
+  --containers
+</div><p id="gb1tyu_23">Ces commandes vous permettent de comprendre la consommation de vos pods et de choisir des seuils de scaling pertinents.</p></section></section><section class="chapter"><h3 id="le-horizontalpodautoscaler-hpa" data-toc="le-horizontalpodautoscaler-hpa">Le HorizontalPodAutoscaler (HPA)</h3><p id="gb1tyu_24">Le HPA est le m&eacute;canisme central de l'autoscaling dans Kubernetes. Il surveille une ou plusieurs m&eacute;triques (CPU, m&eacute;moire, m&eacute;triques personnalis&eacute;es) et ajuste automatiquement le nombre de r&eacute;plicas d'un Deployment, d'un ReplicaSet ou d'un StatefulSet.</p><p id="gb1tyu_25">Le fonctionnement du HPA suit un cycle simple :</p><ol class="list _decimal" id="gb1tyu_26" type="1"><li class="list__item" id="gb1tyu_43"><p id="gb1tyu_47">Toutes les 15 secondes (par d&eacute;faut), le HPA interroge le metrics-server</p></li><li class="list__item" id="gb1tyu_44"><p id="gb1tyu_48">Il calcule le ratio entre la valeur actuelle et la valeur cible</p></li><li class="list__item" id="gb1tyu_45"><p id="gb1tyu_49">Il d&eacute;duit le nombre de r&eacute;plicas n&eacute;cessaire</p></li><li class="list__item" id="gb1tyu_46"><p id="gb1tyu_50">Il ajuste le nombre de r&eacute;plicas dans les limites configur&eacute;es</p></li></ol><p id="gb1tyu_27">La formule de calcul est :</p><div class="code-block" data-lang="none">
+réplicas désirés = ceil(
+  réplicas actuels
+  × (métrique actuelle / métrique cible)
+)
+</div><p id="gb1tyu_29">Par exemple, avec 3 r&eacute;plicas et une utilisation CPU de 75 % pour une cible de 50 % :</p><div class="code-block" data-lang="none">
+réplicas = ceil(3 × (75 / 50)) = ceil(4.5) = 5
+</div><p id="gb1tyu_31">Kubernetes passera &agrave; 5 r&eacute;plicas pour ramener l'utilisation moyenne autour de 50 %.</p><p id="gb1tyu_32">Voici un manifeste HPA complet :</p><div class="code-block" data-lang="yaml">
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-filrouge
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 60
+</div><p id="gb1tyu_34">Analysons les sections importantes :</p><ul class="list _bullet" id="gb1tyu_35"><li class="list__item" id="gb1tyu_51"><p id="gb1tyu_56"><code class="code" id="gb1tyu_57">scaleTargetRef</code>: cible du scaling (ici le Deployment <code class="code" id="gb1tyu_58">api-filrouge</code>)</p></li><li class="list__item" id="gb1tyu_52"><p id="gb1tyu_59"><code class="code" id="gb1tyu_60">minReplicas</code>/<code class="code" id="gb1tyu_61">maxReplicas</code>: bornes du scaling (jamais moins de 2, jamais plus de 10)</p></li><li class="list__item" id="gb1tyu_53"><p id="gb1tyu_62"><code class="code" id="gb1tyu_63">metrics</code>: la cible est 50 % d'utilisation CPU moyenne et 70 % de m&eacute;moire. Le HPA utilise la m&eacute;trique qui demande le plus de r&eacute;plicas.</p></li><li class="list__item" id="gb1tyu_54"><p id="gb1tyu_64"><code class="code" id="gb1tyu_65">behavior.scaleDown</code>: r&eacute;duit de maximum 2 pods par minute, avec une fen&ecirc;tre de stabilisation de 5 minutes (&eacute;vite les oscillations)</p></li><li class="list__item" id="gb1tyu_55"><p id="gb1tyu_66"><code class="code" id="gb1tyu_67">behavior.scaleUp</code>: peut doubler le nombre de pods par minute, avec seulement 30 secondes de stabilisation (r&eacute;action rapide aux pics)</p></li></ul><svg aria-roledescription="sequence" role="graphics-document document" viewBox="-82.5 -10 1043.5 919" style="max-width: 1043.5px;" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid"><g><rect class="actor actor-bottom" ry="3" rx="3" name="P" height="65" width="150" stroke="#666" fill="#eaeaea" y="833" x="761"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="865.5" x="836"><tspan dy="0" x="836">Pods</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="D" height="65" width="150" stroke="#666" fill="#eaeaea" y="833" x="468"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="865.5" x="543"><tspan dy="0" x="543">Deployment</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="MS" height="65" width="150" stroke="#666" fill="#eaeaea" y="833" x="268"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="865.5" x="343"><tspan dy="0" x="343">metrics-server</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="HPA" height="65" width="150" stroke="#666" fill="#eaeaea" y="833" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="865.5" x="75"><tspan dy="0" x="75">HPA Controller</tspan></text></g><g><line name="P" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="833" x2="836" y1="5" x1="836" id="actor1262"></line><g id="root-1262"><rect class="actor actor-top" ry="3" rx="3" name="P" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="761"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="836"><tspan dy="0" x="836">Pods</tspan></text></g></g><g><line name="D" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="833" x2="543" y1="5" x1="543" id="actor1261"></line><g id="root-1261"><rect class="actor actor-top" ry="3" rx="3" name="D" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="468"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="543"><tspan dy="0" x="543">Deployment</tspan></text></g></g><g><line name="MS" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="833" x2="343" y1="5" x1="343" id="actor1260"></line><g id="root-1260"><rect class="actor actor-top" ry="3" rx="3" name="MS" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="268"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="343"><tspan dy="0" x="343">metrics-server</tspan></text></g></g><g><line name="HPA" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="833" x2="75" y1="5" x1="75" id="actor1259"></line><g id="root-1259"><rect class="actor actor-top" ry="3" rx="3" name="HPA" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="75"><tspan dy="0" x="75">HPA Controller</tspan></text></g></g><g></g><defs><symbol height="24" width="24" id="computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto-start-reverse" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="7.9" id="arrowhead"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refY="4.5" refX="4" orient="auto" markerHeight="8" markerWidth="15" id="crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="15.5" id="filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="40" markerWidth="60" refY="15" refX="15" id="sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><g><line class="loopLine" y2="75" x2="847" y1="75" x1="-31"></line><line class="loopLine" y2="390" x2="847" y1="75" x1="847"></line><line class="loopLine" y2="390" x2="847" y1="390" x1="-31"></line><line class="loopLine" y2="390" x2="-31" y1="75" x1="-31"></line><polygon class="labelBox" points="-31,75 19,75 19,88 10.6,95 -31,95"></polygon><text style="font-size: 16px; font-weight: 400;" class="labelText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="88" x="-6">loop</text><text style="font-size: 16px; font-weight: 400;" class="loopText" text-anchor="middle" y="93" x="433"><tspan x="433">[Toutes les 15 secondes]</tspan></text></g><g><rect class="note" height="39" width="199" stroke="#666" fill="#EDF2AE" y="400" x="-24.5"></rect><text style="font-size: 16px; font-weight: 400;" dy="1em" class="noteText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="405" x="75"><tspan x="75">Plus tard, trafic diminue</tspan></text></g><g><rect class="note" height="39" width="159" stroke="#666" fill="#EDF2AE" y="668" x="-4.5"></rect><text style="font-size: 16px; font-weight: 400;" dy="1em" class="noteText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="673" x="75"><tspan x="75">Stabilisation 5 min</tspan></text></g><g><line class="loopLine" y2="449" x2="847" y1="449" x1="-32.5"></line><line class="loopLine" y2="813" x2="847" y1="449" x1="847"></line><line class="loopLine" y2="813" x2="847" y1="813" x1="-32.5"></line><line class="loopLine" y2="813" x2="-32.5" y1="449" x1="-32.5"></line><polygon class="labelBox" points="-32.5,449 17.5,449 17.5,462 9.1,469 -32.5,469"></polygon><text style="font-size: 16px; font-weight: 400;" class="labelText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="462" x="-7">loop</text><text style="font-size: 16px; font-weight: 400;" class="loopText" text-anchor="middle" y="467" x="432.25"><tspan x="432.25">[Toutes les 15 secondes]</tspan></text></g><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="125" x="208">Récupérer métriques CPU</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="158" x2="339" y1="158" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="173" x="211">CPU moyen = 75%</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="206" x2="79" y1="206" x1="342"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="221" x="76">Calcul : ceil(3 × 75/50) = 5</text><path style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" d="M 76,254 C 136,244 136,284 76,274"></path><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="299" x="308">Scale à 5 réplicas</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="332" x2="539" y1="332" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="347" x="688">Crée 2 pods supplémentaires</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="380" x2="832" y1="380" x1="544"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="499" x="208">Récupérer métriques CPU</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="532" x2="339" y1="532" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="547" x="211">CPU moyen = 30%</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="580" x2="79" y1="580" x1="342"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="595" x="76">Calcul : ceil(5 × 30/50) = 3</text><path style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" d="M 76,628 C 136,618 136,658 76,648"></path><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="722" x="308">Scale à 3 réplicas</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="755" x2="539" y1="755" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="770" x="688">Supprime 2 pods</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="803" x2="832" y1="803" x1="544"></line></svg><aside class="prompt" data-type="tip" data-title="" id="gb1tyu_37"><p>Le champ `behavior` est optionnel mais fortement recommand&eacute; en production. Sans lui, le HPA peut osciller rapidement entre scale up et scale down (ph&eacute;nom&egrave;ne de &laquo; flapping &raquo;). La fen&ecirc;tre de stabilisation de 300 secondes pour le scale down est une bonne pratique courante.</p></aside><p id="gb1tyu_38">Un point crucial : pour que le HPA fonctionne, les conteneurs doivent avoir des <code class="code" id="gb1tyu_68">requests</code> de ressources d&eacute;finies. Le HPA calcule le pourcentage d'utilisation par rapport aux requests, pas aux limits :</p><div class="code-block" data-lang="yaml">
+containers:
+  - name: api
+    image: myapp/api:v1.0
+    resources:
+      requests:
+        cpu: &quot;250m&quot;
+        memory: &quot;128Mi&quot;
+      limits:
+        cpu: &quot;500m&quot;
+        memory: &quot;256Mi&quot;
+</div><p id="gb1tyu_40">Si le pod utilise 125m de CPU avec un request de 250m, l'utilisation est de 50 %.</p><section class="chapter"><h4 id="exemple-pratique-hpa" data-toc="exemple-pratique-hpa">Exemple pratique</h4><p id="gb1tyu_69">Mettons en place un HPA et g&eacute;n&eacute;rons de la charge pour observer le scaling :</p><div class="code-block" data-lang="bash">
+# 1. Déployer l'application avec requests
+kubectl apply -f api-deployment.yaml
+
+# 2. Créer le HPA
+kubectl apply -f api-hpa.yaml
+
+# 3. Vérifier l'état du HPA
+kubectl get hpa api-hpa
+
+# Résultat :
+# NAME     REFERENCE           TARGETS  MIN  MAX  REPLICAS
+# api-hpa  Deployment/api-fr.  12%/50%  2    10   2
+
+# 4. Générer de la charge
+kubectl run load-generator --rm -it \
+  --image=busybox:1.36 -- sh -c '
+  while true; do
+    wget -q -O- http://api-service:8080/;
+    done'
+
+# 5. Observer le scaling en temps réel
+kubectl get hpa api-hpa -w
+
+# 6. Observer les pods apparaître
+kubectl get pods -l app=api -w
+</div><p id="gb1tyu_71">Apr&egrave;s quelques minutes de charge, vous verrez le nombre de r&eacute;plicas augmenter. En arr&ecirc;tant le g&eacute;n&eacute;rateur de charge (Ctrl+C), les r&eacute;plicas diminueront progressivement apr&egrave;s la fen&ecirc;tre de stabilisation.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="gb1tyu_72">Le HPA suivant est configur&eacute; pour une API de e-commerce :</p><div class="code-block" data-lang="yaml">
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: shop-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: shop-api
+  minReplicas: 1
+  maxReplicas: 50
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80
+</div><p id="gb1tyu_74">L'API a actuellement 4 r&eacute;plicas avec une utilisation CPU moyenne de 120 %. Combien de r&eacute;plicas le HPA va-t-il demander ? Identifiez &eacute;galement deux probl&egrave;mes potentiels dans cette configuration.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="gb1tyu_76"><span class="control" id="gb1tyu_81">Calcul du nombre de r&eacute;plicas</span>:</p><div class="code-block" data-lang="none">
+réplicas = ceil(4 × (120 / 80)) = ceil(6) = 6
+</div><p id="gb1tyu_78">Le HPA va passer &agrave; 6 r&eacute;plicas.</p><p id="gb1tyu_79"><span class="control" id="gb1tyu_82">Probl&egrave;mes identifi&eacute;s</span>:</p><ol class="list _decimal" id="gb1tyu_80" type="1"><li class="list__item" id="gb1tyu_83"><p id="gb1tyu_86"><span class="control" id="gb1tyu_87"><code class="code" id="gb1tyu_88">minReplicas: 1</code> est risqu&eacute;</span> pour un e-commerce. Si le trafic diminue, le HPA peut descendre &agrave; 1 seul pod. Si ce pod tombe en panne, l'application est enti&egrave;rement indisponible le temps qu'un nouveau pod d&eacute;marre. Un minimum de 2 ou 3 est plus prudent pour la haute disponibilit&eacute;.</p></li><li class="list__item" id="gb1tyu_84"><p id="gb1tyu_89"><span class="control" id="gb1tyu_90"><code class="code" id="gb1tyu_91">averageUtilization: 80</code> est trop &eacute;lev&eacute;</span>. &Agrave; 80 % d'utilisation moyenne, les pods travaillent presque &agrave; pleine capacit&eacute;. Un pic soudain d&eacute;passera 100 % avant que le HPA n'ait le temps de cr&eacute;er de nouveaux pods (le cycle de v&eacute;rification est de 15 secondes, plus le temps de d&eacute;marrage des pods). Une cible de 50-60 % laisse une marge de man&oelig;uvre pour absorber les variations.</p></li><li class="list__item" id="gb1tyu_85"><p id="gb1tyu_92"><span class="control" id="gb1tyu_93">Absence de <code class="code" id="gb1tyu_95">behavior</code></span>. Sans fen&ecirc;tre de stabilisation, le HPA peut osciller rapidement. De plus, <code class="code" id="gb1tyu_94">maxReplicas: 50</code> sans politique de scale up progressive pourrait cr&eacute;er 50 pods d'un coup et surcharger le cluster.</p></li></ol></div></div></section></section></section><section class="chapter"><h3 id="introduction-au-verticalpodautoscaler-vpa" data-toc="introduction-au-verticalpodautoscaler-vpa">Introduction au VerticalPodAutoscaler (VPA)</h3><p id="gb1tyu_96">Le HPA ajuste le nombre de pods. Mais que faire si un pod unique a besoin de plus de CPU ou de m&eacute;moire ? C'est le r&ocirc;le du VerticalPodAutoscaler (VPA), qui ajuste les requests et limits des conteneurs plut&ocirc;t que le nombre de r&eacute;plicas.</p><p id="gb1tyu_97">Le VPA n'est pas inclus par d&eacute;faut dans Kubernetes &mdash; c'est un projet compl&eacute;mentaire qui doit &ecirc;tre install&eacute; s&eacute;par&eacute;ment. Son fonctionnement repose sur trois composants :</p><ul class="list _bullet" id="gb1tyu_98"><li class="list__item" id="gb1tyu_106"><p id="gb1tyu_109"><span class="control" id="gb1tyu_110">Recommender</span>: analyse l'historique de consommation et propose des valeurs de requests/limits</p></li><li class="list__item" id="gb1tyu_107"><p id="gb1tyu_111"><span class="control" id="gb1tyu_112">Updater</span>: applique les recommandations en red&eacute;marrant les pods concern&eacute;s</p></li><li class="list__item" id="gb1tyu_108"><p id="gb1tyu_113"><span class="control" id="gb1tyu_114">Admission Controller</span>: injecte les valeurs recommand&eacute;es dans les nouveaux pods</p></li></ul><div class="code-block" data-lang="yaml">
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: api-vpa
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-filrouge
+  updatePolicy:
+    updateMode: &quot;Off&quot;
+  resourcePolicy:
+    containerPolicies:
+      - containerName: api
+        minAllowed:
+          cpu: &quot;100m&quot;
+          memory: &quot;64Mi&quot;
+        maxAllowed:
+          cpu: &quot;2&quot;
+          memory: &quot;1Gi&quot;
+</div><p id="gb1tyu_100">Dans cet exemple, <code class="code" id="gb1tyu_115">updateMode: &quot;Off&quot;</code> signifie que le VPA ne modifie pas automatiquement les pods &mdash; il se contente de fournir des recommandations consultables. C'est le mode le plus s&ucirc;r pour commencer :</p><div class="code-block" data-lang="bash">
+# Consulter les recommandations
+kubectl describe vpa api-vpa
+
+# Résultat typique :
+# Recommendation:
+#   Container Recommendations:
+#     Container Name: api
+#     Lower Bound:
+#       Cpu:     100m
+#       Memory:  128Mi
+#     Target:
+#       Cpu:     250m
+#       Memory:  256Mi
+#     Upper Bound:
+#       Cpu:     500m
+#       Memory:  512Mi
+</div><p id="gb1tyu_102">Les trois modes du VPA sont :</p><ul class="list _bullet" id="gb1tyu_103"><li class="list__item" id="gb1tyu_116"><p id="gb1tyu_119"><code class="code" id="gb1tyu_120">Off</code>: recommandations uniquement, pas de modification</p></li><li class="list__item" id="gb1tyu_117"><p id="gb1tyu_121"><code class="code" id="gb1tyu_122">Initial</code>: applique les valeurs uniquement aux nouveaux pods</p></li><li class="list__item" id="gb1tyu_118"><p id="gb1tyu_123"><code class="code" id="gb1tyu_124">Auto</code>: red&eacute;marre les pods existants pour appliquer les nouvelles valeurs</p></li></ul><aside class="prompt" data-type="warning" data-title="" id="gb1tyu_104"><p>Le HPA et le VPA ne doivent pas &ecirc;tre utilis&eacute;s simultan&eacute;ment sur la m&ecirc;me m&eacute;trique (par exemple, les deux sur CPU). Cela cr&eacute;e un conflit : le HPA ajoute des pods tandis que le VPA modifie les requests, ce qui fausse les calculs du HPA. Si vous utilisez les deux, configurez le HPA sur CPU et le VPA uniquement sur la m&eacute;moire, ou inversement.</p></aside><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="gb1tyu_125">Votre &eacute;quipe h&eacute;site entre le HPA et le VPA pour une application de traitement de fichiers qui re&ccedil;oit un volume variable de requ&ecirc;tes. Chaque requ&ecirc;te est gourmande en m&eacute;moire (traitement d'images). Quelle strat&eacute;gie d'autoscaling recommanderiez-vous ? Justifiez votre choix.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><p id="gb1tyu_127"><span class="control" id="gb1tyu_132">Recommandation : combiner HPA et VPA avec une r&eacute;partition des m&eacute;triques.</span></p><p id="gb1tyu_128">Pour une application de traitement d'images &agrave; volume variable :</p><ul class="list _bullet" id="gb1tyu_129"><li class="list__item" id="gb1tyu_133"><p id="gb1tyu_135"><span class="control" id="gb1tyu_136">HPA sur CPU</span>: le nombre de requ&ecirc;tes varie, donc le nombre de pods doit s'adapter. Le HPA ajuste le nombre de r&eacute;plicas en fonction de la charge CPU (indicateur du nombre de traitements en cours).</p></li><li class="list__item" id="gb1tyu_134"><p id="gb1tyu_137"><span class="control" id="gb1tyu_138">VPA sur m&eacute;moire (mode Off ou Initial)</span>: chaque image consomme une quantit&eacute; de m&eacute;moire variable selon sa taille. Le VPA analyse la consommation r&eacute;elle et recommande des requests m&eacute;moire adapt&eacute;es. En mode <code class="code" id="gb1tyu_139">Off</code>, l'&eacute;quipe applique manuellement les recommandations apr&egrave;s analyse ; en mode <code class="code" id="gb1tyu_140">Initial</code>, les nouvelles pods utilisent les valeurs optimis&eacute;es.</p></li></ul><p id="gb1tyu_130">Cette combinaison &eacute;vite le conflit HPA/VPA (m&eacute;triques diff&eacute;rentes) tout en adaptant &agrave; la fois le nombre de pods (volume de requ&ecirc;tes) et les ressources par pod (taille des images trait&eacute;es).</p><p id="gb1tyu_131"><span class="control" id="gb1tyu_141">Alternative plus simple</span>: si l'&eacute;quipe d&eacute;bute avec le scaling, un HPA sur CPU avec des requests m&eacute;moire g&eacute;n&eacute;reuses (bas&eacute;es sur les observations de <code class="code" id="gb1tyu_142">kubectl top</code>) est un bon compromis entre simplicit&eacute; et efficacit&eacute;.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="gb1tyu_143">Vous &ecirc;tes responsable du d&eacute;ploiement de l'API fil rouge sur le cluster Kubernetes. L'application conna&icirc;t des pics de trafic quotidiens entre 12 h et 14 h (pause d&eacute;jeuner) et entre 18 h et 20 h (sortie du travail). En dehors de ces cr&eacute;neaux, le trafic est faible. Actuellement, 3 r&eacute;plicas tournent en permanence.</p><p id="gb1tyu_144">R&eacute;digez un manifeste complet comprenant :</p><ol class="list _decimal" id="gb1tyu_145" type="1"><li class="list__item" id="gb1tyu_148"><p id="gb1tyu_150">Un Deployment pour l'API avec des requests et limits de ressources appropri&eacute;es</p></li><li class="list__item" id="gb1tyu_149"><p id="gb1tyu_151">Un HPA qui scale entre 2 et 8 r&eacute;plicas avec une cible CPU de 50 %, et qui inclut des politiques de scaling prudentes (scale down lent, scale up rapide)</p></li></ol><p id="gb1tyu_146">Expliquez vos choix de configuration et comment tester le bon fonctionnement de l'autoscaling.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="gb1tyu_152"><span class="control" id="gb1tyu_161">Deployment avec requests et limits</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-filrouge
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api-filrouge
+  template:
+    metadata:
+      labels:
+        app: api-filrouge
+    spec:
+      containers:
+        - name: api
+          image: myapp/api:v1.0
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: &quot;200m&quot;
+              memory: &quot;128Mi&quot;
+            limits:
+              cpu: &quot;500m&quot;
+              memory: &quot;256Mi&quot;
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+</div><p id="gb1tyu_154"><span class="control" id="gb1tyu_162">HPA avec politiques de scaling</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-filrouge-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-filrouge
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Pods
+          value: 4
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 120
+</div><p id="gb1tyu_156"><span class="control" id="gb1tyu_163">Explications des choix</span>:</p><ul class="list _bullet" id="gb1tyu_157"><li class="list__item" id="gb1tyu_164"><p id="gb1tyu_169"><span class="control" id="gb1tyu_170">Requests CPU &agrave; 200m</span>: bas&eacute; sur une observation typique de consommation au repos. La cible HPA de 50 % signifie que le scaling se d&eacute;clenche quand l'utilisation d&eacute;passe 100m par pod.</p></li><li class="list__item" id="gb1tyu_165"><p id="gb1tyu_171"><span class="control" id="gb1tyu_172">minReplicas: 2</span>: garantit la haute disponibilit&eacute; m&ecirc;me en p&eacute;riode creuse. Si un pod tombe, l'autre continue de servir.</p></li><li class="list__item" id="gb1tyu_166"><p id="gb1tyu_173"><span class="control" id="gb1tyu_174">maxReplicas: 8</span>: limite raisonnable pour &eacute;viter de saturer le cluster. 8 pods &agrave; 200m de requests = 1600m de CPU demand&eacute; au maximum.</p></li><li class="list__item" id="gb1tyu_167"><p id="gb1tyu_175"><span class="control" id="gb1tyu_176">Scale up rapide</span>: stabilisation de 30 secondes et jusqu'&agrave; 4 pods ajout&eacute;s par minute. Les pics de 12 h et 18 h arrivent progressivement mais n&eacute;cessitent une r&eacute;action rapide.</p></li><li class="list__item" id="gb1tyu_168"><p id="gb1tyu_177"><span class="control" id="gb1tyu_178">Scale down lent</span>: stabilisation de 5 minutes et maximum 1 pod retir&eacute; toutes les 2 minutes. Cela &eacute;vite de r&eacute;duire trop vite et de devoir re-scaler imm&eacute;diatement si le trafic remonte.</p></li></ul><p id="gb1tyu_158"><span class="control" id="gb1tyu_179">Proc&eacute;dure de test</span>:</p><div class="code-block" data-lang="bash">
+# 1. Déployer
+kubectl apply -f api-deployment.yaml
+kubectl apply -f api-hpa.yaml
+
+# 2. Vérifier l'état initial
+kubectl get hpa api-filrouge-hpa
+
+# 3. Générer un pic de charge
+kubectl run load-test --rm -it \
+  --image=busybox:1.36 -- sh -c '
+  while true; do
+    for i in $(seq 1 10); do
+      wget -q -O- \
+        http://api-service:8080/ &amp;
+    done
+    sleep 0.5
+  done'
+
+# 4. Observer le scaling
+kubectl get hpa api-filrouge-hpa -w
+kubectl get pods -l app=api-filrouge -w
+
+# 5. Arrêter la charge (Ctrl+C)
+# et observer le scale down progressif
+</div><p id="gb1tyu_160">Les probes de readiness sur le Deployment sont essentielles pour l'autoscaling : elles garantissent que les nouveaux pods ne re&ccedil;oivent du trafic qu'une fois r&eacute;ellement pr&ecirc;ts, &eacute;vitant ainsi des erreurs pendant le scale up.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="gb1tyu_180">L'autoscaling est la pi&egrave;ce finale du puzzle pour des d&eacute;ploiements Kubernetes pr&ecirc;ts pour la production. Le metrics-server fournit les donn&eacute;es, le HPA ajuste le nombre de pods en fonction de la charge, et le VPA optimise les ressources allou&eacute;es &agrave; chaque pod. En combinant l'autoscaling avec des probes bien configur&eacute;es et une strat&eacute;gie de d&eacute;ploiement adapt&eacute;e, vous disposez d'une application capable de s'adapter automatiquement aux variations de trafic tout en maintenant une qualit&eacute; de service constante.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-10-03.html" class="navigation-links__prev">Probes : liveness, readiness et startup</a><a href="module-10-98-tp.html" class="navigation-links__next">TP : d&eacute;ploiement avanc&eacute; de l'application fil rouge</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

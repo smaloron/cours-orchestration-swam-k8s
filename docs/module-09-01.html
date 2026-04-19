@@ -1,0 +1,243 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:33.003038"><title>Pr&eacute;paration des machines virtuelles | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Pr&eacute;paration des machines virtuelles | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-09-01.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Pr&eacute;paration des machines virtuelles | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-09-01.html#webpage",
+    "url": "writerside-documentation/module-09-01.html",
+    "name": "Pr&eacute;paration des machines virtuelles | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-09-01" data-main-title="Préparation des machines virtuelles" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-09-00.md|Kubernetes multi-noeuds avec Multipass"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-09-01" id="module-09-01.md">Préparation des machines virtuelles</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-mha3zx_6">Avant de construire un immeuble, il faut pr&eacute;parer le terrain : niveler le sol, couler les fondations, s'assurer que les raccordements en eau et &eacute;lectricit&eacute; sont pr&ecirc;ts. Construire un cluster Kubernetes multi-noeuds suit exactement la m&ecirc;me logique. Chaque machine virtuelle doit disposer de tous les outils et configurations n&eacute;cessaires avant de pouvoir accueillir les composants Kubernetes. Dans cette partie, vous allez pr&eacute;parer trois VM Ubuntu avec Multipass en automatisant l'installation de tous les pr&eacute;requis gr&acirc;ce &agrave; cloud-init.</p><p id="-mha3zx_7">Si vous avez suivi le module 2 sur Multipass, vous savez d&eacute;j&agrave; cr&eacute;er et g&eacute;rer des VM. Ici, nous allons aller plus loin en pr&eacute;parant un fichier cloud-init sp&eacute;cifiquement con&ccedil;u pour Kubernetes, qui automatise toutes les &eacute;tapes fastidieuses de configuration syst&egrave;me.</p><section class="chapter"><h3 id="les-pr-requis-syst-me-de-kubernetes" data-toc="les-pr-requis-syst-me-de-kubernetes">Les pr&eacute;requis syst&egrave;me de Kubernetes</h3><p id="-mha3zx_12">Pourquoi Kubernetes impose-t-il autant de pr&eacute;requis avant m&ecirc;me de pouvoir s'installer ? Pensez &agrave; un orchestre symphonique : avant le concert, chaque musicien doit avoir son instrument accord&eacute;, sa partition, et conna&icirc;tre le tempo. Si un seul violon est d&eacute;saccord&eacute;, toute la symphonie en souffre. De la m&ecirc;me mani&egrave;re, Kubernetes a besoin que chaque noeud soit configur&eacute; de fa&ccedil;on pr&eacute;cise pour garantir le bon fonctionnement du cluster.</p><p id="-mha3zx_13">Les pr&eacute;requis se r&eacute;partissent en quatre cat&eacute;gories principales. Premi&egrave;rement, le <span class="control" id="-mha3zx_19">runtime de conteneurs</span>. Kubernetes ne construit ni n'ex&eacute;cute directement les conteneurs. Il d&eacute;l&egrave;gue cette responsabilit&eacute; &agrave; un runtime compatible avec la norme CRI (Container Runtime Interface). Le runtime le plus courant est <code class="code" id="-mha3zx_20">containerd</code>, qui est d'ailleurs install&eacute; avec Docker. C'est lui qui se charge de t&eacute;l&eacute;charger les images, de cr&eacute;er les conteneurs et de les superviser au niveau syst&egrave;me.</p><p id="-mha3zx_14">Deuxi&egrave;mement, les <span class="control" id="-mha3zx_21">outils kubeadm, kubelet et kubectl</span>. <code class="code" id="-mha3zx_22">kubeadm</code> est l'outil d'amor&ccedil;age du cluster : il initialise le control plane et g&eacute;n&egrave;re les tokens permettant aux workers de rejoindre le cluster. <code class="code" id="-mha3zx_23">kubelet</code> est l'agent qui tourne sur chaque noeud et qui re&ccedil;oit les instructions du control plane pour lancer ou arr&ecirc;ter des pods. <code class="code" id="-mha3zx_24">kubectl</code> est le client en ligne de commande qui vous permet de dialoguer avec l'API server.</p><p id="-mha3zx_15">Troisi&egrave;mement, la <span class="control" id="-mha3zx_25">d&eacute;sactivation du swap</span>. C'est une exigence stricte de <code class="code" id="-mha3zx_26">kubelet</code>: si le swap est activ&eacute;, <code class="code" id="-mha3zx_27">kubelet</code> refuse de d&eacute;marrer. La raison est technique : Kubernetes g&egrave;re finement la m&eacute;moire allou&eacute;e &agrave; chaque pod via les <code class="code" id="-mha3zx_28">requests</code> et <code class="code" id="-mha3zx_29">limits</code>. Si le syst&egrave;me d'exploitation utilise du swap, les garanties de m&eacute;moire deviennent impr&eacute;visibles et le scheduler ne peut plus prendre de d&eacute;cisions fiables.</p><p id="-mha3zx_16">Quatri&egrave;mement, les <span class="control" id="-mha3zx_30">modules noyau et param&egrave;tres sysctl</span>. Kubernetes a besoin que le noyau Linux charge les modules <code class="code" id="-mha3zx_31">overlay</code> (pour le syst&egrave;me de fichiers en couches des conteneurs) et <code class="code" id="-mha3zx_32">br_netfilter</code> (pour que le trafic r&eacute;seau passant par les bridges Linux soit trait&eacute; par iptables). Les param&egrave;tres sysctl <code class="code" id="-mha3zx_33">net.bridge.bridge-nf-call-iptables</code> et <code class="code" id="-mha3zx_34">net.ipv4.ip_forward</code> doivent &ecirc;tre activ&eacute;s pour que le r&eacute;seau des pods fonctionne correctement entre les noeuds.</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 276 846"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="276" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M138,62L138,66.167C138,70.333,138,78.667,138,84.917C138,91.167,138,95.333,138,98.833C138,102.333,138,105.167,138,106.583L138,108"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_C_1" d="M138,166L138,170.167C138,174.333,138,182.667,138,188.917C138,195.167,138,199.333,138,202.833C138,206.333,138,209.167,138,210.583L138,212"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_D_2" d="M138,270L138,274.167C138,278.333,138,286.667,138,292.917C138,299.167,138,303.333,138,306.833C138,310.333,138,313.167,138,314.583L138,316"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_E_3" d="M138,398L138,402.167C138,406.333,138,414.667,138,420.917C138,427.167,138,431.333,138,434.833C138,438.333,138,441.167,138,442.583L138,444"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_E_F_4" d="M138,502L138,506.167C138,510.333,138,518.667,138,524.917C138,531.167,138,535.333,138,538.833C138,542.333,138,545.167,138,546.583L138,548"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F_G_5" d="M138,606L138,610.167C138,614.333,138,622.667,138,628.917C138,635.167,138,639.333,138,642.833C138,646.333,138,649.167,138,650.583L138,652"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_G_H_6" d="M138,734L138,738.167C138,742.333,138,750.667,138,756.917C138,763.167,138,767.333,138,770.833C138,774.333,138,777.167,138,778.583L138,780"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(138, 35)" id="flowchart-A-7126" class="node default"><rect height="54" width="186.75" y="-27" x="-93.375" data-et="node" data-id="abc" style="fill:#f9f9f9 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-63.375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="126.75"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>VM Ubuntu vierge</p></span></div></foreignObject></g></g><g transform="translate(138, 139)" id="flowchart-B-7127" class="node default"><rect height="54" width="229.421875" y="-27" x="-114.7109375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-84.7109375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="169.421875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Mise à jour des paquets</p></span></div></foreignObject></g></g><g transform="translate(138, 243)" id="flowchart-C-7129" class="node default"><rect height="54" width="220.234375" y="-27" x="-110.1171875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-80.1171875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="160.234375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Désactivation du swap</p></span></div></foreignObject></g></g><g transform="translate(138, 359)" id="flowchart-D-7131" class="node default"><rect height="78" width="260" y="-39" x="-130" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-100, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Modules noyau : overlay, br_netfilter</p></span></div></foreignObject></g></g><g transform="translate(138, 475)" id="flowchart-E-7133" class="node default"><rect height="54" width="238.328125" y="-27" x="-119.1640625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-89.1640625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="178.328125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Paramètres sysctl réseau</p></span></div></foreignObject></g></g><g transform="translate(138, 579)" id="flowchart-F-7135" class="node default"><rect height="54" width="245.578125" y="-27" x="-122.7890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-92.7890625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="185.578125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Installation de containerd</p></span></div></foreignObject></g></g><g transform="translate(138, 695)" id="flowchart-G-7137" class="node default"><rect height="78" width="260" y="-39" x="-130" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-100, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Installation de kubeadm, kubelet, kubectl</p></span></div></foreignObject></g></g><g transform="translate(138, 811)" id="flowchart-H-7139" class="node default"><rect height="54" width="247.515625" y="-27" x="-123.7578125" data-et="node" data-id="abc" style="fill:#d4edda !important;stroke:#28a745 !important" class="basic label-container"></rect><g transform="translate(-93.7578125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="187.515625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>VM prête pour Kubernetes</p></span></div></foreignObject></g></g></g></g></g></svg><section class="chapter"><h4 id="exemple-cloud-init-k8s" data-toc="exemple-cloud-init-k8s">Exemple pratique</h4><p id="-mha3zx_35">Voici le fichier cloud-init complet qui automatise toute la pr&eacute;paration d'une VM pour Kubernetes. Prenez le temps de lire chaque section : vous comprendrez ainsi exactement ce qui se passe sur vos machines.</p><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+
+runcmd:
+  # Désactivation du swap
+  - swapoff -a
+  - sed -i '/ swap / s/^/#/' /etc/fstab
+
+  # Chargement des modules noyau
+  - modprobe overlay
+  - modprobe br_netfilter
+
+  # Persistance des modules au redémarrage
+  - |
+    cat &lt;&lt;EOF | tee /etc/modules-load.d/k8s.conf
+    overlay
+    br_netfilter
+    EOF
+
+  # Paramètres sysctl pour le réseau Kubernetes
+  - |
+    cat &lt;&lt;EOF | tee /etc/sysctl.d/k8s.conf
+    net.bridge.bridge-nf-call-iptables = 1
+    net.bridge.bridge-nf-call-ip6tables = 1
+    net.ipv4.ip_forward = 1
+    EOF
+  - sysctl --system
+
+  # Installation de containerd via Docker
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+
+  # Configuration de containerd pour utiliser
+  # systemd comme cgroup driver
+  - mkdir -p /etc/containerd
+  - containerd config default
+    | tee /etc/containerd/config.toml
+  - sed -i
+    's/SystemdCgroup = false/SystemdCgroup = true/'
+    /etc/containerd/config.toml
+  - systemctl restart containerd
+
+  # Ajout du dépôt Kubernetes
+  - curl -fsSL
+    https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key
+    | gpg --dearmor
+    -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+  - echo
+    &quot;deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg]
+    https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /&quot;
+    | tee /etc/apt/sources.list.d/kubernetes.list
+
+  # Installation et verrouillage des versions
+  - apt-get update
+  - apt-get install -y kubelet kubeadm kubectl
+  - apt-mark hold kubelet kubeadm kubectl
+</div><p id="-mha3zx_37">Quelques points importants &agrave; noter dans ce fichier. La commande <code class="code" id="-mha3zx_38">apt-mark hold</code> verrouille les versions de kubeadm, kubelet et kubectl pour &eacute;viter qu'une mise &agrave; jour automatique du syst&egrave;me ne casse la compatibilit&eacute; entre les composants. La configuration de containerd avec <code class="code" id="-mha3zx_39">SystemdCgroup = true</code> est essentielle : sans elle, kubelet et containerd utiliseraient des gestionnaires de cgroups diff&eacute;rents, ce qui provoquerait des instabilit&eacute;s.</p></section></section><section class="chapter"><h3 id="lancement-des-trois-vm" data-toc="lancement-des-trois-vm">Lancement des trois VM</h3><p id="-mha3zx_40">Maintenant que le fichier cloud-init est pr&ecirc;t, vous allez cr&eacute;er les trois machines virtuelles qui composeront votre cluster. Pourquoi trois ? Un cluster Kubernetes minimal en production comporte au moins un noeud control plane et deux workers. Avec deux workers, vous pouvez observer la r&eacute;partition des pods, tester la tol&eacute;rance aux pannes et simuler des sc&eacute;narios r&eacute;alistes.</p><p id="-mha3zx_41">Enregistrez votre fichier cloud-init sous le nom <code class="code" id="-mha3zx_46">cloud-init-k8s.yaml</code>, puis lancez les trois VM :</p><div class="code-block" data-lang="bash">
+# Création du noeud control plane
+multipass launch --name control-plane \
+  --cpus 2 --memory 2G --disk 20G \
+  --cloud-init cloud-init-k8s.yaml
+
+# Création du premier worker
+multipass launch --name worker-1 \
+  --cpus 2 --memory 2G --disk 20G \
+  --cloud-init cloud-init-k8s.yaml
+
+# Création du second worker
+multipass launch --name worker-2 \
+  --cpus 2 --memory 2G --disk 20G \
+  --cloud-init cloud-init-k8s.yaml
+</div><p id="-mha3zx_43">Le control plane n&eacute;cessite au minimum 2 CPU : c'est une exigence de <code class="code" id="-mha3zx_47">kubeadm init</code> qui v&eacute;rifiera ce pr&eacute;requis. Avec 2 Go de RAM et 20 Go de disque, chaque VM dispose de ressources suffisantes pour les exercices de cette formation. Gardez &agrave; l'esprit que ces trois VM tourneront simultan&eacute;ment : assurez-vous que votre machine h&ocirc;te dispose d'au moins 8 Go de RAM et 4 coeurs.</p><p id="-mha3zx_44">Le provisionnement peut prendre plusieurs minutes, car cloud-init ex&eacute;cute toutes les commandes d'installation en arri&egrave;re-plan. Vous pouvez suivre la progression avec :</p><div class="code-block" data-lang="bash">
+# Vérifier l'état des VM
+multipass list
+
+# Suivre les logs cloud-init sur une VM
+multipass exec control-plane -- \
+  tail -f /var/log/cloud-init-output.log
+</div></section><section class="chapter"><h3 id="v-rification-des-pr-requis" data-toc="v-rification-des-pr-requis">V&eacute;rification des pr&eacute;requis</h3><p id="-mha3zx_48">Une fois les VM cr&eacute;&eacute;es, il est indispensable de v&eacute;rifier que cloud-init a correctement install&eacute; tous les composants. Ne passez jamais &agrave; l'&eacute;tape suivante sans cette v&eacute;rification : un pr&eacute;requis manquant causerait des erreurs difficiles &agrave; diagnostiquer lors de l'initialisation du cluster.</p><div class="code-block" data-lang="bash">
+# Se connecter au control plane
+multipass shell control-plane
+
+# Vérifier que le swap est désactivé
+free -h
+# La ligne Swap doit afficher 0
+
+# Vérifier les modules noyau
+lsmod | grep br_netfilter
+lsmod | grep overlay
+
+# Vérifier les paramètres sysctl
+sysctl net.bridge.bridge-nf-call-iptables
+sysctl net.ipv4.ip_forward
+# Les deux doivent retourner 1
+
+# Vérifier containerd
+systemctl status containerd
+# Doit être active (running)
+
+# Vérifier kubeadm, kubelet, kubectl
+kubeadm version
+kubelet --version
+kubectl version --client
+</div><p id="-mha3zx_50">R&eacute;p&eacute;tez ces v&eacute;rifications sur <code class="code" id="-mha3zx_52">worker-1</code> et <code class="code" id="-mha3zx_53">worker-2</code>. Toutes les VM doivent pr&eacute;senter exactement le m&ecirc;me &eacute;tat.</p><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="-mha3zx_54">Vous &ecirc;tes charg&eacute; de provisionner un cluster de test pour votre &eacute;quipe. Un coll&egrave;gue vous signale que sur l'une des VM, la commande <code class="code" id="-mha3zx_56">kubeadm init</code> &eacute;choue avec l'erreur <code class="code" id="-mha3zx_57">running with swap on is not supported</code>. Identifiez la cause probable et proposez les commandes pour corriger le probl&egrave;me manuellement sur la VM concern&eacute;e.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="-mha3zx_58">L'erreur indique que le swap est encore actif sur la VM. Cela peut arriver si cloud-init n'a pas termin&eacute; son ex&eacute;cution ou si la commande de d&eacute;sactivation a &eacute;chou&eacute; (par exemple si le fichier <code class="code" id="-mha3zx_62">/etc/fstab</code> ne contient pas de ligne swap &agrave; commenter).</p><p id="-mha3zx_59">Pour corriger manuellement :</p><div class="code-block" data-lang="bash">
+# Désactiver le swap immédiatement
+sudo swapoff -a
+
+# Vérifier que le swap est bien désactivé
+free -h
+
+# Empêcher la réactivation au prochain redémarrage
+sudo sed -i '/ swap / s/^/#/' /etc/fstab
+
+# Vérifier que la ligne swap est bien commentée
+cat /etc/fstab | grep swap
+</div><p id="-mha3zx_61">La premi&egrave;re commande d&eacute;sactive le swap en m&eacute;moire. La seconde modifie <code class="code" id="-mha3zx_63">/etc/fstab</code> pour que le swap ne soit pas r&eacute;activ&eacute; au prochain red&eacute;marrage de la VM. Sans cette seconde commande, un simple <code class="code" id="-mha3zx_64">reboot</code> remettrait le swap en service et <code class="code" id="-mha3zx_65">kubelet</code> refuserait de d&eacute;marrer.</p></div></div></section></section></section><section class="chapter"><h3 id="r-capitulatif-des-adresses-ip" data-toc="r-capitulatif-des-adresses-ip">R&eacute;capitulatif des adresses IP</h3><p id="-mha3zx_66">Avant de passer &agrave; l'initialisation du cluster, notez les adresses IP de vos trois VM. Vous en aurez besoin pour la commande <code class="code" id="-mha3zx_71">kubeadm init</code> et pour configurer <code class="code" id="-mha3zx_72">kubectl</code> depuis votre machine h&ocirc;te.</p><div class="code-block" data-lang="bash">
+# Depuis la machine hôte
+multipass list
+</div><p id="-mha3zx_68">Vous obtiendrez un tableau similaire &agrave; celui-ci :</p><div class="code-block" data-lang="none">
+Name          State    IPv4            Image
+control-plane Running  192.168.64.2    Ubuntu 24.04 LTS
+worker-1      Running  192.168.64.3    Ubuntu 24.04 LTS
+worker-2      Running  192.168.64.4    Ubuntu 24.04 LTS
+</div><p id="-mha3zx_70">Notez l'adresse IP du control plane : elle sera utilis&eacute;e comme <code class="code" id="-mha3zx_73">--advertise-addr</code> lors de l'initialisation du cluster dans la partie suivante.</p></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-mha3zx_74">Votre chef de projet vous demande de pr&eacute;parer un environnement Kubernetes pour une d&eacute;monstration client dans deux jours. L'environnement doit comporter un control plane et trois workers (au lieu de deux). Le client souhaite &eacute;galement que les VM disposent de 4 Go de RAM et 30 Go de disque pour simuler des conditions proches de la production.</p><p id="-mha3zx_75">R&eacute;digez le script complet de provisionnement (fichier cloud-init et commandes Multipass) et &eacute;crivez un script de v&eacute;rification qui teste automatiquement tous les pr&eacute;requis sur chaque VM (swap, modules noyau, containerd, outils Kubernetes). Le script de v&eacute;rification doit afficher un r&eacute;sum&eacute; clair indiquant si chaque VM est pr&ecirc;te ou non.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="-mha3zx_77">Le fichier cloud-init reste identique &agrave; celui pr&eacute;sent&eacute; plus haut. Seules les commandes de lancement changent pour ajouter un worker suppl&eacute;mentaire et augmenter les ressources :</p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# provision-cluster.sh
+
+CLOUD_INIT=&quot;cloud-init-k8s.yaml&quot;
+CPUS=2
+MEMORY=&quot;4G&quot;
+DISK=&quot;30G&quot;
+
+# Tableau des noeuds
+NODES=(
+  &quot;control-plane&quot;
+  &quot;worker-1&quot;
+  &quot;worker-2&quot;
+  &quot;worker-3&quot;
+)
+
+# Provisionnement
+for node in &quot;${NODES[@]}&quot;; do
+  echo &quot;Création de $node...&quot;
+  multipass launch --name &quot;$node&quot; \
+    --cpus $CPUS \
+    --memory $MEMORY \
+    --disk $DISK \
+    --cloud-init &quot;$CLOUD_INIT&quot;
+done
+
+echo &quot;Attente de la fin de cloud-init...&quot;
+for node in &quot;${NODES[@]}&quot;; do
+  multipass exec &quot;$node&quot; -- \
+    cloud-init status --wait
+done
+
+echo &quot;Provisionnement terminé.&quot;
+multipass list
+</div><p id="-mha3zx_79">Voici le script de v&eacute;rification :</p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# verify-prerequisites.sh
+
+NODES=(
+  &quot;control-plane&quot;
+  &quot;worker-1&quot;
+  &quot;worker-2&quot;
+  &quot;worker-3&quot;
+)
+
+for node in &quot;${NODES[@]}&quot;; do
+  echo &quot;=== Vérification de $node ===&quot;
+  ERRORS=0
+
+  # Vérification du swap
+  SWAP=$(multipass exec &quot;$node&quot; -- \
+    free -h | grep Swap | awk '{print $2}')
+  if [ &quot;$SWAP&quot; = &quot;0B&quot; ]; then
+    echo &quot;  [OK] Swap désactivé&quot;
+  else
+    echo &quot;  [KO] Swap actif : $SWAP&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # Vérification br_netfilter
+  BR=$(multipass exec &quot;$node&quot; -- \
+    lsmod | grep -c br_netfilter)
+  if [ &quot;$BR&quot; -gt 0 ]; then
+    echo &quot;  [OK] Module br_netfilter chargé&quot;
+  else
+    echo &quot;  [KO] Module br_netfilter absent&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # Vérification containerd
+  CTD=$(multipass exec &quot;$node&quot; -- \
+    systemctl is-active containerd)
+  if [ &quot;$CTD&quot; = &quot;active&quot; ]; then
+    echo &quot;  [OK] containerd actif&quot;
+  else
+    echo &quot;  [KO] containerd inactif&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # Vérification kubeadm
+  multipass exec &quot;$node&quot; -- \
+    kubeadm version &gt; /dev/null 2&gt;&amp;1
+  if [ $? -eq 0 ]; then
+    echo &quot;  [OK] kubeadm installé&quot;
+  else
+    echo &quot;  [KO] kubeadm absent&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # Résumé
+  if [ $ERRORS -eq 0 ]; then
+    echo &quot;  &gt;&gt;&gt; $node est PRET&quot;
+  else
+    echo &quot;  &gt;&gt;&gt; $node : $ERRORS erreur(s)&quot;
+  fi
+  echo &quot;&quot;
+done
+</div><p id="-mha3zx_81">Ce script parcourt chaque VM, v&eacute;rifie les quatre pr&eacute;requis essentiels et affiche un r&eacute;sum&eacute; lisible. En contexte professionnel, ce type de script de validation est indispensable pour gagner du temps et &eacute;viter les erreurs humaines.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-mha3zx_82">Dans cette partie, vous avez d&eacute;couvert les quatre cat&eacute;gories de pr&eacute;requis n&eacute;cessaires &agrave; Kubernetes : le runtime de conteneurs, les outils kubeadm/kubelet/kubectl, la d&eacute;sactivation du swap et la configuration r&eacute;seau du noyau. Vous avez construit un fichier cloud-init complet qui automatise l'ensemble de ces &eacute;tapes, puis vous avez provisionn&eacute; trois VM pr&ecirc;tes &agrave; accueillir un cluster. La prochaine &eacute;tape consiste &agrave; initialiser le control plane sur la premi&egrave;re VM.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-09-00.html" class="navigation-links__prev">Kubernetes multi-noeuds avec Multipass</a><a href="module-09-02.html" class="navigation-links__next">Initialisation du control plane</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

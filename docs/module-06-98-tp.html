@@ -1,0 +1,354 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.178367"><title>TP : Projet fil rouge Swarm | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-pr-paration-de-l-environnement","level":0,"title":"Étape 1 : Préparation de l\u0027environnement","anchor":"#tape-1-pr-paration-de-l-environnement"},{"id":"tape-2-r-daction-du-fichier-compose-de-production","level":0,"title":"Étape 2 : Rédaction du fichier Compose de production","anchor":"#tape-2-r-daction-du-fichier-compose-de-production"},{"id":"tape-3-d-ploiement-de-l-application","level":0,"title":"Étape 3 : Déploiement de l\u0027application","anchor":"#tape-3-d-ploiement-de-l-application"},{"id":"tape-4-monitoring-et-observabilit","level":0,"title":"Étape 4 : Monitoring et observabilité","anchor":"#tape-4-monitoring-et-observabilit"},{"id":"tape-5-tests-de-r-silience","level":0,"title":"Étape 5 : Tests de résilience","anchor":"#tape-5-tests-de-r-silience"},{"id":"tape-6-documentation-et-soutenance","level":0,"title":"Étape 6 : Documentation et soutenance","anchor":"#tape-6-documentation-et-soutenance"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Projet fil rouge Swarm | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-06-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Projet fil rouge Swarm | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-06-98-tp.html#webpage",
+    "url": "writerside-documentation/module-06-98-tp.html",
+    "name": "TP : Projet fil rouge Swarm | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-06-98-TP" data-main-title="TP : Projet fil rouge Swarm" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-06-00.md|Docker Swarm : monitoring, maintenance et projet fil rouge"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-06-98-TP" id="module-06-98-TP.md">TP : Projet fil rouge Swarm</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-74j8e9_15">Vous avez &eacute;t&eacute; recrut&eacute; comme d&eacute;veloppeur dans une startup qui lance une application web de gestion de t&acirc;ches collaboratives. L'application est compos&eacute;e de quatre micro-services : un frontend React, une API Node.js, une base de donn&eacute;es PostgreSQL et un cache Redis. L'&eacute;quipe technique a choisi Docker Swarm pour l'orchestration et vous a confi&eacute; la mise en production.</p><p id="-74j8e9_16">Votre mission est de d&eacute;ployer cette application de mani&egrave;re professionnelle sur votre cluster Swarm de 3 noeuds, en appliquant toutes les bonnes pratiques vues dans les modules 3 &agrave; 6 : r&eacute;seau overlay d&eacute;di&eacute;, stockage persistant, secrets, healthchecks, rolling updates, monitoring, et haute disponibilit&eacute;.</p><p id="-74j8e9_17">Ce TP constitue une &eacute;valuation formative : il ne s'agit pas seulement de faire tourner l'application, mais de d&eacute;montrer que vous ma&icirc;trisez les concepts d'orchestration Swarm dans un contexte r&eacute;aliste.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-74j8e9_18"><li class="list__item" id="-74j8e9_19"><p id="-74j8e9_23">D&eacute;ployer une application micro-services compl&egrave;te en production simul&eacute;e sur Docker Swarm</p></li><li class="list__item" id="-74j8e9_20"><p id="-74j8e9_24">Configurer le r&eacute;seau, le stockage, les secrets et le monitoring selon les bonnes pratiques</p></li><li class="list__item" id="-74j8e9_21"><p id="-74j8e9_25">D&eacute;montrer la r&eacute;silience du d&eacute;ploiement face aux pannes</p></li><li class="list__item" id="-74j8e9_22"><p id="-74j8e9_26">Pr&eacute;senter l'architecture d&eacute;ploy&eacute;e de mani&egrave;re claire et structur&eacute;e</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-74j8e9_27">3 &agrave; 4 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-74j8e9_28"><li class="list__item" id="-74j8e9_29"><p id="-74j8e9_34">Cluster Swarm op&eacute;rationnel : 1 manager + 2 workers sur Multipass</p></li><li class="list__item" id="-74j8e9_30"><p id="-74j8e9_35">Docker install&eacute; sur les 3 noeuds</p></li><li class="list__item" id="-74j8e9_31"><p id="-74j8e9_36">Partage NFS configur&eacute; entre les VM (cf. Module 5)</p></li><li class="list__item" id="-74j8e9_32"><p id="-74j8e9_37">Acc&egrave;s aux images Docker : <code class="code" id="-74j8e9_38">nginx:alpine</code>, <code class="code" id="-74j8e9_39">node:18-alpine</code>, <code class="code" id="-74j8e9_40">postgres:15-alpine</code>, <code class="code" id="-74j8e9_41">redis:alpine</code></p></li><li class="list__item" id="-74j8e9_33"><p id="-74j8e9_42">Les fichiers applicatifs du fil rouge (fournis par le formateur ou issus du d&eacute;p&ocirc;t Git partag&eacute;)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-pr-paration-de-l-environnement" data-toc="tape-1-pr-paration-de-l-environnement">&Eacute;tape 1 : Pr&eacute;paration de l'environnement</h2><section class="chapter"><h3 id="1-1-v-rification-du-cluster" data-toc="1-1-v-rification-du-cluster">1.1 V&eacute;rification du cluster</h3><p id="-74j8e9_47">Avant de d&eacute;ployer, v&eacute;rifiez que votre cluster est dans un &eacute;tat sain. Tous les noeuds doivent &ecirc;tre <code class="code" id="-74j8e9_49">Ready</code> et <code class="code" id="-74j8e9_50">Active</code>.</p><div class="code-block" data-lang="bash">
+# Vérifier les noeuds
+docker node ls
+
+# Nettoyer les éventuels services de test
+docker service ls
+docker service rm $(docker service ls -q) 2&gt;/dev/null
+
+# Nettoyer les stacks de test
+docker stack ls
+docker stack rm $(docker stack ls --format &quot;{{.Name}}&quot;) \
+  2&gt;/dev/null
+</div></section><section class="chapter"><h3 id="1-2-pr-paration-du-r-seau" data-toc="1-2-pr-paration-du-r-seau">1.2 Pr&eacute;paration du r&eacute;seau</h3><p id="-74j8e9_51">Cr&eacute;ez un r&eacute;seau overlay d&eacute;di&eacute; &agrave; l'application, s&eacute;par&eacute; du r&eacute;seau de monitoring. Le r&eacute;seau applicatif doit &ecirc;tre chiffr&eacute; pour prot&eacute;ger les communications entre services.</p><div class="code-block" data-lang="bash">
+# Réseau applicatif chiffré
+docker network create \
+  --driver overlay \
+  --opt encrypted \
+  app-network
+
+# Réseau de monitoring (non chiffré, moins critique)
+docker network create \
+  --driver overlay \
+  monitoring-network
+</div></section><section class="chapter"><h3 id="1-3-pr-paration-du-stockage-nfs" data-toc="1-3-pr-paration-du-stockage-nfs">1.3 Pr&eacute;paration du stockage NFS</h3><p id="-74j8e9_53">V&eacute;rifiez que le partage NFS est op&eacute;rationnel et accessible depuis tous les noeuds. Cr&eacute;ez les r&eacute;pertoires n&eacute;cessaires pour PostgreSQL.</p><div class="code-block" data-lang="bash">
+# Sur le manager (serveur NFS)
+sudo mkdir -p /srv/nfs/postgres-data
+sudo chown -R 999:999 /srv/nfs/postgres-data
+# (999 est l'UID de l'utilisateur postgres
+# dans l'image officielle)
+
+# Sur chaque worker, vérifier le montage NFS
+showmount -e &lt;ip-manager&gt;
+</div></section><section class="chapter"><h3 id="1-4-cr-ation-des-secrets" data-toc="1-4-cr-ation-des-secrets">1.4 Cr&eacute;ation des secrets</h3><p id="-74j8e9_55">Cr&eacute;ez les secrets n&eacute;cessaires &agrave; l'application. Ne stockez jamais les mots de passe en clair dans les fichiers Compose.</p><div class="code-block" data-lang="bash">
+# Mot de passe PostgreSQL
+echo &quot;S3cur3P@ssw0rd_Pr0d&quot; \
+  | docker secret create postgres_password -
+
+# Mot de passe utilisateur applicatif
+echo &quot;AppUs3r_P@ss&quot; \
+  | docker secret create app_db_password -
+
+# Vérifier la création des secrets
+docker secret ls
+</div></section></section><section class="chapter"><h2 id="tape-2-r-daction-du-fichier-compose-de-production" data-toc="tape-2-r-daction-du-fichier-compose-de-production">&Eacute;tape 2 : R&eacute;daction du fichier Compose de production</h2><section class="chapter"><h3 id="2-1-architecture-cible" data-toc="2-1-architecture-cible">2.1 Architecture cible</h3><p id="-74j8e9_60">R&eacute;digez un fichier <code class="code" id="-74j8e9_62">docker-compose.prod.yml</code> qui respecte l'architecture suivante :</p><ul class="list _bullet" id="-74j8e9_61"><li class="list__item" id="-74j8e9_63"><p id="-74j8e9_67"><span class="control" id="-74j8e9_68">Frontend</span>: 1 r&eacute;plica, expos&eacute; sur le port 80, image <code class="code" id="-74j8e9_69">nginx:alpine</code> (ou votre image front personnalis&eacute;e)</p></li><li class="list__item" id="-74j8e9_64"><p id="-74j8e9_70"><span class="control" id="-74j8e9_71">API</span>: 3 r&eacute;plicas, non expos&eacute;e directement (acc&egrave;s via le front), image <code class="code" id="-74j8e9_72">node:18-alpine</code> (ou votre image API)</p></li><li class="list__item" id="-74j8e9_65"><p id="-74j8e9_73"><span class="control" id="-74j8e9_74">PostgreSQL</span>: 1 r&eacute;plica, volume NFS persistant, mot de passe via secret, contraint aux noeuds labellis&eacute;s <code class="code" id="-74j8e9_75">db=true</code></p></li><li class="list__item" id="-74j8e9_66"><p id="-74j8e9_76"><span class="control" id="-74j8e9_77">Redis</span>: 1 r&eacute;plica, pas de persistence n&eacute;cessaire (cache)</p></li></ul></section><section class="chapter"><h3 id="2-2-exigences-de-d-ploiement" data-toc="2-2-exigences-de-d-ploiement">2.2 Exigences de d&eacute;ploiement</h3><p id="-74j8e9_78">Votre fichier Compose doit inclure :</p><ul class="list _bullet" id="-74j8e9_79"><li class="list__item" id="-74j8e9_80"><p id="-74j8e9_88">Section <code class="code" id="-74j8e9_89">deploy</code> pour chaque service avec le nombre de r&eacute;plicas</p></li><li class="list__item" id="-74j8e9_81"><p id="-74j8e9_90"><code class="code" id="-74j8e9_91">update_config</code>: rolling update avec parall&eacute;lisme de 1 et d&eacute;lai de 10 secondes</p></li><li class="list__item" id="-74j8e9_82"><p id="-74j8e9_92"><code class="code" id="-74j8e9_93">rollback_config</code>: rollback automatique en cas d'&eacute;chec</p></li><li class="list__item" id="-74j8e9_83"><p id="-74j8e9_94"><code class="code" id="-74j8e9_95">restart_policy</code>: red&eacute;marrage automatique avec un maximum de 3 tentatives</p></li><li class="list__item" id="-74j8e9_84"><p id="-74j8e9_96">Healthchecks pour l'API et PostgreSQL</p></li><li class="list__item" id="-74j8e9_85"><p id="-74j8e9_97">Contraintes de placement : PostgreSQL sur le noeud labellis&eacute; <code class="code" id="-74j8e9_98">db=true</code>, API sur les workers uniquement</p></li><li class="list__item" id="-74j8e9_86"><p id="-74j8e9_99">Limites de ressources : CPU et m&eacute;moire pour chaque service</p></li><li class="list__item" id="-74j8e9_87"><p id="-74j8e9_100">R&eacute;seau overlay <code class="code" id="-74j8e9_101">app-network</code> pour tous les services applicatifs</p></li></ul></section><section class="chapter"><h3 id="2-3-labels-de-noeuds" data-toc="2-3-labels-de-noeuds">2.3 Labels de noeuds</h3><p id="-74j8e9_102">Avant de d&eacute;ployer, configurez les labels n&eacute;cessaires :</p><div class="code-block" data-lang="bash">
+# Labelliser un worker pour la base de données
+docker node update --label-add db=true worker1
+
+# Labelliser les workers pour l'application
+docker node update --label-add app=true worker1
+docker node update --label-add app=true worker2
+
+# Vérifier les labels
+docker node inspect --format \
+  '{{.Spec.Labels}}' worker1
+</div></section></section><section class="chapter"><h2 id="tape-3-d-ploiement-de-l-application" data-toc="tape-3-d-ploiement-de-l-application">&Eacute;tape 3 : D&eacute;ploiement de l'application</h2><section class="chapter"><h3 id="3-1-d-ploiement-de-la-stack-applicative" data-toc="3-1-d-ploiement-de-la-stack-applicative">3.1 D&eacute;ploiement de la stack applicative</h3><p id="-74j8e9_107">D&eacute;ployez votre stack et v&eacute;rifiez que tous les services d&eacute;marrent correctement :</p><div class="code-block" data-lang="bash">
+docker stack deploy \
+  -c docker-compose.prod.yml filrouge
+
+# Surveiller le déploiement
+watch docker stack services filrouge
+
+# Vérifier chaque service en détail
+docker service ps filrouge_api
+docker service ps filrouge_frontend
+docker service ps filrouge_postgres
+docker service ps filrouge_redis
+</div></section><section class="chapter"><h3 id="3-2-v-rification-fonctionnelle" data-toc="3-2-v-rification-fonctionnelle">3.2 V&eacute;rification fonctionnelle</h3><p id="-74j8e9_109">Testez que l'application est accessible et que les services communiquent correctement :</p><div class="code-block" data-lang="bash">
+# Accéder au frontend
+curl -s http://&lt;ip-manager&gt;:80 | head -5
+
+# Tester la résolution DNS interne
+# (depuis un conteneur de l'API)
+docker exec -it $(docker ps -q \
+  --filter name=filrouge_api) \
+  nslookup postgres
+
+docker exec -it $(docker ps -q \
+  --filter name=filrouge_api) \
+  nslookup redis
+</div></section><section class="chapter"><h3 id="3-3-test-du-rolling-update" data-toc="3-3-test-du-rolling-update">3.3 Test du rolling update</h3><p id="-74j8e9_111">Simulez une mise &agrave; jour de l'API vers une nouvelle version :</p><div class="code-block" data-lang="bash">
+# Mettre à jour l'image de l'API
+docker service update \
+  --image node:18-alpine \
+  filrouge_api
+
+# Observer le rolling update
+watch docker service ps filrouge_api
+
+# Si la mise à jour échoue, rollback
+docker service rollback filrouge_api
+</div></section></section><section class="chapter"><h2 id="tape-4-monitoring-et-observabilit" data-toc="tape-4-monitoring-et-observabilit">&Eacute;tape 4 : Monitoring et observabilit&eacute;</h2><section class="chapter"><h3 id="4-1-d-ploiement-de-la-stack-de-monitoring" data-toc="4-1-d-ploiement-de-la-stack-de-monitoring">4.1 D&eacute;ploiement de la stack de monitoring</h3><p id="-74j8e9_116">D&eacute;ployez la stack de monitoring compl&egrave;te (Portainer + Prometheus</p><ul class="list _bullet" id="-74j8e9_117"><li class="list__item" id="-74j8e9_119"><p id="-74j8e9_120">Grafana) sur le r&eacute;seau <code class="code" id="-74j8e9_121">monitoring-network</code>. Utilisez le fichier Compose d&eacute;velopp&eacute; dans la partie 6.1.</p></li></ul><div class="code-block" data-lang="bash">
+docker stack deploy \
+  -c monitoring-stack.yml monitoring
+</div></section><section class="chapter"><h3 id="4-2-configuration-de-grafana" data-toc="4-2-configuration-de-grafana">4.2 Configuration de Grafana</h3><p id="-74j8e9_122">Configurez Grafana pour surveiller votre application :</p><ol class="list _decimal" id="-74j8e9_123" type="1"><li class="list__item" id="-74j8e9_124"><p id="-74j8e9_127">Ajoutez Prometheus comme source de donn&eacute;es</p></li><li class="list__item" id="-74j8e9_125"><p id="-74j8e9_128">Importez un dashboard Docker (ID 193)</p></li><li class="list__item" id="-74j8e9_126"><p id="-74j8e9_129">V&eacute;rifiez que les m&eacute;triques de vos conteneurs applicatifs apparaissent dans les graphiques</p></li></ol></section><section class="chapter"><h3 id="4-3-v-rification-dans-portainer" data-toc="4-3-v-rification-dans-portainer">4.3 V&eacute;rification dans Portainer</h3><p id="-74j8e9_130">Connectez-vous &agrave; Portainer et v&eacute;rifiez :</p><ul class="list _bullet" id="-74j8e9_131"><li class="list__item" id="-74j8e9_132"><p id="-74j8e9_136">La liste des stacks d&eacute;ploy&eacute;es</p></li><li class="list__item" id="-74j8e9_133"><p id="-74j8e9_137">Le d&eacute;tail de chaque service (r&eacute;plicas, logs, t&acirc;ches)</p></li><li class="list__item" id="-74j8e9_134"><p id="-74j8e9_138">Les r&eacute;seaux overlay cr&eacute;&eacute;s</p></li><li class="list__item" id="-74j8e9_135"><p id="-74j8e9_139">Les secrets configur&eacute;s</p></li></ul></section></section><section class="chapter"><h2 id="tape-5-tests-de-r-silience" data-toc="tape-5-tests-de-r-silience">&Eacute;tape 5 : Tests de r&eacute;silience</h2><section class="chapter"><h3 id="5-1-simulation-de-panne-d-un-worker" data-toc="5-1-simulation-de-panne-d-un-worker">5.1 Simulation de panne d'un worker</h3><p id="-74j8e9_143">Arr&ecirc;tez le worker qui ne porte pas la base de donn&eacute;es et observez le comportement :</p><div class="code-block" data-lang="bash">
+# Identifier la répartition actuelle
+docker service ps filrouge_api
+
+# Arrêter un worker (pas celui avec PostgreSQL)
+multipass stop worker2
+
+# Observer le re-scheduling
+sleep 15
+docker service ps filrouge_api
+
+# Vérifier que l'application répond toujours
+curl http://&lt;ip-manager&gt;:80
+
+# Redémarrer le worker
+multipass start worker2
+</div></section><section class="chapter"><h3 id="5-2-simulation-de-panne-d-un-conteneur" data-toc="5-2-simulation-de-panne-d-un-conteneur">5.2 Simulation de panne d'un conteneur</h3><p id="-74j8e9_145">Supprimez manuellement un conteneur de l'API et observez la recr&eacute;ation automatique :</p><div class="code-block" data-lang="bash">
+# Identifier un conteneur API
+docker ps --filter name=filrouge_api
+
+# Le supprimer
+docker rm -f &lt;container-id&gt;
+
+# Observer la recréation (quelques secondes)
+docker service ps filrouge_api
+</div></section><section class="chapter"><h3 id="5-3-test-de-persistance-de-la-base-de-donn-es" data-toc="5-3-test-de-persistance-de-la-base-de-donn-es">5.3 Test de persistance de la base de donn&eacute;es</h3><p id="-74j8e9_147">V&eacute;rifiez que les donn&eacute;es PostgreSQL survivent &agrave; un red&eacute;ploiement :</p><div class="code-block" data-lang="bash">
+# Insérer des données de test
+docker exec -it $(docker ps -q \
+  --filter name=filrouge_postgres) \
+  psql -U postgres -c \
+  &quot;CREATE TABLE test (id SERIAL, msg TEXT);&quot;
+
+docker exec -it $(docker ps -q \
+  --filter name=filrouge_postgres) \
+  psql -U postgres -c \
+  &quot;INSERT INTO test (msg) VALUES ('persistence ok');&quot;
+
+# Supprimer et recréer le service PostgreSQL
+docker service update --force filrouge_postgres
+
+# Attendre le redémarrage
+sleep 20
+
+# Vérifier que les données sont toujours là
+docker exec -it $(docker ps -q \
+  --filter name=filrouge_postgres) \
+  psql -U postgres -c &quot;SELECT * FROM test;&quot;
+</div></section></section><section class="chapter"><h2 id="tape-6-documentation-et-soutenance" data-toc="tape-6-documentation-et-soutenance">&Eacute;tape 6 : Documentation et soutenance</h2><section class="chapter"><h3 id="6-1-sch-ma-d-architecture" data-toc="6-1-sch-ma-d-architecture">6.1 Sch&eacute;ma d'architecture</h3><p id="-74j8e9_152">R&eacute;alisez un sch&eacute;ma d'architecture de votre d&eacute;ploiement qui inclut : les noeuds du cluster avec leurs r&ocirc;les et labels, les services d&eacute;ploy&eacute;s avec leur r&eacute;partition, les r&eacute;seaux overlay, les volumes et les secrets. Vous pouvez utiliser un outil de diagramme ou un sch&eacute;ma ASCII.</p></section><section class="chapter"><h3 id="6-2-pr-sentation" data-toc="6-2-pr-sentation">6.2 Pr&eacute;sentation</h3><p id="-74j8e9_153">Pr&eacute;parez une pr&eacute;sentation de 10 minutes qui couvre :</p><ol class="list _decimal" id="-74j8e9_154" type="1"><li class="list__item" id="-74j8e9_155"><p id="-74j8e9_159">L'architecture choisie et les justifications</p></li><li class="list__item" id="-74j8e9_156"><p id="-74j8e9_160">Une d&eacute;monstration live : acc&egrave;s &agrave; l'application, scaling de l'API, simulation de panne, visualisation dans Grafana</p></li><li class="list__item" id="-74j8e9_157"><p id="-74j8e9_161">Les difficult&eacute;s rencontr&eacute;es et les solutions apport&eacute;es</p></li><li class="list__item" id="-74j8e9_158"><p id="-74j8e9_162">Les limites de Swarm identifi&eacute;es dans ce contexte</p></li></ol></section><section class="chapter"><h3 id="6-3-r-trospective" data-toc="6-3-r-trospective">6.3 R&eacute;trospective</h3><p id="-74j8e9_163">Apr&egrave;s les pr&eacute;sentations, participez &agrave; la r&eacute;trospective collective :</p><ul class="list _bullet" id="-74j8e9_164"><li class="list__item" id="-74j8e9_165"><p id="-74j8e9_168">Quels aspects de Swarm avez-vous trouv&eacute; simples et efficaces ?</p></li><li class="list__item" id="-74j8e9_166"><p id="-74j8e9_169">Quelles limitations avez-vous rencontr&eacute;es ?</p></li><li class="list__item" id="-74j8e9_167"><p id="-74j8e9_170">Quels besoins n&eacute;cessiteraient un orchestrateur plus avanc&eacute; comme Kubernetes ?</p></li></ul></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><p id="-74j8e9_171">Voici un exemple de fichier <code class="code" id="-74j8e9_179">docker-compose.prod.yml</code> complet r&eacute;pondant &agrave; toutes les exigences :</p><div class="code-block" data-lang="yaml">
+# docker-compose.prod.yml
+version: &quot;3.8&quot;
+
+services:
+  frontend:
+    image: nginx:alpine
+    ports:
+      - &quot;80:80&quot;
+    networks:
+      - app-network
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+      rollback_config:
+        parallelism: 1
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: &quot;0.25&quot;
+          memory: 128M
+        reservations:
+          cpus: &quot;0.1&quot;
+          memory: 64M
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;wget&quot;, &quot;-qO-&quot;,
+        &quot;http://localhost:80&quot;]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  api:
+    image: node:18-alpine
+    networks:
+      - app-network
+    secrets:
+      - app_db_password
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=app_user
+      - DB_PASSWORD_FILE=/run/secrets/app_db_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      placement:
+        constraints:
+          - node.role == worker
+          - node.labels.app == true
+      resources:
+        limits:
+          cpus: &quot;0.5&quot;
+          memory: 256M
+        reservations:
+          cpus: &quot;0.25&quot;
+          memory: 128M
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;wget&quot;, &quot;-qO-&quot;,
+        &quot;http://localhost:3000/health&quot;]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  postgres:
+    image: postgres:15-alpine
+    networks:
+      - app-network
+    secrets:
+      - postgres_password
+    environment:
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - POSTGRES_DB=filrouge
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.db == true
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: &quot;0.5&quot;
+          memory: 512M
+        reservations:
+          cpus: &quot;0.25&quot;
+          memory: 256M
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;,
+        &quot;pg_isready -U postgres&quot;]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  redis:
+    image: redis:alpine
+    networks:
+      - app-network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: &quot;0.25&quot;
+          memory: 128M
+        reservations:
+          cpus: &quot;0.1&quot;
+          memory: 64M
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  app-network:
+    external: true
+
+volumes:
+  postgres-data:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=&lt;ip-manager&gt;,rw,nolock
+      device: &quot;:/srv/nfs/postgres-data&quot;
+
+secrets:
+  postgres_password:
+    external: true
+  app_db_password:
+    external: true
+</div><p id="-74j8e9_173">Points cl&eacute;s de cette configuration :</p><ul class="list _bullet" id="-74j8e9_174"><li class="list__item" id="-74j8e9_180"><p id="-74j8e9_187">Le r&eacute;seau <code class="code" id="-74j8e9_188">app-network</code> est d&eacute;clar&eacute; <code class="code" id="-74j8e9_189">external</code> car il a &eacute;t&eacute; cr&eacute;&eacute; manuellement avec le chiffrement activ&eacute;</p></li><li class="list__item" id="-74j8e9_181"><p id="-74j8e9_190">Les secrets sont d&eacute;clar&eacute;s <code class="code" id="-74j8e9_191">external</code> car ils ont &eacute;t&eacute; cr&eacute;&eacute;s avec <code class="code" id="-74j8e9_192">docker secret create</code></p></li><li class="list__item" id="-74j8e9_182"><p id="-74j8e9_193">PostgreSQL utilise <code class="code" id="-74j8e9_194">POSTGRES_PASSWORD_FILE</code> pour lire le mot de passe depuis le fichier secret mont&eacute; par Swarm</p></li><li class="list__item" id="-74j8e9_183"><p id="-74j8e9_195">Les healthchecks utilisent des outils l&eacute;gers disponibles dans les images Alpine</p></li><li class="list__item" id="-74j8e9_184"><p id="-74j8e9_196">L'API a un <code class="code" id="-74j8e9_197">start_period</code> plus long car l'application Node.js met quelques secondes &agrave; d&eacute;marrer</p></li><li class="list__item" id="-74j8e9_185"><p id="-74j8e9_198">PostgreSQL est contraint au noeud labellis&eacute; <code class="code" id="-74j8e9_199">db=true</code> pour garantir l'affinit&eacute; avec le volume NFS</p></li><li class="list__item" id="-74j8e9_186"><p id="-74j8e9_200">Le <code class="code" id="-74j8e9_201">failure_action: rollback</code> sur l'API permet un rollback automatique si une mise &agrave; jour &eacute;choue</p></li></ul><p id="-74j8e9_175">Commandes de d&eacute;ploiement et v&eacute;rification :</p><div class="code-block" data-lang="bash">
+# Déployer
+docker stack deploy \
+  -c docker-compose.prod.yml filrouge
+
+# Vérifier le déploiement complet
+docker stack services filrouge
+
+# Sortie attendue :
+# ID    NAME               MODE       REPLICAS  IMAGE
+# ...   filrouge_frontend  replicated 1/1       nginx:alpine
+# ...   filrouge_api       replicated 3/3       node:18-alpine
+# ...   filrouge_postgres  replicated 1/1       postgres:15-alpine
+# ...   filrouge_redis     replicated 1/1       redis:alpine
+
+# Vérifier les healthchecks
+docker service ps filrouge_api
+docker service ps filrouge_postgres
+# Les colonnes doivent montrer &quot;Running&quot; et non
+# &quot;Starting&quot; de manière prolongée
+</div><p id="-74j8e9_177">Pour le sch&eacute;ma d'architecture attendu :</p><div class="code-block" data-lang="none">
+Cluster Swarm - Projet Fil Rouge
+================================
+
+┌─────────────────────────────────────────────┐
+│              app-network (overlay chiffré)   │
+│                                             │
+│  ┌──────────┐  ┌─────────┐  ┌───────────┐  │
+│  │ Manager  │  │ Worker1 │  │ Worker2   │  │
+│  │          │  │ db=true │  │ app=true  │  │
+│  │          │  │ app=true│  │           │  │
+│  │ frontend │  │ postgres│  │ api (x2)  │  │
+│  │ redis    │  │ api (x1)│  │           │  │
+│  └──────────┘  └─────────┘  └───────────┘  │
+└─────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────┐
+│          monitoring-network (overlay)        │
+│                                             │
+│  Portainer + Prometheus + Grafana           │
+│  cAdvisor (global sur chaque noeud)         │
+└─────────────────────────────────────────────┘
+
+Volumes : postgres-data (NFS → /srv/nfs/postgres-data)
+Secrets : postgres_password, app_db_password
+Ports exposés : 80 (frontend), 9443 (Portainer),
+                9090 (Prometheus), 3000 (Grafana)
+</div></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-06-03.html" class="navigation-links__prev">Mise &agrave; jour du cluster et maintenance</a><a href="module-06-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

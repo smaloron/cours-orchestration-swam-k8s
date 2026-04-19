@@ -1,0 +1,364 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:32.657845"><title>S&eacute;curit&eacute; de base dans Kubernetes | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="S&eacute;curit&eacute; de base dans Kubernetes | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-12-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="S&eacute;curit&eacute; de base dans Kubernetes | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-12-02.html#webpage",
+    "url": "writerside-documentation/module-12-02.html",
+    "name": "S&eacute;curit&eacute; de base dans Kubernetes | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-12-02" data-main-title="Sécurité de base dans Kubernetes" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-12-00.md|Kubernetes : observabilité, sécurité et Helm"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-12-02" id="module-12-02.md">Sécurité de base dans Kubernetes</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-pdaxja_6">Imaginez un immeuble de bureaux sans badges d'acc&egrave;s, sans serrures sur les portes et o&ugrave; chaque employ&eacute; aurait les cl&eacute;s du coffre-fort. Absurde ? C'est pourtant l'&eacute;tat par d&eacute;faut d'un cluster Kubernetes si vous ne configurez pas la s&eacute;curit&eacute; : tous les pods peuvent communiquer entre eux, tourner en tant que root et acc&eacute;der &agrave; l'API server avec des permissions &eacute;tendues.</p><p id="-pdaxja_7">La s&eacute;curit&eacute; Kubernetes repose sur un principe fondamental : <span class="control" id="-pdaxja_12">le moindre privil&egrave;ge</span>. Chaque composant ne doit disposer que des permissions strictement n&eacute;cessaires &agrave; son fonctionnement. Dans cette partie, nous allons verrouiller progressivement notre cluster en abordant le RBAC, les ServiceAccounts, les SecurityContexts et les Pod Security Standards.</p><section class="chapter"><h3 id="rbac-le-contr-le-d-acc-s-bas-sur-les-r-les" data-toc="rbac-le-contr-le-d-acc-s-bas-sur-les-r-les">RBAC : le contr&ocirc;le d'acc&egrave;s bas&eacute; sur les r&ocirc;les</h3><p id="-pdaxja_13">Vous travaillez dans une entreprise. Le comptable a acc&egrave;s aux fichiers financiers, le d&eacute;veloppeur au code source, le stagiaire &agrave; la documentation. Personne n'a acc&egrave;s &agrave; tout, et c'est normal. Le RBAC (Role-Based Access Control) applique exactement cette logique &agrave; Kubernetes.</p><section class="chapter"><h4 id="les-quatre-objets-du-rbac" data-toc="les-quatre-objets-du-rbac">Les quatre objets du RBAC</h4><p id="-pdaxja_19">Le syst&egrave;me RBAC de Kubernetes repose sur quatre objets qui fonctionnent par paires :</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 1793.9609375 376"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="1793.9609375" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"><g data-look="classic" id="subGraph1" class="cluster"><rect height="360" width="396.91796875" y="8" x="8" style=""></rect><g transform="translate(155.091796875, 8)" class="cluster-label"><foreignObject height="24" width="102.734375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Portée Cluster</p></span></div></foreignObject></g></g><g data-look="classic" id="subGraph0" class="cluster"><rect height="360" width="345.94921875" y="8" x="939.96484375" style=""></rect><g transform="translate(1046.408203125, 8)" class="cluster-label"><foreignObject height="24" width="133.0625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Portée Namespace</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_R_P1_0" d="M1046.496,215L1046.496,221.167C1046.496,227.333,1046.496,239.667,1046.496,248.917C1046.496,258.167,1046.496,264.333,1046.496,269.833C1046.496,275.333,1046.496,280.167,1046.496,282.583L1046.496,285"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_RB_R_1" d="M1088.164,87L1081.219,93.167C1074.275,99.333,1060.385,111.667,1053.441,120.917C1046.496,130.167,1046.496,136.333,1046.496,141.833C1046.496,147.333,1046.496,152.167,1046.496,154.583L1046.496,157"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_RB_S1_2" d="M1148.977,87L1155.921,93.167C1162.866,99.333,1176.755,111.667,1183.7,120.917C1190.645,130.167,1190.645,136.333,1190.645,141.833C1190.645,147.333,1190.645,152.167,1190.645,154.583L1190.645,157"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_CR_P2_3" d="M127.273,215L127.273,221.167C127.273,227.333,127.273,239.667,127.273,248.917C127.273,258.167,127.273,264.333,127.273,269.833C127.273,275.333,127.273,280.167,127.273,282.583L127.273,285"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_CRB_CR_4" d="M176.308,87L168.136,93.167C159.963,99.333,143.618,111.667,135.446,120.917C127.273,130.167,127.273,136.333,127.273,141.833C127.273,147.333,127.273,152.167,127.273,154.583L127.273,157"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_CRB_S2_5" d="M247.872,87L256.044,93.167C264.217,99.333,280.561,111.667,288.734,120.917C296.906,130.167,296.906,136.333,296.906,141.833C296.906,147.333,296.906,152.167,296.906,154.583L296.906,157"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S1_U1_6" d="M1165.294,215L1159.504,221.167C1153.714,227.333,1142.135,239.667,1152.208,250.13C1162.281,260.592,1194.008,269.185,1225.091,277.603C1256.174,286.021,1286.614,294.265,1301.833,298.387L1317.053,302.509"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S1_G1_7" d="M1190.645,215L1190.645,221.167C1190.645,227.333,1190.645,239.667,1213.326,250.315C1236.007,260.964,1281.37,269.928,1326.078,278.762C1370.787,287.597,1414.842,296.302,1436.869,300.655L1458.896,305.008"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S1_SA1_8" d="M1208.311,215L1212.345,221.167C1216.38,227.333,1224.45,239.667,1260.46,250.201C1296.471,260.735,1360.422,269.469,1423.713,278.114C1487.003,286.759,1549.633,295.313,1580.948,299.59L1612.263,303.867"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S2_U2_9" d="M266.18,215L259.163,221.167C252.145,227.333,238.11,239.667,249.079,250.231C260.048,260.794,296.022,269.589,331.348,278.225C366.675,286.861,401.354,295.338,418.693,299.577L436.032,303.816"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S2_G2_10" d="M296.906,215L296.906,221.167C296.906,227.333,296.906,239.667,320.649,250.347C344.393,261.028,391.879,270.057,438.71,278.96C485.542,287.864,531.718,296.644,554.806,301.033L577.895,305.423"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S2_SA2_11" d="M314.572,215L318.607,221.167C322.642,227.333,330.712,239.667,367.784,250.226C404.856,260.786,470.931,269.572,536.345,278.27C601.759,286.968,666.512,295.578,698.889,299.883L731.265,304.188"></path></g><g class="edgeLabels"><g transform="translate(1046.49609375, 252)" class="edgeLabel"><g transform="translate(-23.96875, -12)" class="label"><foreignObject height="24" width="47.9375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>définit</p></span></div></foreignObject></g></g><g transform="translate(1046.49609375, 124)" class="edgeLabel"><g transform="translate(-9.046875, -12)" class="label"><foreignObject height="24" width="18.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>lie</p></span></div></foreignObject></g></g><g transform="translate(1190.64453125, 124)" class="edgeLabel"><g transform="translate(-4.21875, -12)" class="label"><foreignObject height="24" width="8.4375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>à</p></span></div></foreignObject></g></g><g transform="translate(127.2734375, 252)" class="edgeLabel"><g transform="translate(-23.96875, -12)" class="label"><foreignObject height="24" width="47.9375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>définit</p></span></div></foreignObject></g></g><g transform="translate(127.2734375, 124)" class="edgeLabel"><g transform="translate(-9.046875, -12)" class="label"><foreignObject height="24" width="18.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>lie</p></span></div></foreignObject></g></g><g transform="translate(296.90625, 124)" class="edgeLabel"><g transform="translate(-4.21875, -12)" class="label"><foreignObject height="24" width="8.4375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>à</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(1046.49609375, 188)" id="flowchart-R-6807" class="node default"><rect height="54" width="90.796875" y="-27" x="-45.3984375" data-et="node" data-id="abc" style="fill:#f0f0f0 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-15.3984375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="30.796875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Role</p></span></div></foreignObject></g></g><g transform="translate(1046.49609375, 316)" id="flowchart-P1-6808" class="node default"><rect height="54" width="142.546875" y="-27" x="-71.2734375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-41.2734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="82.546875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Permissions</p></span></div></foreignObject></g></g><g transform="translate(1118.5703125, 60)" id="flowchart-RB-6809" class="node default"><rect height="54" width="143.578125" y="-27" x="-71.7890625" data-et="node" data-id="abc" style="fill:#f0f0f0 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-41.7890625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="83.578125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>RoleBinding</p></span></div></foreignObject></g></g><g transform="translate(1190.64453125, 188)" id="flowchart-S1-6812" class="node default"><rect height="54" width="97.5" y="-27" x="-48.75" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-18.75, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="37.5"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Sujet</p></span></div></foreignObject></g></g><g transform="translate(127.2734375, 188)" id="flowchart-CR-6813" class="node default"><rect height="54" width="141.765625" y="-27" x="-70.8828125" data-et="node" data-id="abc" style="fill:#f0f0f0 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-40.8828125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="81.765625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>ClusterRole</p></span></div></foreignObject></g></g><g transform="translate(127.2734375, 316)" id="flowchart-P2-6814" class="node default"><rect height="54" width="142.546875" y="-27" x="-71.2734375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-41.2734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="82.546875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Permissions</p></span></div></foreignObject></g></g><g transform="translate(212.08984375, 60)" id="flowchart-CRB-6815" class="node default"><rect height="54" width="194.546875" y="-27" x="-97.2734375" data-et="node" data-id="abc" style="fill:#f0f0f0 !important;stroke:#333 !important" class="basic label-container"></rect><g transform="translate(-67.2734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="134.546875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>ClusterRoleBinding</p></span></div></foreignObject></g></g><g transform="translate(296.90625, 188)" id="flowchart-S2-6818" class="node default"><rect height="54" width="97.5" y="-27" x="-48.75" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-18.75, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="37.5"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Sujet</p></span></div></foreignObject></g></g><g transform="translate(1366.8671875, 316)" id="flowchart-U1-6820" class="node default"><rect height="54" width="91.90625" y="-27" x="-45.953125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-15.953125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="31.90625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>User</p></span></div></foreignObject></g></g><g transform="translate(1514.5234375, 316)" id="flowchart-G1-6822" class="node default"><rect height="54" width="103.40625" y="-27" x="-51.703125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-21.703125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="43.40625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Group</p></span></div></foreignObject></g></g><g transform="translate(1701.09375, 316)" id="flowchart-SA1-6824" class="node default"><rect height="54" width="169.734375" y="-27" x="-84.8671875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-54.8671875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="109.734375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>ServiceAccount</p></span></div></foreignObject></g></g><g transform="translate(485.87109375, 316)" id="flowchart-U2-6826" class="node default"><rect height="54" width="91.90625" y="-27" x="-45.953125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-15.953125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="31.90625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>User</p></span></div></foreignObject></g></g><g transform="translate(633.52734375, 316)" id="flowchart-G2-6828" class="node default"><rect height="54" width="103.40625" y="-27" x="-51.703125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-21.703125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="43.40625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Group</p></span></div></foreignObject></g></g><g transform="translate(820.09765625, 316)" id="flowchart-SA2-6830" class="node default"><rect height="54" width="169.734375" y="-27" x="-84.8671875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-54.8671875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="109.734375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>ServiceAccount</p></span></div></foreignObject></g></g></g></g></g></svg><ul class="list _bullet" id="-pdaxja_21"><li class="list__item" id="-pdaxja_22"><p id="-pdaxja_26"><span class="control" id="-pdaxja_27">Role</span>: d&eacute;finit un ensemble de permissions (verbes sur des ressources) dans un namespace sp&eacute;cifique</p></li><li class="list__item" id="-pdaxja_23"><p id="-pdaxja_28"><span class="control" id="-pdaxja_29">ClusterRole</span>: m&ecirc;me chose, mais valable sur tout le cluster</p></li><li class="list__item" id="-pdaxja_24"><p id="-pdaxja_30"><span class="control" id="-pdaxja_31">RoleBinding</span>: associe un Role &agrave; un ou plusieurs sujets (utilisateur, groupe ou ServiceAccount) dans un namespace</p></li><li class="list__item" id="-pdaxja_25"><p id="-pdaxja_32"><span class="control" id="-pdaxja_33">ClusterRoleBinding</span>: associe un ClusterRole &agrave; des sujets sur l'ensemble du cluster</p></li></ul></section><section class="chapter"><h4 id="criture-d-un-role" data-toc="criture-d-un-role">&Eacute;criture d'un Role</h4><p id="-pdaxja_34">Un Role sp&eacute;cifie les <span class="control" id="-pdaxja_38">ressources</span> (pods, services, deployments...) et les <span class="control" id="-pdaxja_39">verbes</span> (get, list, watch, create, update, delete) autoris&eacute;s :</p><div class="code-block" data-lang="yaml">
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: api-reader
+  namespace: dev
+rules:
+  # Lecture seule sur les pods et les logs
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;pods&quot;, &quot;pods/log&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+  # Lecture seule sur les services
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;services&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;]
+  # Lecture et mise à jour des deployments
+  - apiGroups: [&quot;apps&quot;]
+    resources: [&quot;deployments&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;update&quot;]
+</div><p id="-pdaxja_36"><span class="control" id="-pdaxja_40">Points cl&eacute;s</span>:</p><ul class="list _bullet" id="-pdaxja_37"><li class="list__item" id="-pdaxja_41"><p id="-pdaxja_44"><code class="code" id="-pdaxja_45">apiGroups: [&quot;&quot;]</code> d&eacute;signe le core API group (pods, services, configmaps, secrets)</p></li><li class="list__item" id="-pdaxja_42"><p id="-pdaxja_46"><code class="code" id="-pdaxja_47">apiGroups: [&quot;apps&quot;]</code> d&eacute;signe le groupe qui contient les Deployments, StatefulSets, DaemonSets</p></li><li class="list__item" id="-pdaxja_43"><p id="-pdaxja_48">Les verbes d&eacute;terminent les actions autoris&eacute;es : <code class="code" id="-pdaxja_49">get</code> pour lire une ressource sp&eacute;cifique, <code class="code" id="-pdaxja_50">list</code> pour lister toutes les ressources, <code class="code" id="-pdaxja_51">watch</code> pour observer les changements en temps r&eacute;el</p></li></ul></section><section class="chapter"><h4 id="criture-d-un-rolebinding" data-toc="criture-d-un-rolebinding">&Eacute;criture d'un RoleBinding</h4><p id="-pdaxja_52">Le RoleBinding fait le lien entre le Role et le sujet qui en b&eacute;n&eacute;ficie :</p><div class="code-block" data-lang="yaml">
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-reader-binding
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: api-sa
+    namespace: dev
+roleRef:
+  kind: Role
+  name: api-reader
+  apiGroup: rbac.authorization.k8s.io
+</div><p id="-pdaxja_54">Ce RoleBinding accorde au ServiceAccount <code class="code" id="-pdaxja_55">api-sa</code> les permissions d&eacute;finies dans le Role <code class="code" id="-pdaxja_56">api-reader</code>, uniquement dans le namespace <code class="code" id="-pdaxja_57">dev</code>.</p></section><section class="chapter"><h4 id="exemple-pratique-rbac" data-toc="exemple-pratique-rbac">Exemple pratique</h4><p id="-pdaxja_58">Cr&eacute;ons un r&ocirc;le limit&eacute; pour un d&eacute;veloppeur qui doit pouvoir consulter les pods mais pas les supprimer :</p><div class="code-block" data-lang="bash">
+# Créer le namespace
+kubectl create namespace dev
+
+# Appliquer le Role
+kubectl apply -f - &lt;&lt;EOF
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dev-viewer
+  namespace: dev
+rules:
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;pods&quot;, &quot;services&quot;, &quot;configmaps&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+  - apiGroups: [&quot;apps&quot;]
+    resources: [&quot;deployments&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+EOF
+
+# Créer un ServiceAccount
+kubectl create serviceaccount dev-sa \
+  -n dev
+
+# Lier le rôle au ServiceAccount
+kubectl apply -f - &lt;&lt;EOF
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dev-viewer-binding
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: dev-sa
+    namespace: dev
+roleRef:
+  kind: Role
+  name: dev-viewer
+  apiGroup: rbac.authorization.k8s.io
+EOF
+
+# Tester : cette commande devrait fonctionner
+kubectl get pods -n dev \
+  --as=system:serviceaccount:dev:dev-sa
+
+# Tester : cette commande devrait être refusée
+kubectl delete pod nginx -n dev \
+  --as=system:serviceaccount:dev:dev-sa
+</div><p id="-pdaxja_60">La derni&egrave;re commande renverra une erreur de type <code class="code" id="-pdaxja_61">Forbidden</code>, ce qui confirme que le RBAC fonctionne correctement.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="-pdaxja_62">Vous devez cr&eacute;er un Role nomm&eacute; <code class="code" id="-pdaxja_66">deployer</code> dans le namespace <code class="code" id="-pdaxja_67">staging</code> qui permet de :</p><ul class="list _bullet" id="-pdaxja_63"><li class="list__item" id="-pdaxja_68"><p id="-pdaxja_71">lire, cr&eacute;er et mettre &agrave; jour les Deployments</p></li><li class="list__item" id="-pdaxja_69"><p id="-pdaxja_72">lire les pods et leurs logs</p></li><li class="list__item" id="-pdaxja_70"><p id="-pdaxja_73">lire les services</p></li></ul><p id="-pdaxja_64">&Eacute;crivez le manifeste YAML du Role et un RoleBinding qui lie ce r&ocirc;le &agrave; un ServiceAccount nomm&eacute; <code class="code" id="-pdaxja_74">ci-bot</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="-pdaxja_75">Voici les deux manifestes &agrave; cr&eacute;er :</p><div class="code-block" data-lang="yaml">
+# role-deployer.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer
+  namespace: staging
+rules:
+  - apiGroups: [&quot;apps&quot;]
+    resources: [&quot;deployments&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;, &quot;create&quot;,
+            &quot;update&quot;]
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;pods&quot;, &quot;pods/log&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;services&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+---
+# rolebinding-deployer.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer-binding
+  namespace: staging
+subjects:
+  - kind: ServiceAccount
+    name: ci-bot
+    namespace: staging
+roleRef:
+  kind: Role
+  name: deployer
+  apiGroup: rbac.authorization.k8s.io
+</div><p id="-pdaxja_77"><span class="control" id="-pdaxja_79">Explication</span>: le Role <code class="code" id="-pdaxja_80">deployer</code> autorise les op&eacute;rations de lecture et de cr&eacute;ation/mise &agrave; jour sur les Deployments, mais pas la suppression (<code class="code" id="-pdaxja_81">delete</code> n'est pas dans les verbes). Les pods et les services sont en lecture seule, ce qui est suffisant pour un agent de CI/CD qui d&eacute;ploie et v&eacute;rifie le r&eacute;sultat. Le RoleBinding associe ce r&ocirc;le au ServiceAccount <code class="code" id="-pdaxja_82">ci-bot</code> dans le namespace <code class="code" id="-pdaxja_83">staging</code> uniquement.</p></div></div></section></section></section><section class="chapter"><h3 id="serviceaccount-l-identit-des-pods" data-toc="serviceaccount-l-identit-des-pods">ServiceAccount : l'identit&eacute; des pods</h3><p id="-pdaxja_84">Quand un &ecirc;tre humain se connecte &agrave; un syst&egrave;me, il utilise un nom d'utilisateur et un mot de passe. Mais un pod n'est pas un humain. Comment s'identifie-t-il aupr&egrave;s de l'API server ? C'est le r&ocirc;le du ServiceAccount.</p><section class="chapter"><h4 id="fonctionnement-des-serviceaccounts" data-toc="fonctionnement-des-serviceaccounts">Fonctionnement des ServiceAccounts</h4><p id="-pdaxja_86">Chaque pod dans Kubernetes est associ&eacute; &agrave; un ServiceAccount. Si vous n'en sp&eacute;cifiez pas, le pod utilise le ServiceAccount <code class="code" id="-pdaxja_94">default</code> du namespace, qui dispose de permissions minimales.</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-sa
+  namespace: dev
+automountServiceAccountToken: true
+</div><p id="-pdaxja_88">Pour associer un ServiceAccount &agrave; un d&eacute;ploiement :</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: dev
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      serviceAccountName: api-sa
+      containers:
+        - name: api
+          image: mon-api:v1
+</div><p id="-pdaxja_90"><span class="control" id="-pdaxja_95">Bonne pratique</span>: cr&eacute;ez un ServiceAccount d&eacute;di&eacute; pour chaque application plut&ocirc;t que d'utiliser le ServiceAccount <code class="code" id="-pdaxja_96">default</code>. Si votre application n'a pas besoin d'acc&eacute;der &agrave; l'API Kubernetes, d&eacute;sactivez le montage automatique du token :</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-sa
+  namespace: dev
+automountServiceAccountToken: false
+</div><p id="-pdaxja_92">Cela emp&ecirc;che le pod d'interagir avec l'API server, ce qui r&eacute;duit la surface d'attaque en cas de compromission du conteneur.</p></section></section><section class="chapter"><h3 id="securitycontext-verrouiller-les-conteneurs" data-toc="securitycontext-verrouiller-les-conteneurs">SecurityContext : verrouiller les conteneurs</h3><p id="-pdaxja_97">Avez-vous d&eacute;j&agrave; laiss&eacute; la porte d'entr&eacute;e de votre appartement grande ouverte en partant au travail ? Probablement pas. Pourtant, par d&eacute;faut, un conteneur Kubernetes tourne en tant que root avec un acc&egrave;s complet au syst&egrave;me de fichiers. Le SecurityContext permet de verrouiller ces comportements.</p><section class="chapter"><h4 id="securitycontext-au-niveau-pod-et-conteneur" data-toc="securitycontext-au-niveau-pod-et-conteneur">SecurityContext au niveau pod et conteneur</h4><p id="-pdaxja_100">Le SecurityContext peut &ecirc;tre d&eacute;fini &agrave; deux niveaux : au niveau du pod (appliqu&eacute; &agrave; tous les conteneurs) et au niveau de chaque conteneur (surcharge les valeurs du pod).</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: dev
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      serviceAccountName: api-sa
+      # SecurityContext au niveau pod
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: api
+          image: mon-api:v1
+          # SecurityContext au niveau conteneur
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          # Volumes pour les répertoires
+          # en écriture nécessaires
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /app/cache
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
+</div><p id="-pdaxja_102"><span class="control" id="-pdaxja_105">Explications des directives cl&eacute;s</span>:</p><ul class="list _bullet" id="-pdaxja_103"><li class="list__item" id="-pdaxja_106"><p id="-pdaxja_111"><code class="code" id="-pdaxja_112">runAsNonRoot: true</code>: interdit au conteneur de tourner en root</p></li><li class="list__item" id="-pdaxja_107"><p id="-pdaxja_113"><code class="code" id="-pdaxja_114">runAsUser: 1000</code>: force l'ex&eacute;cution avec l'UID 1000</p></li><li class="list__item" id="-pdaxja_108"><p id="-pdaxja_115"><code class="code" id="-pdaxja_116">readOnlyRootFilesystem: true</code>: le syst&egrave;me de fichiers du conteneur est en lecture seule</p></li><li class="list__item" id="-pdaxja_109"><p id="-pdaxja_117"><code class="code" id="-pdaxja_118">allowPrivilegeEscalation: false</code>: emp&ecirc;che un processus d'acqu&eacute;rir plus de privil&egrave;ges que son parent</p></li><li class="list__item" id="-pdaxja_110"><p id="-pdaxja_119"><code class="code" id="-pdaxja_120">capabilities.drop: [ALL]</code>: retire toutes les capabilities Linux (acc&egrave;s r&eacute;seau bas niveau, chargement de modules noyau, etc.)</p></li></ul><p id="-pdaxja_104">Lorsque <code class="code" id="-pdaxja_121">readOnlyRootFilesystem</code> est activ&eacute;, les r&eacute;pertoires n&eacute;cessitant de l'&eacute;criture (comme <code class="code" id="-pdaxja_122">/tmp</code>) doivent &ecirc;tre mont&eacute;s via des volumes <code class="code" id="-pdaxja_123">emptyDir</code>.</p></section><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="-pdaxja_124">Modifiez le d&eacute;ploiement suivant pour appliquer un SecurityContext restrictif :</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: dev
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: mon-front:v1
+          ports:
+            - containerPort: 3000
+</div><p id="-pdaxja_126">Le conteneur doit tourner en tant que non-root (UID 1001), avec un syst&egrave;me de fichiers en lecture seule et sans possibilit&eacute; d'escalade de privil&egrave;ges. Le frontend &eacute;crit dans <code class="code" id="-pdaxja_128">/tmp</code> pour ses fichiers temporaires.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: dev
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+      containers:
+        - name: frontend
+          image: mon-front:v1
+          ports:
+            - containerPort: 3000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+</div><p id="-pdaxja_130"><span class="control" id="-pdaxja_132">Explication</span>: le SecurityContext au niveau pod fixe l'identit&eacute; d'ex&eacute;cution (UID/GID 1001, non-root). Au niveau conteneur, on verrouille le syst&egrave;me de fichiers et on retire toutes les capabilities. Le volume <code class="code" id="-pdaxja_133">emptyDir</code> mont&eacute; sur <code class="code" id="-pdaxja_134">/tmp</code> fournit un espace d'&eacute;criture sans compromettre le reste du syst&egrave;me de fichiers.</p></div></div></section></section></section><section class="chapter"><h3 id="pod-security-standards" data-toc="pod-security-standards">Pod Security Standards</h3><p id="-pdaxja_135">Les SecurityContexts sont puissants mais doivent &ecirc;tre configur&eacute;s pod par pod. Comment s'assurer que tous les pods d'un namespace respectent un niveau de s&eacute;curit&eacute; minimum ? C'est le r&ocirc;le des <span class="control" id="-pdaxja_143">Pod Security Standards</span> (PSS), qui d&eacute;finissent trois niveaux de restriction :</p><div class="table-wrapper"><table class="wide" id="-pdaxja_136"><thead><tr class="ijRowHead" id="-pdaxja_144"><th id="-pdaxja_148"><p>Niveau</p></th><th id="-pdaxja_149"><p>Description</p></th><th id="-pdaxja_150"><p>Usage typique</p></th></tr></thead><tbody><tr id="-pdaxja_145"><td id="-pdaxja_151"><p><span class="control" id="-pdaxja_154">Privileged</span></p></td><td id="-pdaxja_152"><p>Aucune restriction</p></td><td id="-pdaxja_153"><p>Agents syst&egrave;me, CNI</p></td></tr><tr id="-pdaxja_146"><td id="-pdaxja_155"><p><span class="control" id="-pdaxja_158">Baseline</span></p></td><td id="-pdaxja_156"><p>Restrictions minimales sens&eacute;es</p></td><td id="-pdaxja_157"><p>Applications standards</p></td></tr><tr id="-pdaxja_147"><td id="-pdaxja_159"><p><span class="control" id="-pdaxja_162">Restricted</span></p></td><td id="-pdaxja_160"><p>Restrictions maximales</p></td><td id="-pdaxja_161"><p>Applications sensibles</p></td></tr></tbody></table></div><p id="-pdaxja_137">L'application se fait via des labels sur le namespace :</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+  labels:
+    # Applique le niveau restricted
+    pod-security.kubernetes.io/enforce: restricted
+    # Avertit si baseline n'est pas respecté
+    pod-security.kubernetes.io/warn: restricted
+    # Audite les violations
+    pod-security.kubernetes.io/audit: restricted
+</div><p id="-pdaxja_139">Les trois modes d'action sont compl&eacute;mentaires :</p><ul class="list _bullet" id="-pdaxja_140"><li class="list__item" id="-pdaxja_163"><p id="-pdaxja_166"><span class="control" id="-pdaxja_167">enforce</span>: les pods non conformes sont refus&eacute;s</p></li><li class="list__item" id="-pdaxja_164"><p id="-pdaxja_168"><span class="control" id="-pdaxja_169">warn</span>: un avertissement est affich&eacute; mais le pod est accept&eacute;</p></li><li class="list__item" id="-pdaxja_165"><p id="-pdaxja_170"><span class="control" id="-pdaxja_171">audit</span>: la violation est enregistr&eacute;e dans les logs d'audit</p></li></ul><p id="-pdaxja_141"><span class="control" id="-pdaxja_172">Bonne pratique pour un CDA</span>: commencez par <code class="code" id="-pdaxja_173">warn</code> et <code class="code" id="-pdaxja_174">audit</code> en mode <code class="code" id="-pdaxja_175">restricted</code> pour identifier les pods non conformes, puis passez en <code class="code" id="-pdaxja_176">enforce</code> une fois les manifestes corrig&eacute;s.</p><section class="chapter"><h4 id="bonnes-pratiques-de-s-curit-pour-un-cda" data-toc="bonnes-pratiques-de-s-curit-pour-un-cda">Bonnes pratiques de s&eacute;curit&eacute; pour un CDA</h4><p id="-pdaxja_177">Pour r&eacute;sumer les principes essentiels &agrave; retenir :</p><ol class="list _decimal" id="-pdaxja_178" type="1"><li class="list__item" id="-pdaxja_179"><p id="-pdaxja_186"><span class="control" id="-pdaxja_187">Images minimales</span>: utilisez des images de base l&eacute;g&egrave;res (<code class="code" id="-pdaxja_188">alpine</code>, <code class="code" id="-pdaxja_189">distroless</code>) pour r&eacute;duire la surface d'attaque</p></li><li class="list__item" id="-pdaxja_180"><p id="-pdaxja_190"><span class="control" id="-pdaxja_191">Scan de vuln&eacute;rabilit&eacute;s</span>: int&eacute;grez un scanner d'images (Trivy, Grype) dans votre pipeline CI/CD</p></li><li class="list__item" id="-pdaxja_181"><p id="-pdaxja_192"><span class="control" id="-pdaxja_193">Moindre privil&egrave;ge</span>: chaque ServiceAccount ne doit avoir que les permissions n&eacute;cessaires</p></li><li class="list__item" id="-pdaxja_182"><p id="-pdaxja_194"><span class="control" id="-pdaxja_195">Pas de root</span>: configurez <code class="code" id="-pdaxja_196">runAsNonRoot: true</code> sur tous vos d&eacute;ploiements</p></li><li class="list__item" id="-pdaxja_183"><p id="-pdaxja_197"><span class="control" id="-pdaxja_198">Syst&egrave;me de fichiers en lecture seule</span>: activez <code class="code" id="-pdaxja_199">readOnlyRootFilesystem</code> et montez des volumes temporaires si n&eacute;cessaire</p></li><li class="list__item" id="-pdaxja_184"><p id="-pdaxja_200"><span class="control" id="-pdaxja_201">NetworkPolicies</span>: restreignez les communications r&eacute;seau (vu dans le module 11)</p></li><li class="list__item" id="-pdaxja_185"><p id="-pdaxja_202"><span class="control" id="-pdaxja_203">Secrets</span>: ne commitez jamais de secrets dans Git, utilisez les objets Secret de Kubernetes ou des outils comme Sealed Secrets</p></li></ol></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-pdaxja_204">Vous devez s&eacute;curiser le d&eacute;ploiement de l'API du projet fil rouge. R&eacute;alisez les actions suivantes :</p><ol class="list _decimal" id="-pdaxja_205" type="1"><li class="list__item" id="-pdaxja_207"><p id="-pdaxja_212">Cr&eacute;ez un ServiceAccount nomm&eacute; <code class="code" id="-pdaxja_213">api-sa</code> dans le namespace <code class="code" id="-pdaxja_214">dev</code> avec le montage de token d&eacute;sactiv&eacute; (l'API n'a pas besoin de contacter l'API server Kubernetes)</p></li><li class="list__item" id="-pdaxja_208"><p id="-pdaxja_215">Cr&eacute;ez un Role <code class="code" id="-pdaxja_216">api-role</code> qui autorise uniquement la lecture des ConfigMaps et des Secrets dans le namespace <code class="code" id="-pdaxja_217">dev</code></p></li><li class="list__item" id="-pdaxja_209"><p id="-pdaxja_218">Cr&eacute;ez un RoleBinding liant <code class="code" id="-pdaxja_219">api-role</code> &agrave; <code class="code" id="-pdaxja_220">api-sa</code></p></li><li class="list__item" id="-pdaxja_210"><p id="-pdaxja_221">Modifiez le d&eacute;ploiement de l'API pour utiliser <code class="code" id="-pdaxja_222">api-sa</code> et appliquer un SecurityContext restrictif (non-root, UID 1000, syst&egrave;me de fichiers en lecture seule, aucune capability)</p></li><li class="list__item" id="-pdaxja_211"><p id="-pdaxja_223">Configurez le namespace <code class="code" id="-pdaxja_224">dev</code> avec les Pod Security Standards en mode <code class="code" id="-pdaxja_225">restricted</code> (warn + audit d'abord, enforce ensuite)</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="-pdaxja_226"><span class="control" id="-pdaxja_237">&Eacute;tape 1 : ServiceAccount</span></p><div class="code-block" data-lang="yaml">
+# serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-sa
+  namespace: dev
+automountServiceAccountToken: false
+</div><p id="-pdaxja_228"><span class="control" id="-pdaxja_238">&Eacute;tape 2 : Role</span></p><div class="code-block" data-lang="yaml">
+# role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: api-role
+  namespace: dev
+rules:
+  - apiGroups: [&quot;&quot;]
+    resources: [&quot;configmaps&quot;, &quot;secrets&quot;]
+    verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+</div><p id="-pdaxja_230"><span class="control" id="-pdaxja_239">&Eacute;tape 3 : RoleBinding</span></p><div class="code-block" data-lang="yaml">
+# rolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-role-binding
+  namespace: dev
+subjects:
+  - kind: ServiceAccount
+    name: api-sa
+    namespace: dev
+roleRef:
+  kind: Role
+  name: api-role
+  apiGroup: rbac.authorization.k8s.io
+</div><p id="-pdaxja_232"><span class="control" id="-pdaxja_240">&Eacute;tape 4 : Deployment s&eacute;curis&eacute;</span></p><div class="code-block" data-lang="yaml">
+# deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: dev
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      serviceAccountName: api-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: api
+          image: mon-api:v1
+          ports:
+            - containerPort: 3000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+</div><p id="-pdaxja_234"><span class="control" id="-pdaxja_241">&Eacute;tape 5 : Pod Security Standards sur le namespace</span></p><div class="code-block" data-lang="bash">
+# D'abord en mode warn + audit
+kubectl label namespace dev \
+  pod-security.kubernetes.io/warn=restricted \
+  pod-security.kubernetes.io/audit=restricted
+
+# Vérifier les éventuels avertissements
+# puis passer en enforce
+kubectl label namespace dev \
+  pod-security.kubernetes.io/enforce=restricted
+</div><p id="-pdaxja_236"><span class="control" id="-pdaxja_242">Explication</span>: l'approche progressive (warn puis enforce) permet de d&eacute;tecter les pods non conformes avant de bloquer leur d&eacute;ploiement. Le ServiceAccount avec <code class="code" id="-pdaxja_243">automountServiceAccountToken: false</code> emp&ecirc;che le pod d'acc&eacute;der &agrave; l'API Kubernetes, mais le Role est tout de m&ecirc;me cr&eacute;&eacute; au cas o&ugrave; cette fonctionnalit&eacute; serait r&eacute;activ&eacute;e ult&eacute;rieurement.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-pdaxja_244">La s&eacute;curit&eacute; Kubernetes repose sur des couches compl&eacute;mentaires. Le RBAC contr&ocirc;le qui peut faire quoi sur le cluster. Les ServiceAccounts donnent une identit&eacute; aux pods, permettant de leur appliquer des permissions sp&eacute;cifiques. Les SecurityContexts verrouillent le comportement des conteneurs au niveau syst&egrave;me. Les Pod Security Standards garantissent un niveau de s&eacute;curit&eacute; minimal &agrave; l'&eacute;chelle du namespace. Combin&eacute;es, ces mesures transforment un cluster ouvert par d&eacute;faut en un environnement ma&icirc;tris&eacute; et conforme au principe du moindre privil&egrave;ge.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-12-01.html" class="navigation-links__prev">Observabilit&eacute; dans Kubernetes</a><a href="module-12-03.html" class="navigation-links__next">Helm : le gestionnaire de packages Kubernetes</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

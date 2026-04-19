@@ -1,0 +1,333 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:31.933117"><title>Services et exposition | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Services et exposition | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-08-04.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Services et exposition | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-08-04.html#webpage",
+    "url": "writerside-documentation/module-08-04.html",
+    "name": "Services et exposition | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-08-04" data-main-title="Services et exposition" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-08-00.md|Kubernetes local avec Docker Desktop"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-08-04" id="module-08-04.md">Services et exposition</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="xvhkpr_6">Vos Deployments maintiennent des Pods en bonne sant&eacute;, mais un probl&egrave;me demeure : comment les autres applications ou les utilisateurs peuvent-ils joindre vos Pods ? Chaque Pod a une adresse IP, mais cette IP change &agrave; chaque fois que le Pod est recr&eacute;&eacute;. S'appuyer sur l'IP d'un Pod, c'est comme noter le num&eacute;ro de t&eacute;l&eacute;phone d'un rempla&ccedil;ant temporaire &mdash; demain, ce num&eacute;ro ne fonctionnera plus.</p><p id="xvhkpr_7">Imaginez un standard t&eacute;l&eacute;phonique dans une entreprise. Peu importe quel employ&eacute; d&eacute;croche, vous composez toujours le m&ecirc;me num&eacute;ro : celui du standard. Le <span class="control" id="xvhkpr_13">Service</span> Kubernetes joue exactement ce r&ocirc;le. Il offre une adresse stable (IP et nom DNS) devant un groupe de Pods, et r&eacute;partit le trafic entre eux.</p><p id="xvhkpr_8">Dans cette partie, nous allons cr&eacute;er des Services, comprendre les diff&eacute;rents types disponibles, et faire communiquer nos applications entre elles gr&acirc;ce au DNS interne du cluster.</p><section class="chapter"><h3 id="clusterip-le-service-interne-par-d-faut" data-toc="clusterip-le-service-interne-par-d-faut">ClusterIP : le service interne par d&eacute;faut</h3><p id="xvhkpr_14">Comment une API peut-elle contacter une base de donn&eacute;es dans le cluster sans conna&icirc;tre l'IP exacte du Pod qui l'h&eacute;berge ? C'est le probl&egrave;me que r&eacute;sout le Service de type <span class="control" id="xvhkpr_20">ClusterIP</span>.</p><p id="xvhkpr_15">Un Service ClusterIP cr&eacute;e une adresse IP virtuelle stable, accessible uniquement depuis l'int&eacute;rieur du cluster. Quand un Pod envoie une requ&ecirc;te &agrave; cette adresse, le Service la redirige vers l'un des Pods correspondant &agrave; son s&eacute;lecteur, en r&eacute;partissant la charge.</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+</div><dl id="xvhkpr_17" data-style="title-top"><dt id="xvhkpr_21" data-expandable="false">selector</dt><dd><p>Les labels qui identifient les Pods cibles. Le Service redirige le trafic vers tous les Pods dont les labels correspondent. C'est le m&ecirc;me m&eacute;canisme que le <code class="code" id="xvhkpr_24">matchLabels</code> du Deployment.</p></dd><dt id="xvhkpr_22" data-expandable="false">port</dt><dd><p>Le port sur lequel le Service &eacute;coute. C'est le port que les autres applications utiliseront pour joindre le Service.</p></dd><dt id="xvhkpr_23" data-expandable="false">targetPort</dt><dd><p>Le port du conteneur dans le Pod cible. Le Service fait la traduction : il re&ccedil;oit sur <code class="code" id="xvhkpr_25">port</code> et redirige vers <code class="code" id="xvhkpr_26">targetPort</code>.</p></dd></dl><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 517.484375 398"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="517.484375" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_CLIENT_SVC_0" d="M258.742,62L258.742,68.167C258.742,74.333,258.742,86.667,258.742,95.917C258.742,105.167,258.742,111.333,258.742,116.833C258.742,122.333,258.742,127.167,258.742,129.583L258.742,132"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_P1_1" d="M157.453,235.488L143.697,242.073C129.94,248.659,102.427,261.829,88.671,271.498C74.914,281.167,74.914,287.333,74.914,292.833C74.914,298.333,74.914,303.167,74.914,305.583L74.914,308"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_P2_2" d="M258.742,238L258.742,244.167C258.742,250.333,258.742,262.667,258.742,271.917C258.742,281.167,258.742,287.333,258.742,292.833C258.742,298.333,258.742,303.167,258.742,305.583L258.742,308"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_P3_3" d="M360.031,235.488L373.788,242.073C387.544,248.659,415.057,261.829,428.814,271.498C442.57,281.167,442.57,287.333,442.57,292.833C442.57,298.333,442.57,303.167,442.57,305.583L442.57,308"></path></g><g class="edgeLabels"><g transform="translate(258.7421875, 99)" class="edgeLabel"><g transform="translate(-25.921875, -12)" class="label"><foreignObject height="24" width="51.84375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>port 80</p></span></div></foreignObject></g></g><g transform="translate(74.9140625, 275)" class="edgeLabel"><g transform="translate(-56.0703125, -12)" class="label"><foreignObject height="24" width="112.140625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>targetPort 5678</p></span></div></foreignObject></g></g><g transform="translate(258.7421875, 275)" class="edgeLabel"><g transform="translate(-56.0703125, -12)" class="label"><foreignObject height="24" width="112.140625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>targetPort 5678</p></span></div></foreignObject></g></g><g transform="translate(442.5703125, 275)" class="edgeLabel"><g transform="translate(-56.0703125, -12)" class="label"><foreignObject height="24" width="112.140625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>targetPort 5678</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(258.7421875, 35)" id="flowchart-CLIENT-6463" class="node default"><rect height="54" width="131.75" y="-27" x="-65.875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-35.875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="71.75"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod client</p></span></div></foreignObject></g></g><g transform="translate(258.7421875, 187)" id="flowchart-SVC-6464" class="node default"><rect height="102" width="202.578125" y="-51" x="-101.2890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-71.2890625, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="142.578125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Service api-service<br>ClusterIP: 10.96.x.x<br>Port: 80</p></span></div></foreignObject></g></g><g transform="translate(74.9140625, 351)" id="flowchart-P1-6465" class="node default"><rect height="78" width="133.828125" y="-39" x="-66.9140625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.9140625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="73.828125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 1<br>Port: 5678</p></span></div></foreignObject></g></g><g transform="translate(258.7421875, 351)" id="flowchart-P2-6466" class="node default"><rect height="78" width="133.828125" y="-39" x="-66.9140625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.9140625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="73.828125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 2<br>Port: 5678</p></span></div></foreignObject></g></g><g transform="translate(442.5703125, 351)" id="flowchart-P3-6467" class="node default"><rect height="78" width="133.828125" y="-39" x="-66.9140625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.9140625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="73.828125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 3<br>Port: 5678</p></span></div></foreignObject></g></g></g></g></g></svg><section class="chapter"><h4 id="exemple-clusterip" data-toc="exemple-clusterip">Exemple pratique</h4><p id="xvhkpr_27">Cr&eacute;ons un Deployment et son Service ClusterIP :</p><div class="code-block" data-lang="bash">
+# Déployer l'API (si pas encore fait)
+kubectl apply -f deployment-api.yaml
+
+# Créer le Service
+kubectl apply -f - &lt;&lt;EOF
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+EOF
+
+# Vérifier le Service
+kubectl get services
+# NAME          TYPE        CLUSTER-IP    PORT(S)
+# api-service   ClusterIP   10.96.45.12   80/TCP
+# kubernetes    ClusterIP   10.96.0.1     443/TCP
+
+# Voir les Pods ciblés (endpoints)
+kubectl get endpoints api-service
+# NAME          ENDPOINTS
+# api-service   10.1.0.5:5678,10.1.0.6:5678,...
+</div><p id="xvhkpr_29">Le Service <code class="code" id="xvhkpr_30">api-service</code> a re&ccedil;u une ClusterIP stable (ici <code class="code" id="xvhkpr_31">10.96.45.12</code>). Les endpoints montrent les IPs r&eacute;elles des Pods cibl&eacute;s par le s&eacute;lecteur <code class="code" id="xvhkpr_32">app: api</code>.</p></section></section><section class="chapter"><h3 id="nodeport-exposer-un-service-sur-un-port-du-n-ud" data-toc="nodeport-exposer-un-service-sur-un-port-du-n-ud">NodePort : exposer un service sur un port du n&oelig;ud</h3><p id="xvhkpr_33">Le ClusterIP est accessible uniquement depuis l'int&eacute;rieur du cluster. Pour acc&eacute;der &agrave; votre application depuis votre machine h&ocirc;te (votre navigateur, par exemple), vous avez besoin d'un Service de type <span class="control" id="xvhkpr_41">NodePort</span>.</p><p id="xvhkpr_34">Un NodePort ouvre un port sur chaque n&oelig;ud du cluster (dans la plage 30000-32767 par d&eacute;faut) et redirige le trafic vers le Service, qui le redirige vers les Pods.</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-nodeport
+spec:
+  type: NodePort
+  selector:
+    app: api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+      nodePort: 30080
+</div><dl id="xvhkpr_36" data-style="title-top"><dt id="xvhkpr_42" data-expandable="false">nodePort</dt><dd><p>Le port ouvert sur le n&oelig;ud. Facultatif : si omis, Kubernetes en attribue un automatiquement dans la plage 30000-32767. Avec Docker Desktop, vous acc&eacute;dez au service via <code class="code" id="xvhkpr_43">localhost:30080</code>.</p></dd></dl><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 493.578125 454"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="493.578125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_USER_NODE_0" d="M246.789,86L246.789,90.167C246.789,94.333,246.789,102.667,246.789,108.917C246.789,115.167,246.789,119.333,246.789,122.833C246.789,126.333,246.789,129.167,246.789,130.583L246.789,132"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_NODE_SVC_1" d="M246.789,214L246.789,218.167C246.789,222.333,246.789,230.667,246.789,236.917C246.789,243.167,246.789,247.333,246.789,250.833C246.789,254.333,246.789,257.167,246.789,258.583L246.789,260"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_P1_2" d="M141.898,341.173L130.07,345.477C118.242,349.782,94.586,358.391,82.758,364.779C70.93,371.167,70.93,375.333,70.93,378.833C70.93,382.333,70.93,385.167,70.93,386.583L70.93,388"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_P2_3" d="M246.789,342L246.789,346.167C246.789,350.333,246.789,358.667,246.789,364.917C246.789,371.167,246.789,375.333,246.789,378.833C246.789,382.333,246.789,385.167,246.789,386.583L246.789,388"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_P3_4" d="M351.68,341.173L363.508,345.477C375.336,349.782,398.992,358.391,410.82,364.779C422.648,371.167,422.648,375.333,422.648,378.833C422.648,382.333,422.648,385.167,422.648,386.583L422.648,388"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(246.7890625, 47)" id="flowchart-USER-6609" class="node default"><rect height="78" width="172.703125" y="-39" x="-86.3515625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-56.3515625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="112.703125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Navigateur<br>localhost:30080</p></span></div></foreignObject></g></g><g transform="translate(246.7890625, 175)" id="flowchart-NODE-6610" class="node default"><rect height="78" width="218.28125" y="-39" x="-109.140625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-79.140625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="158.28125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Nœud docker-desktop<br>NodePort: 30080</p></span></div></foreignObject></g></g><g transform="translate(246.7890625, 303)" id="flowchart-SVC-6611" class="node default"><rect height="78" width="209.78125" y="-39" x="-104.890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-74.890625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="149.78125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Service api-nodeport<br>ClusterIP + port 80</p></span></div></foreignObject></g></g><g transform="translate(70.9296875, 419)" id="flowchart-P1-6612" class="node default"><rect height="54" width="125.859375" y="-27" x="-62.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="65.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 1</p></span></div></foreignObject></g></g><g transform="translate(246.7890625, 419)" id="flowchart-P2-6613" class="node default"><rect height="54" width="125.859375" y="-27" x="-62.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="65.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 2</p></span></div></foreignObject></g></g><g transform="translate(422.6484375, 419)" id="flowchart-P3-6614" class="node default"><rect height="54" width="125.859375" y="-27" x="-62.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="65.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 3</p></span></div></foreignObject></g></g></g></g></g></svg><div class="code-block" data-lang="bash">
+# Créer le Service NodePort
+kubectl apply -f service-nodeport.yaml
+
+# Vérifier
+kubectl get services
+# NAME           TYPE       CLUSTER-IP    PORT(S)
+# api-nodeport   NodePort   10.96.78.34   80:30080/TCP
+
+# Accéder depuis le navigateur
+# http://localhost:30080
+</div><aside class="prompt" data-type="note" data-title="" id="xvhkpr_39"><p>Un Service NodePort cr&eacute;e automatiquement un ClusterIP en interne. Il est donc aussi accessible depuis l'int&eacute;rieur du cluster via son ClusterIP, en plus d'&ecirc;tre accessible depuis l'ext&eacute;rieur via le NodePort.</p></aside><section class="chapter"><h4 id="exercice-5" data-toc="exercice-5">Exercice 5</h4><p id="xvhkpr_44">Cr&eacute;ez un Deployment <code class="code" id="xvhkpr_46">web-front</code> avec l'image <code class="code" id="xvhkpr_47">nginx:1.27-alpine</code> et 2 r&eacute;plicas, puis exposez-le via un Service NodePort sur le port 30088. V&eacute;rifiez que la page Nginx est accessible dans votre navigateur &agrave; <code class="code" id="xvhkpr_48">http://localhost:30088</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-5" data-toc="correction-exercice-5">Correction exercice 5</h5></div><div class="collapse__content"><p id="xvhkpr_49">Fichier <code class="code" id="xvhkpr_52">front-deploy-svc.yaml</code>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-front
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: front
+  template:
+    metadata:
+      labels:
+        app: front
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: front-nodeport
+spec:
+  type: NodePort
+  selector:
+    app: front
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30088
+</div><div class="code-block" data-lang="bash">
+kubectl apply -f front-deploy-svc.yaml
+kubectl get svc front-nodeport
+# TYPE: NodePort, PORT(S): 80:30088/TCP
+
+# Navigateur : http://localhost:30088
+# → Page d'accueil Nginx
+</div></div></div></section></section></section><section class="chapter"><h3 id="le-type-loadbalancer" data-toc="le-type-loadbalancer">Le type LoadBalancer</h3><p id="xvhkpr_53">Le type <span class="control" id="xvhkpr_58">LoadBalancer</span> est con&ccedil;u pour les environnements cloud (AWS, GCP, Azure). Il provisionne automatiquement un load balancer externe fourni par le fournisseur cloud et lui attribue une IP publique.</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-lb
+spec:
+  type: LoadBalancer
+  selector:
+    app: api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+</div><p id="xvhkpr_55">Sur Docker Desktop, un Service LoadBalancer fonctionne comme un NodePort am&eacute;lior&eacute; : Docker Desktop simule un load balancer et rend le service accessible sur <code class="code" id="xvhkpr_59">localhost</code> au port sp&eacute;cifi&eacute;.</p><div class="code-block" data-lang="bash">
+kubectl apply -f service-lb.yaml
+kubectl get svc api-lb
+# NAME     TYPE           CLUSTER-IP    EXTERNAL-IP
+# api-lb   LoadBalancer   10.96.x.x     localhost
+
+# Accessible sur http://localhost:80
+</div><aside class="prompt" data-type="tip" data-title="" id="xvhkpr_57"><p>En production cloud, le LoadBalancer est le type de Service le plus courant pour exposer des applications aux utilisateurs finaux. Sur un cluster local ou bare-metal, on utilise g&eacute;n&eacute;ralement NodePort ou un Ingress Controller (que nous verrons dans un module ult&eacute;rieur).</p></aside></section><section class="chapter"><h3 id="dns-interne-la-communication-entre-services" data-toc="dns-interne-la-communication-entre-services">DNS interne : la communication entre services</h3><p id="xvhkpr_60">Comment le frontend sait-il o&ugrave; trouver l'API ? Pas en codant une adresse IP en dur &mdash; ce serait fragile. Kubernetes fournit un <span class="control" id="xvhkpr_70">service de d&eacute;couverte DNS</span> int&eacute;gr&eacute; gr&acirc;ce &agrave; CoreDNS.</p><p id="xvhkpr_61">Chaque Service cr&eacute;&eacute; dans le cluster re&ccedil;oit automatiquement une entr&eacute;e DNS au format :</p><div class="code-block" data-lang="none">
+&lt;nom-service&gt;.&lt;namespace&gt;.svc.cluster.local
+</div><p id="xvhkpr_63">Par exemple, le Service <code class="code" id="xvhkpr_71">api-service</code> dans le namespace <code class="code" id="xvhkpr_72">default</code> est accessible via :</p><div class="code-block" data-lang="none">
+api-service.default.svc.cluster.local
+</div><p id="xvhkpr_65">Et pour les Pods du m&ecirc;me namespace, le raccourci fonctionne :</p><div class="code-block" data-lang="none">
+api-service
+</div><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 792.65625 199"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="792.65625" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_FRONT_DNS_0" d="M160.391,63L174.679,57.833C188.967,52.667,217.542,42.333,241.81,38.717C266.078,35.1,286.039,38.201,305.341,41.199C324.643,44.197,343.287,47.093,352.609,48.541L361.93,49.989"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_DNS_FRONT_1" d="M365.883,70.068L345.922,73.39C325.961,76.712,286.039,83.356,259.189,86.678C232.34,90,218.563,90,205.452,90C192.341,90,179.897,90,173.675,90L167.453,90"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_FRONT_SVC_2" d="M144.247,117L161.226,124.833C178.204,132.667,212.161,148.333,236.028,156.167C259.895,164,273.672,164,286.783,164C299.893,164,312.337,164,318.559,164L324.781,164"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_API_3" d="M523.984,164L535.783,164C547.581,164,571.177,164,588.874,164C606.572,164,618.37,164,629.501,164C640.633,164,651.098,164,656.33,164L661.563,164"></path></g><g class="edgeLabels"><g transform="translate(246.1171875, 32)" class="edgeLabel"><g transform="translate(-57.6640625, -24)" class="label"><foreignObject height="48" width="115.328125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>résolution DNS :<br>api-service</p></span></div></foreignObject></g></g><g transform="translate(246.1171875, 90)" class="edgeLabel"><g transform="translate(-42.5078125, -12)" class="label"><foreignObject height="24" width="85.015625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>10.96.45.12</p></span></div></foreignObject></g></g><g transform="translate(246.1171875, 164)" class="edgeLabel"><g transform="translate(-49.7421875, -12)" class="label"><foreignObject height="24" width="99.484375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>requête HTTP</p></span></div></foreignObject></g></g><g transform="translate(594.7734375, 164)" class="edgeLabel"><g transform="translate(-45.7890625, -12)" class="label"><foreignObject height="24" width="91.578125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>load balance</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(85.7265625, 90)" id="flowchart-FRONT-6732" class="node default"><rect height="54" width="155.453125" y="-27" x="-77.7265625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-47.7265625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="95.453125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod Frontend</p></span></div></foreignObject></g></g><g transform="translate(426.3828125, 60)" id="flowchart-DNS-6733" class="node default"><rect height="54" width="121" y="-27" x="-60.5" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-30.5, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="61"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>CoreDNS</p></span></div></foreignObject></g></g><g transform="translate(426.3828125, 164)" id="flowchart-SVC-6734" class="node default"><rect height="54" width="195.203125" y="-27" x="-97.6015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-67.6015625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="135.203125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Service api-service</p></span></div></foreignObject></g></g><g transform="translate(725.109375, 164)" id="flowchart-API-6735" class="node default"><rect height="54" width="119.09375" y="-27" x="-59.546875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-29.546875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="59.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pods API</p></span></div></foreignObject></g></g></g></g></g></svg><section class="chapter"><h4 id="exemple-dns-interne" data-toc="exemple-dns-interne">Exemple pratique</h4><p id="xvhkpr_73">V&eacute;rifions la r&eacute;solution DNS depuis un Pod de test :</p><div class="code-block" data-lang="bash">
+# Lancer un pod temporaire avec les outils
+# réseau
+kubectl run dns-test \
+  --image=busybox:1.36 \
+  --rm -it \
+  --restart=Never \
+  -- /bin/sh
+
+# Dans le shell du pod :
+# Résolution DNS complète
+nslookup api-service.default.svc.cluster.local
+# Address: 10.96.45.12
+
+# Raccourci (même namespace)
+nslookup api-service
+# Address: 10.96.45.12
+
+# Appel HTTP
+wget -qO- http://api-service
+# &quot;API v1&quot;
+
+# Quitter le pod
+exit
+</div><p id="xvhkpr_75">Ce m&eacute;canisme est fondamental : dans vos configurations applicatives, vous n'utilisez jamais d'adresses IP. Vous utilisez les noms de Services. Par exemple, une variable d'environnement comme <code class="code" id="xvhkpr_76">DATABASE_URL=postgresql://db-service:5432/mydb</code> pointera vers le Service <code class="code" id="xvhkpr_77">db-service</code>, quelle que soit l'IP r&eacute;elle du Pod PostgreSQL.</p></section><section class="chapter"><h4 id="exercice-6" data-toc="exercice-6">Exercice 6</h4><p id="xvhkpr_78">Mettez en place la communication entre le frontend et l'API :</p><ol class="list _decimal" id="xvhkpr_79" type="1"><li class="list__item" id="xvhkpr_81"><p id="xvhkpr_84">D&eacute;ployez un Deployment <code class="code" id="xvhkpr_85">api-backend</code> avec l'image <code class="code" id="xvhkpr_86">hashicorp/http-echo:0.2.3</code> (argument <code class="code" id="xvhkpr_87">-text=&quot;Hello from backend&quot;</code>, port 5678, 2 r&eacute;plicas)</p></li><li class="list__item" id="xvhkpr_82"><p id="xvhkpr_88">Cr&eacute;ez un Service ClusterIP nomm&eacute; <code class="code" id="xvhkpr_89">api-backend</code> pour ce Deployment (port 80 &rarr; targetPort 5678)</p></li><li class="list__item" id="xvhkpr_83"><p id="xvhkpr_90">Lancez un Pod temporaire <code class="code" id="xvhkpr_91">busybox</code> et v&eacute;rifiez que vous pouvez joindre le backend via son nom DNS <code class="code" id="xvhkpr_92">api-backend</code></p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-6" data-toc="correction-exercice-6">Correction exercice 6</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:0.2.3
+          args:
+            - &quot;-text=Hello from backend&quot;
+          ports:
+            - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+</div><div class="code-block" data-lang="bash">
+# Déployer
+kubectl apply -f backend.yaml
+
+# Vérifier le Service
+kubectl get svc api-backend
+
+# Tester la résolution DNS
+kubectl run dns-test \
+  --image=busybox:1.36 \
+  --rm -it \
+  --restart=Never \
+  -- /bin/sh
+
+# Dans le pod :
+wget -qO- http://api-backend
+# Hello from backend
+
+nslookup api-backend
+# Address: 10.96.x.x
+
+exit
+</div><p id="xvhkpr_95"><span class="control" id="xvhkpr_96">Point cl&eacute;</span>: le nom du Service (<code class="code" id="xvhkpr_97">api-backend</code>) sert directement de nom d'h&ocirc;te DNS dans le cluster. C'est ce nom que vous configurez dans vos variables d'environnement applicatives.</p></div></div></section></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="xvhkpr_98">D&eacute;ployez l'architecture front + API du projet fil rouge avec la communication entre les deux :</p><ol class="list _decimal" id="xvhkpr_99" type="1"><li class="list__item" id="xvhkpr_101"><p id="xvhkpr_106">D&eacute;ployez un Deployment <code class="code" id="xvhkpr_107">filrouge-api</code> (image <code class="code" id="xvhkpr_108">hashicorp/http-echo:0.2.3</code>, argument <code class="code" id="xvhkpr_109">-text=&quot;Fil Rouge API v1&quot;</code>, port 5678, 3 r&eacute;plicas) avec un Service ClusterIP nomm&eacute; <code class="code" id="xvhkpr_110">filrouge-api</code> (port 80)</p></li><li class="list__item" id="xvhkpr_102"><p id="xvhkpr_111">D&eacute;ployez un Deployment <code class="code" id="xvhkpr_112">filrouge-front</code> (image <code class="code" id="xvhkpr_113">nginx:1.27-alpine</code>, port 80, 2 r&eacute;plicas) avec un Service NodePort nomm&eacute; <code class="code" id="xvhkpr_114">filrouge-front</code> (nodePort 30090)</p></li><li class="list__item" id="xvhkpr_103"><p id="xvhkpr_115">V&eacute;rifiez que le frontend est accessible depuis votre navigateur sur <code class="code" id="xvhkpr_116">http://localhost:30090</code></p></li><li class="list__item" id="xvhkpr_104"><p id="xvhkpr_117">Depuis un Pod temporaire, v&eacute;rifiez que le DNS <code class="code" id="xvhkpr_118">filrouge-api</code> r&eacute;sout correctement et retourne la r&eacute;ponse de l'API</p></li><li class="list__item" id="xvhkpr_105"><p id="xvhkpr_119">Listez tous les Services et endpoints pour v&eacute;rifier l'ensemble</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="xvhkpr_120">Fichier <code class="code" id="xvhkpr_128">filrouge-front-api.yaml</code>:</p><div class="code-block" data-lang="yaml">
+# --- API ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filrouge-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: filrouge-api
+  template:
+    metadata:
+      labels:
+        app: filrouge-api
+    spec:
+      containers:
+        - name: api
+          image: hashicorp/http-echo:0.2.3
+          args:
+            - &quot;-text=Fil Rouge API v1&quot;
+          ports:
+            - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: filrouge-api
+spec:
+  type: ClusterIP
+  selector:
+    app: filrouge-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5678
+---
+# --- FRONTEND ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filrouge-front
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: filrouge-front
+  template:
+    metadata:
+      labels:
+        app: filrouge-front
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: filrouge-front
+spec:
+  type: NodePort
+  selector:
+    app: filrouge-front
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30090
+</div><p id="xvhkpr_122">Commandes de v&eacute;rification :</p><div class="code-block" data-lang="bash">
+# Déployer tout
+kubectl apply -f filrouge-front-api.yaml
+
+# 3. Vérifier le frontend
+# Navigateur : http://localhost:30090
+# → Page Nginx
+
+# 4. Tester le DNS de l'API
+kubectl run test-dns \
+  --image=busybox:1.36 \
+  --rm -it \
+  --restart=Never \
+  -- /bin/sh
+
+# Dans le pod :
+wget -qO- http://filrouge-api
+# Fil Rouge API v1
+exit
+
+# 5. Lister les Services et endpoints
+kubectl get svc
+# NAME             TYPE        CLUSTER-IP    PORT(S)
+# filrouge-api     ClusterIP   10.96.x.x     80/TCP
+# filrouge-front   NodePort    10.96.x.x     80:30090/TCP
+
+kubectl get endpoints
+# NAME             ENDPOINTS
+# filrouge-api     10.1.0.x:5678,10.1.0.x:5678,...
+# filrouge-front   10.1.0.x:80,10.1.0.x:80
+</div><p id="xvhkpr_124"><span class="control" id="xvhkpr_129">Architecture d&eacute;ploy&eacute;e</span>:</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 493.578125 582"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="493.578125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_USER_SVC_F_0" d="M246.789,86L246.789,90.167C246.789,94.333,246.789,102.667,246.789,108.917C246.789,115.167,246.789,119.333,246.789,122.833C246.789,126.333,246.789,129.167,246.789,130.583L246.789,132"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_F_F1_1" d="M188.208,214L181.949,218.167C175.691,222.333,163.174,230.667,156.915,236.917C150.656,243.167,150.656,247.333,150.656,250.833C150.656,254.333,150.656,257.167,150.656,258.583L150.656,260"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_F_F2_2" d="M305.37,214L311.629,218.167C317.887,222.333,330.405,230.667,336.663,236.917C342.922,243.167,342.922,247.333,342.922,250.833C342.922,254.333,342.922,257.167,342.922,258.583L342.922,260"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F1_SVC_A_3" d="M150.656,318L150.656,324.167C150.656,330.333,150.656,342.667,154.556,351.917C158.457,361.167,166.257,367.333,173.534,373.087C180.811,378.84,187.566,384.18,190.943,386.849L194.32,389.519"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F2_SVC_A_4" d="M342.922,318L342.922,324.167C342.922,330.333,342.922,342.667,339.022,351.917C335.122,361.167,327.321,367.333,320.044,373.087C312.767,378.84,306.013,384.18,302.635,386.849L299.258,389.519"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_A_A1_5" d="M146.664,467.438L134.042,472.032C121.419,476.625,96.174,485.813,83.552,492.49C70.93,499.167,70.93,503.333,70.93,506.833C70.93,510.333,70.93,513.167,70.93,514.583L70.93,516"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_A_A2_6" d="M246.789,470L246.789,474.167C246.789,478.333,246.789,486.667,246.789,492.917C246.789,499.167,246.789,503.333,246.789,506.833C246.789,510.333,246.789,513.167,246.789,514.583L246.789,516"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SVC_A_A3_7" d="M346.914,467.438L359.536,472.032C372.159,476.625,397.404,485.813,410.026,492.49C422.648,499.167,422.648,503.333,422.648,506.833C422.648,510.333,422.648,513.167,422.648,514.583L422.648,516"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(150.65625, 355)" class="edgeLabel"><g transform="translate(-61.046875, -12)" class="label"><foreignObject height="24" width="122.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>DNS: filrouge-api</p></span></div></foreignObject></g></g><g transform="translate(342.921875, 355)" class="edgeLabel"><g transform="translate(-61.046875, -12)" class="label"><foreignObject height="24" width="122.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>DNS: filrouge-api</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(246.7890625, 47)" id="flowchart-USER-6850" class="node default"><rect height="78" width="172.703125" y="-39" x="-86.3515625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-56.3515625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="112.703125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Navigateur<br>localhost:30090</p></span></div></foreignObject></g></g><g transform="translate(246.7890625, 175)" id="flowchart-SVC_F-6851" class="node default"><rect height="78" width="214.21875" y="-39" x="-107.109375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-77.109375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="154.21875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Service filrouge-front<br>NodePort 30090</p></span></div></foreignObject></g></g><g transform="translate(246.7890625, 431)" id="flowchart-SVC_A-6852" class="node default"><rect height="78" width="200.25" y="-39" x="-100.125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-70.125, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="140.25"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Service filrouge-api<br>ClusterIP</p></span></div></foreignObject></g></g><g transform="translate(150.65625, 291)" id="flowchart-F1-6853" class="node default"><rect height="54" width="142.265625" y="-27" x="-71.1328125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-41.1328125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="82.265625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod Front 1</p></span></div></foreignObject></g></g><g transform="translate(342.921875, 291)" id="flowchart-F2-6854" class="node default"><rect height="54" width="142.265625" y="-27" x="-71.1328125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-41.1328125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="82.265625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod Front 2</p></span></div></foreignObject></g></g><g transform="translate(70.9296875, 547)" id="flowchart-A1-6855" class="node default"><rect height="54" width="125.859375" y="-27" x="-62.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="65.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 1</p></span></div></foreignObject></g></g><g transform="translate(246.7890625, 547)" id="flowchart-A2-6856" class="node default"><rect height="54" width="125.859375" y="-27" x="-62.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="65.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 2</p></span></div></foreignObject></g></g><g transform="translate(422.6484375, 547)" id="flowchart-A3-6857" class="node default"><rect height="54" width="125.859375" y="-27" x="-62.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="65.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pod API 3</p></span></div></foreignObject></g></g></g></g></g></svg><p id="xvhkpr_126"><span class="control" id="xvhkpr_130">Points cl&eacute;s</span>:</p><ul class="list _bullet" id="xvhkpr_127"><li class="list__item" id="xvhkpr_131"><p id="xvhkpr_134">Le frontend est expos&eacute; en NodePort (accessible depuis l'ext&eacute;rieur), tandis que l'API reste en ClusterIP (accessible uniquement depuis le cluster).</p></li><li class="list__item" id="xvhkpr_132"><p id="xvhkpr_135">En production, le frontend serait configur&eacute; pour appeler l'API via le nom DNS <code class="code" id="xvhkpr_136">filrouge-api</code> (variable d'environnement ou configuration nginx reverse proxy).</p></li><li class="list__item" id="xvhkpr_133"><p id="xvhkpr_137">Les endpoints confirment que les Services ont bien d&eacute;couvert les Pods correspondants gr&acirc;ce aux labels.</p></li></ul></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="xvhkpr_138">Vous ma&icirc;trisez maintenant les trois types de Services essentiels : ClusterIP pour la communication interne, NodePort pour l'acc&egrave;s externe en d&eacute;veloppement, et LoadBalancer pour les environnements cloud. Plus important encore, vous comprenez le DNS interne du cluster, qui permet &agrave; vos applications de communiquer entre elles par nom plut&ocirc;t que par adresse IP. Cette abstraction est au c&oelig;ur de l'architecture microservices sur Kubernetes. Dans la prochaine partie, nous organiserons nos ressources avec les Namespaces.</p></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-08-03.html" class="navigation-links__prev">Deployments et ReplicaSets</a><a href="module-08-05.html" class="navigation-links__next">Namespaces et organisation</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

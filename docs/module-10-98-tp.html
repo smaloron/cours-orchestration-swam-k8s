@@ -1,0 +1,545 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:33.468384"><title>TP : d&eacute;ploiement avanc&eacute; de l'application fil rouge | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-mise-en-place-de-l-infrastructure-de-base","level":0,"title":"Étape 1 : mise en place de l\u0027infrastructure de base","anchor":"#tape-1-mise-en-place-de-l-infrastructure-de-base"},{"id":"tape-2-d-ploiement-de-l-api-avec-probes-et-autoscaling","level":0,"title":"Étape 2 : déploiement de l\u0027API avec probes et autoscaling","anchor":"#tape-2-d-ploiement-de-l-api-avec-probes-et-autoscaling"},{"id":"tape-3-d-ploiement-canary-de-l-api-v2","level":0,"title":"Étape 3 : déploiement canary de l\u0027API v2","anchor":"#tape-3-d-ploiement-canary-de-l-api-v2"},{"id":"tape-4-daemonset-de-collecte-de-logs-et-cronjob","level":0,"title":"Étape 4 : DaemonSet de collecte de logs et CronJob","anchor":"#tape-4-daemonset-de-collecte-de-logs-et-cronjob"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : d&eacute;ploiement avanc&eacute; de l'application fil rouge | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-10-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : d&eacute;ploiement avanc&eacute; de l'application fil rouge | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-10-98-tp.html#webpage",
+    "url": "writerside-documentation/module-10-98-tp.html",
+    "name": "TP : d&eacute;ploiement avanc&eacute; de l'application fil rouge | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-10-98-TP" data-main-title="TP : déploiement avancé de l'application fil rouge" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-10-00.md|Kubernetes : workloads et déploiements avancés"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-10-98-TP" id="module-10-98-TP.md">TP : déploiement avancé de l'application fil rouge</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-hcec6y_13">Votre entreprise d&eacute;veloppe une application web compos&eacute;e de trois micro-services : un frontend React, une API Node.js et une base de donn&eacute;es PostgreSQL. L'application a &eacute;t&eacute; d&eacute;ploy&eacute;e avec des Deployments basiques dans le module pr&eacute;c&eacute;dent. Votre responsable technique vous demande maintenant de la rendre &laquo; production-ready &raquo; en ajoutant : des workloads adapt&eacute;s &agrave; chaque composant, des probes de sant&eacute; sur tous les services, un autoscaling sur l'API pour absorber les pics de trafic, et un d&eacute;ploiement canary pour tester une nouvelle version de l'API en toute s&eacute;curit&eacute;.</p><p id="-hcec6y_14">Ce TP met en pratique l'ensemble des notions vues dans ce module. Vous travaillerez sur le cluster Kubernetes multi-n&oelig;uds mis en place avec Multipass dans le module 9.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-hcec6y_15"><li class="list__item" id="-hcec6y_16"><p id="-hcec6y_21">D&eacute;ployer PostgreSQL en StatefulSet avec un volume persistant</p></li><li class="list__item" id="-hcec6y_17"><p id="-hcec6y_22">Configurer les trois types de probes sur l'API et le frontend</p></li><li class="list__item" id="-hcec6y_18"><p id="-hcec6y_23">Mettre en place un HPA sur l'API</p></li><li class="list__item" id="-hcec6y_19"><p id="-hcec6y_24">Impl&eacute;menter un d&eacute;ploiement canary de l'API</p></li><li class="list__item" id="-hcec6y_20"><p id="-hcec6y_25">D&eacute;ployer un DaemonSet de collecte de logs</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-hcec6y_26">3 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-hcec6y_27"><li class="list__item" id="-hcec6y_28"><p id="-hcec6y_33">Cluster Kubernetes multi-n&oelig;uds op&eacute;rationnel (1 control plane + 2 workers)</p></li><li class="list__item" id="-hcec6y_29"><p id="-hcec6y_34">kubectl configur&eacute; et connect&eacute; au cluster</p></li><li class="list__item" id="-hcec6y_30"><p id="-hcec6y_35">metrics-server install&eacute; et fonctionnel</p></li><li class="list__item" id="-hcec6y_31"><p id="-hcec6y_36">Namespace <code class="code" id="-hcec6y_37">filrouge</code> cr&eacute;&eacute;</p></li><li class="list__item" id="-hcec6y_32"><p id="-hcec6y_38">Images Docker disponibles : <code class="code" id="-hcec6y_39">nginx:1.27-alpine</code>, <code class="code" id="-hcec6y_40">node:20-alpine</code>, <code class="code" id="-hcec6y_41">postgres:16-alpine</code>, <code class="code" id="-hcec6y_42">busybox:1.36</code></p></li></ul></section></section><section class="chapter"><h2 id="tape-1-mise-en-place-de-l-infrastructure-de-base" data-toc="tape-1-mise-en-place-de-l-infrastructure-de-base">&Eacute;tape 1 : mise en place de l'infrastructure de base</h2><section class="chapter"><h3 id="1-1-cr-ation-du-namespace-et-des-secrets" data-toc="1-1-cr-ation-du-namespace-et-des-secrets">1.1 Cr&eacute;ation du namespace et des secrets</h3><p id="-hcec6y_45">Commencez par cr&eacute;er le namespace d&eacute;di&eacute; et les secrets n&eacute;cessaires au fonctionnement de l'application.</p><p id="-hcec6y_46">Cr&eacute;ez un fichier <code class="code" id="-hcec6y_49">00-namespace.yaml</code> contenant :</p><ul class="list _bullet" id="-hcec6y_47"><li class="list__item" id="-hcec6y_50"><p id="-hcec6y_52">Un Namespace nomm&eacute; <code class="code" id="-hcec6y_53">filrouge</code></p></li><li class="list__item" id="-hcec6y_51"><p id="-hcec6y_54">Un Secret nomm&eacute; <code class="code" id="-hcec6y_55">pg-credentials</code> dans ce namespace, contenant les cl&eacute;s <code class="code" id="-hcec6y_56">POSTGRES_USER</code> (valeur : <code class="code" id="-hcec6y_57">filrouge_user</code>), <code class="code" id="-hcec6y_58">POSTGRES_PASSWORD</code> (valeur : <code class="code" id="-hcec6y_59">SecureP@ss2024</code>) et <code class="code" id="-hcec6y_60">POSTGRES_DB</code> (valeur : <code class="code" id="-hcec6y_61">filrouge_db</code>)</p></li></ul><p id="-hcec6y_48">Appliquez les manifestes et v&eacute;rifiez que le namespace et le secret sont bien cr&eacute;&eacute;s.</p></section><section class="chapter"><h3 id="1-2-d-ploiement-de-postgresql-en-statefulset" data-toc="1-2-d-ploiement-de-postgresql-en-statefulset">1.2 D&eacute;ploiement de PostgreSQL en StatefulSet</h3><p id="-hcec6y_62">La base de donn&eacute;es PostgreSQL n&eacute;cessite un stockage persistant et une identit&eacute; r&eacute;seau stable. Cr&eacute;ez un fichier <code class="code" id="-hcec6y_65">01-postgres.yaml</code> contenant :</p><ul class="list _bullet" id="-hcec6y_63"><li class="list__item" id="-hcec6y_66"><p id="-hcec6y_68">Un Service headless nomm&eacute; <code class="code" id="-hcec6y_69">postgres-headless</code> sur le port 5432</p></li><li class="list__item" id="-hcec6y_67"><p id="-hcec6y_70">Un StatefulSet nomm&eacute; <code class="code" id="-hcec6y_72">postgres</code> avec :</p><ul class="list _bullet" id="-hcec6y_71"><li class="list__item" id="-hcec6y_73"><p id="-hcec6y_81">1 r&eacute;plica</p></li><li class="list__item" id="-hcec6y_74"><p id="-hcec6y_82">L'image <code class="code" id="-hcec6y_83">postgres:16-alpine</code></p></li><li class="list__item" id="-hcec6y_75"><p id="-hcec6y_84">Les variables d'environnement issues du Secret <code class="code" id="-hcec6y_85">pg-credentials</code></p></li><li class="list__item" id="-hcec6y_76"><p id="-hcec6y_86">La variable <code class="code" id="-hcec6y_87">PGDATA</code> pointant vers <code class="code" id="-hcec6y_88">/var/lib/postgresql/data/pgdata</code></p></li><li class="list__item" id="-hcec6y_77"><p id="-hcec6y_89">Un <code class="code" id="-hcec6y_90">volumeClaimTemplate</code> demandant 2 Gi en <code class="code" id="-hcec6y_91">ReadWriteOnce</code></p></li><li class="list__item" id="-hcec6y_78"><p id="-hcec6y_92">Une startup probe TCP sur le port 5432 (failureThreshold: 30, periodSeconds: 5)</p></li><li class="list__item" id="-hcec6y_79"><p id="-hcec6y_93">Une liveness probe TCP sur le port 5432 (periodSeconds: 15, failureThreshold: 3)</p></li><li class="list__item" id="-hcec6y_80"><p id="-hcec6y_94">Des requests de 100m CPU et 128Mi m&eacute;moire, des limits de 500m CPU et 256Mi m&eacute;moire</p></li></ul></li></ul><p id="-hcec6y_64">D&eacute;ployez et v&eacute;rifiez que le pod <code class="code" id="-hcec6y_95">postgres-0</code> est en &eacute;tat <code class="code" id="-hcec6y_96">Running</code> et que le PVC est cr&eacute;&eacute;.</p></section></section><section class="chapter"><h2 id="tape-2-d-ploiement-de-l-api-avec-probes-et-autoscaling" data-toc="tape-2-d-ploiement-de-l-api-avec-probes-et-autoscaling">&Eacute;tape 2 : d&eacute;ploiement de l'API avec probes et autoscaling</h2><section class="chapter"><h3 id="2-1-deployment-de-l-api" data-toc="2-1-deployment-de-l-api">2.1 Deployment de l'API</h3><p id="-hcec6y_100">Cr&eacute;ez un fichier <code class="code" id="-hcec6y_105">02-api.yaml</code> contenant un Deployment nomm&eacute; <code class="code" id="-hcec6y_106">api-filrouge</code> avec :</p><ul class="list _bullet" id="-hcec6y_101"><li class="list__item" id="-hcec6y_107"><p id="-hcec6y_109">3 r&eacute;plicas</p></li><li class="list__item" id="-hcec6y_108"><p id="-hcec6y_110">L'image <code class="code" id="-hcec6y_111">node:20-alpine</code> avec la commande <code class="code" id="-hcec6y_112">[&quot;node&quot;, &quot;-e&quot;, &quot;...&quot;]</code> simulant un serveur HTTP sur le port 3000 (vous pouvez utiliser le serveur HTTP minimal suivant) :</p></li></ul><div class="code-block" data-lang="javascript">
+const http = require('http');
+const server = http.createServer((req, res) =&gt; {
+  if (req.url === '/healthz') {
+    res.writeHead(200);
+    res.end('OK');
+  } else if (req.url === '/ready') {
+    res.writeHead(200);
+    res.end('Ready');
+  } else if (req.url === '/version') {
+    res.writeHead(200);
+    res.end('v1.0');
+  } else {
+    // Simuler du travail CPU
+    let sum = 0;
+    for (let i = 0; i &lt; 1000000; i++) {
+      sum += Math.sqrt(i);
+    }
+    res.writeHead(200);
+    res.end('API v1.0 - ' + sum);
+  }
+});
+server.listen(3000);
+</div><ul class="list _bullet" id="-hcec6y_103"><li class="list__item" id="-hcec6y_113"><p id="-hcec6y_118">Une startup probe HTTP GET sur <code class="code" id="-hcec6y_119">/healthz</code> port 3000 (failureThreshold: 12, periodSeconds: 5)</p></li><li class="list__item" id="-hcec6y_114"><p id="-hcec6y_120">Une liveness probe HTTP GET sur <code class="code" id="-hcec6y_121">/healthz</code> port 3000 (periodSeconds: 10, failureThreshold: 3)</p></li><li class="list__item" id="-hcec6y_115"><p id="-hcec6y_122">Une readiness probe HTTP GET sur <code class="code" id="-hcec6y_123">/ready</code> port 3000 (periodSeconds: 5, failureThreshold: 3, successThreshold: 2)</p></li><li class="list__item" id="-hcec6y_116"><p id="-hcec6y_124">Des requests de 100m CPU et 64Mi m&eacute;moire, des limits de 300m CPU et 128Mi m&eacute;moire</p></li><li class="list__item" id="-hcec6y_117"><p id="-hcec6y_125">Un label <code class="code" id="-hcec6y_126">version: v1.0</code> sur le template</p></li></ul><p id="-hcec6y_104">Cr&eacute;ez &eacute;galement un Service <code class="code" id="-hcec6y_127">api-service</code> de type ClusterIP exposant le port 80 vers le port 3000, s&eacute;lectionnant les pods avec le label <code class="code" id="-hcec6y_128">app: api-filrouge</code>.</p></section><section class="chapter"><h3 id="2-2-configuration-du-hpa" data-toc="2-2-configuration-du-hpa">2.2 Configuration du HPA</h3><p id="-hcec6y_129">Cr&eacute;ez un fichier <code class="code" id="-hcec6y_132">03-hpa.yaml</code> contenant un HorizontalPodAutoscaler pour le Deployment <code class="code" id="-hcec6y_133">api-filrouge</code>:</p><ul class="list _bullet" id="-hcec6y_130"><li class="list__item" id="-hcec6y_134"><p id="-hcec6y_138">Minimum 2 r&eacute;plicas, maximum 8</p></li><li class="list__item" id="-hcec6y_135"><p id="-hcec6y_139">Cible : 50 % d'utilisation CPU moyenne</p></li><li class="list__item" id="-hcec6y_136"><p id="-hcec6y_140">Comportement de scale up : stabilisation 30 secondes, maximum 3 pods ajout&eacute;s par minute</p></li><li class="list__item" id="-hcec6y_137"><p id="-hcec6y_141">Comportement de scale down : stabilisation 300 secondes, maximum 1 pod retir&eacute; par minute</p></li></ul><p id="-hcec6y_131">D&eacute;ployez le HPA et v&eacute;rifiez que la m&eacute;trique CPU est bien collect&eacute;e avec <code class="code" id="-hcec6y_142">kubectl get hpa -n filrouge</code>.</p></section><section class="chapter"><h3 id="2-3-test-de-l-autoscaling" data-toc="2-3-test-de-l-autoscaling">2.3 Test de l'autoscaling</h3><p id="-hcec6y_143">G&eacute;n&eacute;rez de la charge sur l'API pour observer le scaling :</p><div class="code-block" data-lang="bash">
+kubectl run load-test -n filrouge --rm -it \
+  --image=busybox:1.36 -- sh -c '
+  while true; do
+    wget -q -O- http://api-service:80/;
+    done'
+</div><p id="-hcec6y_145">Dans un second terminal, observez :</p><div class="code-block" data-lang="bash">
+kubectl get hpa -n filrouge -w
+kubectl get pods -n filrouge -w
+</div><p id="-hcec6y_147">Notez le nombre de r&eacute;plicas atteint sous charge. Arr&ecirc;tez la charge et observez le scale down progressif.</p></section></section><section class="chapter"><h2 id="tape-3-d-ploiement-canary-de-l-api-v2" data-toc="tape-3-d-ploiement-canary-de-l-api-v2">&Eacute;tape 3 : d&eacute;ploiement canary de l'API v2</h2><section class="chapter"><h3 id="3-1-pr-paration-de-la-version-canary" data-toc="3-1-pr-paration-de-la-version-canary">3.1 Pr&eacute;paration de la version canary</h3><p id="-hcec6y_151">L'&eacute;quipe a d&eacute;velopp&eacute; une v2 de l'API. Vous devez la tester en conditions r&eacute;elles en exposant seulement 10 % du trafic &agrave; la nouvelle version.</p><p id="-hcec6y_152">Cr&eacute;ez un fichier <code class="code" id="-hcec6y_155">04-canary.yaml</code> contenant :</p><ul class="list _bullet" id="-hcec6y_153"><li class="list__item" id="-hcec6y_156"><p id="-hcec6y_158">Modification du Deployment <code class="code" id="-hcec6y_159">api-filrouge</code> existant : ajoutez un label <code class="code" id="-hcec6y_160">track: stable</code> sur le template et r&eacute;duisez les r&eacute;plicas &agrave; 9</p></li><li class="list__item" id="-hcec6y_157"><p id="-hcec6y_161">Un nouveau Deployment <code class="code" id="-hcec6y_163">api-canary</code> avec :</p><ul class="list _bullet" id="-hcec6y_162"><li class="list__item" id="-hcec6y_164"><p id="-hcec6y_169">1 r&eacute;plica</p></li><li class="list__item" id="-hcec6y_165"><p id="-hcec6y_170">L'image <code class="code" id="-hcec6y_171">node:20-alpine</code> avec un serveur similaire mais retournant <code class="code" id="-hcec6y_172">v2.0</code> sur l'endpoint <code class="code" id="-hcec6y_173">/version</code></p></li><li class="list__item" id="-hcec6y_166"><p id="-hcec6y_174">Les m&ecirc;mes probes que l'API stable</p></li><li class="list__item" id="-hcec6y_167"><p id="-hcec6y_175">Le label <code class="code" id="-hcec6y_176">track: canary</code> sur le template</p></li><li class="list__item" id="-hcec6y_168"><p id="-hcec6y_177">Le label <code class="code" id="-hcec6y_178">app: api-filrouge</code> identique &agrave; l'API stable</p></li></ul></li></ul><p id="-hcec6y_154">Le Service <code class="code" id="-hcec6y_179">api-service</code> existant s&eacute;lectionne <code class="code" id="-hcec6y_180">app: api-filrouge</code> sans distinction de <code class="code" id="-hcec6y_181">track</code> &mdash; il routera naturellement vers les deux Deployments proportionnellement au nombre de pods.</p></section><section class="chapter"><h3 id="3-2-validation-du-canary" data-toc="3-2-validation-du-canary">3.2 Validation du canary</h3><p id="-hcec6y_182">Testez la r&eacute;partition du trafic :</p><div class="code-block" data-lang="bash">
+kubectl run test-canary -n filrouge --rm -it \
+  --image=busybox:1.36 -- sh -c '
+  for i in $(seq 1 100); do
+    wget -q -O- \
+      http://api-service:80/version 2&gt;/dev/null
+    echo &quot;&quot;
+  done | sort | uniq -c'
+</div><p id="-hcec6y_184">V&eacute;rifiez que vous obtenez environ 90 r&eacute;ponses <code class="code" id="-hcec6y_185">v1.0</code> et 10 r&eacute;ponses <code class="code" id="-hcec6y_186">v2.0</code>.</p></section><section class="chapter"><h3 id="3-3-promotion-ou-rollback" data-toc="3-3-promotion-ou-rollback">3.3 Promotion ou rollback</h3><p id="-hcec6y_187">Si le canary est satisfaisant, proc&eacute;dez &agrave; la promotion :</p><ul class="list _bullet" id="-hcec6y_188"><li class="list__item" id="-hcec6y_191"><p id="-hcec6y_193">Scalez <code class="code" id="-hcec6y_194">api-canary</code> &agrave; 10 r&eacute;plicas</p></li><li class="list__item" id="-hcec6y_192"><p id="-hcec6y_195">Scalez <code class="code" id="-hcec6y_196">api-filrouge</code> &agrave; 0 r&eacute;plicas</p></li></ul><p id="-hcec6y_189">Si un probl&egrave;me est d&eacute;tect&eacute;, proc&eacute;dez au rollback :</p><ul class="list _bullet" id="-hcec6y_190"><li class="list__item" id="-hcec6y_197"><p id="-hcec6y_199">Supprimez le Deployment <code class="code" id="-hcec6y_200">api-canary</code></p></li><li class="list__item" id="-hcec6y_198"><p id="-hcec6y_201">Remettez <code class="code" id="-hcec6y_202">api-filrouge</code> &agrave; 10 r&eacute;plicas</p></li></ul></section></section><section class="chapter"><h2 id="tape-4-daemonset-de-collecte-de-logs-et-cronjob" data-toc="tape-4-daemonset-de-collecte-de-logs-et-cronjob">&Eacute;tape 4 : DaemonSet de collecte de logs et CronJob</h2><section class="chapter"><h3 id="4-1-daemonset-de-collecte-de-logs" data-toc="4-1-daemonset-de-collecte-de-logs">4.1 DaemonSet de collecte de logs</h3><p id="-hcec6y_205">Cr&eacute;ez un fichier <code class="code" id="-hcec6y_208">05-monitoring.yaml</code> contenant un DaemonSet nomm&eacute; <code class="code" id="-hcec6y_209">log-collector</code>:</p><ul class="list _bullet" id="-hcec6y_206"><li class="list__item" id="-hcec6y_210"><p id="-hcec6y_214">Image <code class="code" id="-hcec6y_215">busybox:1.36</code></p></li><li class="list__item" id="-hcec6y_211"><p id="-hcec6y_216">Commande simulant une collecte de logs : <code class="code" id="-hcec6y_217">sh -c &quot;while true; do echo \&quot;[$(date)] Collecte logs n&oelig;ud $(hostname)\&quot;; sleep 60; done&quot;</code></p></li><li class="list__item" id="-hcec6y_212"><p id="-hcec6y_218">Montage de <code class="code" id="-hcec6y_219">/var/log</code> du n&oelig;ud en lecture seule</p></li><li class="list__item" id="-hcec6y_213"><p id="-hcec6y_220">Requests de 25m CPU et 32Mi m&eacute;moire</p></li></ul><p id="-hcec6y_207">V&eacute;rifiez qu'un pod tourne sur chaque n&oelig;ud worker.</p></section><section class="chapter"><h3 id="4-2-cronjob-de-rapport-quotidien" data-toc="4-2-cronjob-de-rapport-quotidien">4.2 CronJob de rapport quotidien</h3><p id="-hcec6y_221">Ajoutez au m&ecirc;me fichier un CronJob nomm&eacute; <code class="code" id="-hcec6y_226">daily-report</code>:</p><ul class="list _bullet" id="-hcec6y_222"><li class="list__item" id="-hcec6y_227"><p id="-hcec6y_232">Planification : tous les jours &agrave; 6 h du matin</p></li><li class="list__item" id="-hcec6y_228"><p id="-hcec6y_233">Image <code class="code" id="-hcec6y_234">busybox:1.36</code></p></li><li class="list__item" id="-hcec6y_229"><p id="-hcec6y_235">Commande : <code class="code" id="-hcec6y_236">sh -c &quot;echo Rapport du $(date +%F) - Pods actifs dans filrouge &amp;&amp; wget -q -O- http://api-service:80/version&quot;</code></p></li><li class="list__item" id="-hcec6y_230"><p id="-hcec6y_237">Conservation de 3 Jobs r&eacute;ussis et 1 &eacute;chou&eacute;</p></li><li class="list__item" id="-hcec6y_231"><p id="-hcec6y_238">Interdiction des ex&eacute;cutions concurrentes</p></li></ul><p id="-hcec6y_223">D&eacute;clenchez manuellement le CronJob pour tester :</p><div class="code-block" data-lang="bash">
+kubectl create job --from=cronjob/daily-report \
+  test-report -n filrouge
+</div><p id="-hcec6y_225">V&eacute;rifiez les logs du Job cr&eacute;&eacute;.</p></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1" data-toc="tape-1">&Eacute;tape 1</h3><p id="-hcec6y_243"><span class="control" id="-hcec6y_247">00-namespace.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: filrouge
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pg-credentials
+  namespace: filrouge
+type: Opaque
+stringData:
+  POSTGRES_USER: filrouge_user
+  POSTGRES_PASSWORD: &quot;SecureP@ss2024&quot;
+  POSTGRES_DB: filrouge_db
+</div><p id="-hcec6y_245"><span class="control" id="-hcec6y_248">01-postgres.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-headless
+  namespace: filrouge
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: filrouge
+spec:
+  serviceName: postgres-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: pg-credentials
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pg-credentials
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: pg-credentials
+                  key: POSTGRES_DB
+            - name: PGDATA
+              value: &gt;-
+                /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: pg-data
+              mountPath: &gt;-
+                /var/lib/postgresql/data
+          startupProbe:
+            tcpSocket:
+              port: 5432
+            failureThreshold: 30
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 5432
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: &quot;100m&quot;
+              memory: &quot;128Mi&quot;
+            limits:
+              cpu: &quot;500m&quot;
+              memory: &quot;256Mi&quot;
+  volumeClaimTemplates:
+    - metadata:
+        name: pg-data
+      spec:
+        accessModes: [&quot;ReadWriteOnce&quot;]
+        resources:
+          requests:
+            storage: 2Gi
+</div></section><section class="chapter"><h3 id="tape-2" data-toc="tape-2">&Eacute;tape 2</h3><p id="-hcec6y_249"><span class="control" id="-hcec6y_253">02-api.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-filrouge
+  namespace: filrouge
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api-filrouge
+  template:
+    metadata:
+      labels:
+        app: api-filrouge
+        version: v1.0
+    spec:
+      containers:
+        - name: api
+          image: node:20-alpine
+          command:
+            - node
+            - -e
+            - |
+              const http = require('http');
+              const srv = http.createServer(
+                (req, res) =&gt; {
+                if (req.url === '/healthz') {
+                  res.writeHead(200);
+                  res.end('OK');
+                } else if (
+                  req.url === '/ready'
+                ) {
+                  res.writeHead(200);
+                  res.end('Ready');
+                } else if (
+                  req.url === '/version'
+                ) {
+                  res.writeHead(200);
+                  res.end('v1.0');
+                } else {
+                  let s = 0;
+                  for (
+                    let i = 0;
+                    i &lt; 1000000;
+                    i++
+                  ) { s += Math.sqrt(i); }
+                  res.writeHead(200);
+                  res.end('API v1.0 - ' + s);
+                }
+              });
+              srv.listen(3000);
+          ports:
+            - containerPort: 3000
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            failureThreshold: 12
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            periodSeconds: 5
+            failureThreshold: 3
+            successThreshold: 2
+          resources:
+            requests:
+              cpu: &quot;100m&quot;
+              memory: &quot;64Mi&quot;
+            limits:
+              cpu: &quot;300m&quot;
+              memory: &quot;128Mi&quot;
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-service
+  namespace: filrouge
+spec:
+  selector:
+    app: api-filrouge
+  ports:
+    - port: 80
+      targetPort: 3000
+</div><p id="-hcec6y_251"><span class="control" id="-hcec6y_254">03-hpa.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-filrouge-hpa
+  namespace: filrouge
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-filrouge
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Pods
+          value: 3
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+</div></section><section class="chapter"><h3 id="tape-3" data-toc="tape-3">&Eacute;tape 3</h3><p id="-hcec6y_255"><span class="control" id="-hcec6y_261">04-canary.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-filrouge
+  namespace: filrouge
+spec:
+  replicas: 9
+  selector:
+    matchLabels:
+      app: api-filrouge
+      track: stable
+  template:
+    metadata:
+      labels:
+        app: api-filrouge
+        track: stable
+        version: v1.0
+    spec:
+      containers:
+        - name: api
+          image: node:20-alpine
+          command:
+            - node
+            - -e
+            - |
+              const http = require('http');
+              const srv = http.createServer(
+                (req, res) =&gt; {
+                if (req.url === '/healthz') {
+                  res.writeHead(200);
+                  res.end('OK');
+                } else if (
+                  req.url === '/ready'
+                ) {
+                  res.writeHead(200);
+                  res.end('Ready');
+                } else if (
+                  req.url === '/version'
+                ) {
+                  res.writeHead(200);
+                  res.end('v1.0');
+                } else {
+                  let s = 0;
+                  for (
+                    let i = 0;
+                    i &lt; 1000000;
+                    i++
+                  ) { s += Math.sqrt(i); }
+                  res.writeHead(200);
+                  res.end('API v1.0 - ' + s);
+                }
+              });
+              srv.listen(3000);
+          ports:
+            - containerPort: 3000
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            failureThreshold: 12
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            periodSeconds: 5
+            failureThreshold: 3
+            successThreshold: 2
+          resources:
+            requests:
+              cpu: &quot;100m&quot;
+              memory: &quot;64Mi&quot;
+            limits:
+              cpu: &quot;300m&quot;
+              memory: &quot;128Mi&quot;
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-canary
+  namespace: filrouge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-filrouge
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: api-filrouge
+        track: canary
+        version: v2.0
+    spec:
+      containers:
+        - name: api
+          image: node:20-alpine
+          command:
+            - node
+            - -e
+            - |
+              const http = require('http');
+              const srv = http.createServer(
+                (req, res) =&gt; {
+                if (req.url === '/healthz') {
+                  res.writeHead(200);
+                  res.end('OK');
+                } else if (
+                  req.url === '/ready'
+                ) {
+                  res.writeHead(200);
+                  res.end('Ready');
+                } else if (
+                  req.url === '/version'
+                ) {
+                  res.writeHead(200);
+                  res.end('v2.0');
+                } else {
+                  let s = 0;
+                  for (
+                    let i = 0;
+                    i &lt; 1000000;
+                    i++
+                  ) { s += Math.sqrt(i); }
+                  res.writeHead(200);
+                  res.end('API v2.0 - ' + s);
+                }
+              });
+              srv.listen(3000);
+          ports:
+            - containerPort: 3000
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            failureThreshold: 12
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            periodSeconds: 5
+            failureThreshold: 3
+            successThreshold: 2
+          resources:
+            requests:
+              cpu: &quot;100m&quot;
+              memory: &quot;64Mi&quot;
+            limits:
+              cpu: &quot;300m&quot;
+              memory: &quot;128Mi&quot;
+</div><p id="-hcec6y_257"><span class="control" id="-hcec6y_262">Commandes de promotion</span>:</p><div class="code-block" data-lang="bash">
+kubectl scale deployment api-canary \
+  -n filrouge --replicas=10
+kubectl scale deployment api-filrouge \
+  -n filrouge --replicas=0
+</div><p id="-hcec6y_259"><span class="control" id="-hcec6y_263">Commandes de rollback</span>:</p><div class="code-block" data-lang="bash">
+kubectl delete deployment api-canary -n filrouge
+kubectl scale deployment api-filrouge \
+  -n filrouge --replicas=10
+</div></section><section class="chapter"><h3 id="tape-4" data-toc="tape-4">&Eacute;tape 4</h3><p id="-hcec6y_264"><span class="control" id="-hcec6y_268">05-monitoring.yaml</span>:</p><div class="code-block" data-lang="yaml">
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: log-collector
+  namespace: filrouge
+spec:
+  selector:
+    matchLabels:
+      app: log-collector
+  template:
+    metadata:
+      labels:
+        app: log-collector
+    spec:
+      containers:
+        - name: collector
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - &gt;
+              while true; do
+                echo &quot;[$(date)] Collecte logs
+                noeud $(hostname)&quot;;
+                sleep 60;
+              done
+          volumeMounts:
+            - name: host-logs
+              mountPath: /var/log
+              readOnly: true
+          resources:
+            requests:
+              cpu: &quot;25m&quot;
+              memory: &quot;32Mi&quot;
+            limits:
+              cpu: &quot;50m&quot;
+              memory: &quot;64Mi&quot;
+      volumes:
+        - name: host-logs
+          hostPath:
+            path: /var/log
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: daily-report
+  namespace: filrouge
+spec:
+  schedule: &quot;0 6 * * *&quot;
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: reporter
+              image: busybox:1.36
+              command:
+                - sh
+                - -c
+                - &gt;
+                  echo &quot;Rapport du
+                  $(date +%F)&quot; &amp;&amp;
+                  echo &quot;Pods actifs
+                  dans filrouge&quot; &amp;&amp;
+                  wget -q -O-
+                  http://api-service:80/version
+              resources:
+                limits:
+                  memory: &quot;32Mi&quot;
+                  cpu: &quot;50m&quot;
+</div><p id="-hcec6y_266"><span class="control" id="-hcec6y_269">V&eacute;rifications finales</span>:</p><div class="code-block" data-lang="bash">
+# Vérifier tous les workloads
+kubectl get all -n filrouge
+
+# Vérifier les DaemonSet pods
+kubectl get pods -n filrouge \
+  -l app=log-collector -o wide
+
+# Tester le CronJob
+kubectl create job \
+  --from=cronjob/daily-report \
+  test-report -n filrouge
+kubectl logs job/test-report -n filrouge
+</div></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-10-04.html" class="navigation-links__prev">Autoscaling</a><a href="module-10-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

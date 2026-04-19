@@ -1,0 +1,412 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:33.19632"><title>TP : Provisionnement d'un laboratoire multi-noeuds | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-pr-paration-des-fichiers-cloud-init","level":0,"title":"Étape 1 : Préparation des fichiers cloud-init","anchor":"#tape-1-pr-paration-des-fichiers-cloud-init"},{"id":"tape-2-script-de-provisionnement-automatis","level":0,"title":"Étape 2 : Script de provisionnement automatisé","anchor":"#tape-2-script-de-provisionnement-automatis"},{"id":"tape-3-validation-fonctionnelle","level":0,"title":"Étape 3 : Validation fonctionnelle","anchor":"#tape-3-validation-fonctionnelle"},{"id":"tape-4-documentation-et-script-de-nettoyage","level":0,"title":"Étape 4 : Documentation et script de nettoyage","anchor":"#tape-4-documentation-et-script-de-nettoyage"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Provisionnement d'un laboratoire multi-noeuds | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-02-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Provisionnement d'un laboratoire multi-noeuds | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-02-98-tp.html#webpage",
+    "url": "writerside-documentation/module-02-98-tp.html",
+    "name": "TP : Provisionnement d'un laboratoire multi-noeuds | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-02-98-TP" data-main-title="TP : Provisionnement d'un laboratoire multi-noeuds" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-02-00.md|Multipass : mise en place de l'environnement"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-02-98-TP" id="module-02-98-TP.md">TP : Provisionnement d'un laboratoire multi-noeuds</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="z5vgmrn_13">Vous venez d'int&eacute;grer une &eacute;quipe DevOps dans une entreprise qui d&eacute;veloppe une application e-commerce en microservices. L'&eacute;quipe utilise Docker Swarm pour l'orchestration de ses conteneurs en production. Votre responsable vous demande de mettre en place un environnement de laboratoire local qui reproduit l'architecture de production : un noeud manager et deux noeuds workers, tous &eacute;quip&eacute;s de Docker.</p><p id="z5vgmrn_14">Cet environnement servira &agrave; toute l'&eacute;quipe pour tester les d&eacute;ploiements avant de les pousser en production. Il doit donc &ecirc;tre reproductible (n'importe quel membre de l'&eacute;quipe doit pouvoir le recr&eacute;er &agrave; l'identique) et document&eacute;.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="z5vgmrn_15"><li class="list__item" id="z5vgmrn_16"><p id="z5vgmrn_21">R&eacute;diger des fichiers cloud-init professionnels et r&eacute;utilisables</p></li><li class="list__item" id="z5vgmrn_17"><p id="z5vgmrn_22">Automatiser le provisionnement complet d'un environnement multi-noeuds</p></li><li class="list__item" id="z5vgmrn_18"><p id="z5vgmrn_23">Valider la connectivit&eacute; r&eacute;seau et le bon fonctionnement des outils install&eacute;s</p></li><li class="list__item" id="z5vgmrn_19"><p id="z5vgmrn_24">Documenter l'environnement pour le reste de l'&eacute;quipe</p></li><li class="list__item" id="z5vgmrn_20"><p id="z5vgmrn_25">Simuler un cas d'usage r&eacute;el de communication entre services</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="z5vgmrn_26">1 heure 30 minutes</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="z5vgmrn_27"><li class="list__item" id="z5vgmrn_28"><p id="z5vgmrn_32">Multipass install&eacute; et fonctionnel sur votre machine</p></li><li class="list__item" id="z5vgmrn_29"><p id="z5vgmrn_33">Au moins 8 Go de RAM disponibles sur votre machine h&ocirc;te (6 Go seront allou&eacute;s aux VM)</p></li><li class="list__item" id="z5vgmrn_30"><p id="z5vgmrn_34">40 Go d'espace disque disponible</p></li><li class="list__item" id="z5vgmrn_31"><p id="z5vgmrn_35">Connexion internet pour le t&eacute;l&eacute;chargement de Docker</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-pr-paration-des-fichiers-cloud-init" data-toc="tape-1-pr-paration-des-fichiers-cloud-init">&Eacute;tape 1 : Pr&eacute;paration des fichiers cloud-init</h2><section class="chapter"><h3 id="1-1-fichier-cloud-init-pour-les-noeuds-docker" data-toc="1-1-fichier-cloud-init-pour-les-noeuds-docker">1.1 Fichier cloud-init pour les noeuds Docker</h3><p id="z5vgmrn_38">Cr&eacute;ez un fichier <code class="code" id="z5vgmrn_40">cloud-init-node.yaml</code> qui pr&eacute;pare une VM &agrave; rejoindre un cluster Docker Swarm. Ce fichier doit :</p><ul class="list _bullet" id="z5vgmrn_39"><li class="list__item" id="z5vgmrn_41"><p id="z5vgmrn_47">Mettre &agrave; jour les paquets syst&egrave;me</p></li><li class="list__item" id="z5vgmrn_42"><p id="z5vgmrn_48">Installer Docker CE via le script officiel</p></li><li class="list__item" id="z5vgmrn_43"><p id="z5vgmrn_49">Installer les utilitaires suivants : <code class="code" id="z5vgmrn_50">curl</code>, <code class="code" id="z5vgmrn_51">wget</code>, <code class="code" id="z5vgmrn_52">jq</code>, <code class="code" id="z5vgmrn_53">net-tools</code>, <code class="code" id="z5vgmrn_54">htop</code></p></li><li class="list__item" id="z5vgmrn_44"><p id="z5vgmrn_55">Ajouter l'utilisateur <code class="code" id="z5vgmrn_56">ubuntu</code> au groupe <code class="code" id="z5vgmrn_57">docker</code></p></li><li class="list__item" id="z5vgmrn_45"><p id="z5vgmrn_58">Cr&eacute;er un r&eacute;pertoire <code class="code" id="z5vgmrn_59">/opt/app</code> avec les bonnes permissions (propri&eacute;taire : <code class="code" id="z5vgmrn_60">ubuntu</code>)</p></li><li class="list__item" id="z5vgmrn_46"><p id="z5vgmrn_61">Cr&eacute;er un fichier <code class="code" id="z5vgmrn_62">/etc/environment.d/lab.conf</code> contenant la variable <code class="code" id="z5vgmrn_63">LAB_ENV=development</code></p></li></ul></section><section class="chapter"><h3 id="1-2-fichier-cloud-init-sp-cialis-pour-le-manager" data-toc="1-2-fichier-cloud-init-sp-cialis-pour-le-manager">1.2 Fichier cloud-init sp&eacute;cialis&eacute; pour le manager</h3><p id="z5vgmrn_64">Cr&eacute;ez un second fichier <code class="code" id="z5vgmrn_67">cloud-init-manager.yaml</code> qui &eacute;tend la configuration pr&eacute;c&eacute;dente en ajoutant :</p><ul class="list _bullet" id="z5vgmrn_65"><li class="list__item" id="z5vgmrn_68"><p id="z5vgmrn_70">L'installation de <code class="code" id="z5vgmrn_71">docker-compose-plugin</code> (via le script Docker)</p></li><li class="list__item" id="z5vgmrn_69"><p id="z5vgmrn_72">Un fichier <code class="code" id="z5vgmrn_73">/home/ubuntu/ROLE</code> contenant le texte <code class="code" id="z5vgmrn_74">manager</code></p></li></ul><aside class="prompt" data-type="tip" data-title="" id="z5vgmrn_66"><p>Vous pouvez dupliquer le fichier node et ajouter les &eacute;l&eacute;ments sp&eacute;cifiques au manager. Cloud-init ne supporte pas l'h&eacute;ritage de fichiers, donc chaque fichier doit &ecirc;tre autonome.</p></aside></section></section><section class="chapter"><h2 id="tape-2-script-de-provisionnement-automatis" data-toc="tape-2-script-de-provisionnement-automatis">&Eacute;tape 2 : Script de provisionnement automatis&eacute;</h2><section class="chapter"><h3 id="2-1-r-daction-du-script-principal" data-toc="2-1-r-daction-du-script-principal">2.1 R&eacute;daction du script principal</h3><p id="z5vgmrn_77">Cr&eacute;ez un script <code class="code" id="z5vgmrn_81">provision-lab.sh</code> qui automatise la cr&eacute;ation de l'environnement complet. Le script doit :</p><ul class="list _bullet" id="z5vgmrn_78"><li class="list__item" id="z5vgmrn_82"><p id="z5vgmrn_86">V&eacute;rifier que Multipass est install&eacute; (afficher un message d'erreur et quitter sinon)</p></li><li class="list__item" id="z5vgmrn_83"><p id="z5vgmrn_87">V&eacute;rifier que les fichiers cloud-init existent</p></li><li class="list__item" id="z5vgmrn_84"><p id="z5vgmrn_88">Supprimer les VM existantes portant les m&ecirc;mes noms (si elles existent) pour garantir un environnement propre</p></li><li class="list__item" id="z5vgmrn_85"><p id="z5vgmrn_89">Cr&eacute;er les VM suivantes :</p></li></ul><div class="table-wrapper"><table class="wide" id="z5vgmrn_79"><thead><tr class="ijRowHead" id="z5vgmrn_90"><th id="z5vgmrn_94"><p>Nom</p></th><th id="z5vgmrn_95"><p>CPU</p></th><th id="z5vgmrn_96"><p>RAM</p></th><th id="z5vgmrn_97"><p>Disque</p></th><th id="z5vgmrn_98"><p>Cloud-init</p></th></tr></thead><tbody><tr id="z5vgmrn_91"><td id="z5vgmrn_99"><p>swarm-mgr</p></td><td id="z5vgmrn_100"><p>2</p></td><td id="z5vgmrn_101"><p>2G</p></td><td id="z5vgmrn_102"><p>15G</p></td><td id="z5vgmrn_103"><p>cloud-init-manager.yaml</p></td></tr><tr id="z5vgmrn_92"><td id="z5vgmrn_104"><p>swarm-w1</p></td><td id="z5vgmrn_105"><p>2</p></td><td id="z5vgmrn_106"><p>2G</p></td><td id="z5vgmrn_107"><p>10G</p></td><td id="z5vgmrn_108"><p>cloud-init-node.yaml</p></td></tr><tr id="z5vgmrn_93"><td id="z5vgmrn_109"><p>swarm-w2</p></td><td id="z5vgmrn_110"><p>2</p></td><td id="z5vgmrn_111"><p>2G</p></td><td id="z5vgmrn_112"><p>10G</p></td><td id="z5vgmrn_113"><p>cloud-init-node.yaml</p></td></tr></tbody></table></div><ul class="list _bullet" id="z5vgmrn_80"><li class="list__item" id="z5vgmrn_114"><p id="z5vgmrn_116">Attendre la fin de cloud-init sur chaque VM</p></li><li class="list__item" id="z5vgmrn_115"><p id="z5vgmrn_117">Afficher la progression &agrave; l'utilisateur</p></li></ul></section><section class="chapter"><h3 id="2-2-ajout-de-la-v-rification-automatique" data-toc="2-2-ajout-de-la-v-rification-automatique">2.2 Ajout de la v&eacute;rification automatique</h3><p id="z5vgmrn_118">Compl&eacute;tez le script pour qu'apr&egrave;s la cr&eacute;ation, il effectue automatiquement :</p><ul class="list _bullet" id="z5vgmrn_119"><li class="list__item" id="z5vgmrn_121"><p id="z5vgmrn_125">La v&eacute;rification de Docker sur chaque VM (<code class="code" id="z5vgmrn_126">docker --version</code>)</p></li><li class="list__item" id="z5vgmrn_122"><p id="z5vgmrn_127">La v&eacute;rification de la pr&eacute;sence de <code class="code" id="z5vgmrn_128">jq</code> sur chaque VM</p></li><li class="list__item" id="z5vgmrn_123"><p id="z5vgmrn_129">Le test de connectivit&eacute; (ping) entre toutes les paires de VM</p></li><li class="list__item" id="z5vgmrn_124"><p id="z5vgmrn_130">L'affichage d'un tableau r&eacute;capitulatif au format :</p></li></ul><div class="code-block" data-lang="none">
+============================================
+LABORATOIRE SWARM - RECAPITULATIF
+============================================
+NOM          IP              DOCKER    ROLE
+--------------------------------------------
+swarm-mgr    192.168.64.2    27.x.x    manager
+swarm-w1     192.168.64.3    27.x.x    worker
+swarm-w2     192.168.64.4    27.x.x    worker
+============================================
+Connectivite : 6/6 tests reussis
+============================================
+</div></section></section><section class="chapter"><h2 id="tape-3-validation-fonctionnelle" data-toc="tape-3-validation-fonctionnelle">&Eacute;tape 3 : Validation fonctionnelle</h2><section class="chapter"><h3 id="3-1-test-de-communication-inter-vm-avec-docker" data-toc="3-1-test-de-communication-inter-vm-avec-docker">3.1 Test de communication inter-VM avec Docker</h3><p id="z5vgmrn_133">Une fois l'environnement provisionn&eacute;, validez la communication en d&eacute;ployant un mini-service de test :</p><ol class="list _decimal" id="z5vgmrn_134" type="1"><li class="list__item" id="z5vgmrn_135"><p id="z5vgmrn_139">Sur <code class="code" id="z5vgmrn_140">swarm-mgr</code>, lancez un conteneur nginx expos&eacute; sur le port 8080</p></li><li class="list__item" id="z5vgmrn_136"><p id="z5vgmrn_141">Depuis <code class="code" id="z5vgmrn_142">swarm-w1</code>, utilisez <code class="code" id="z5vgmrn_143">curl</code> pour acc&eacute;der au nginx de <code class="code" id="z5vgmrn_144">swarm-mgr</code></p></li><li class="list__item" id="z5vgmrn_137"><p id="z5vgmrn_145">Depuis <code class="code" id="z5vgmrn_146">swarm-w2</code>, faites la m&ecirc;me v&eacute;rification</p></li><li class="list__item" id="z5vgmrn_138"><p id="z5vgmrn_147">Depuis votre machine h&ocirc;te, acc&eacute;dez au nginx via le navigateur</p></li></ol></section><section class="chapter"><h3 id="3-2-test-de-transfert-de-fichiers" data-toc="3-2-test-de-transfert-de-fichiers">3.2 Test de transfert de fichiers</h3><ol class="list _decimal" id="z5vgmrn_148" type="1"><li class="list__item" id="z5vgmrn_151"><p id="z5vgmrn_152">Cr&eacute;ez un fichier <code class="code" id="z5vgmrn_153">app-config.json</code> sur votre machine h&ocirc;te avec le contenu suivant :</p></li></ol><div class="code-block" data-lang="json">
+{
+  &quot;app_name&quot;: &quot;e-commerce-lab&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;database&quot;: {
+    &quot;host&quot;: &quot;swarm-mgr&quot;,
+    &quot;port&quot;: 5432
+  },
+  &quot;cache&quot;: {
+    &quot;host&quot;: &quot;swarm-w1&quot;,
+    &quot;port&quot;: 6379
+  }
+}
+</div><ol class="list _decimal" id="z5vgmrn_150" type="1" start="2"><li class="list__item" id="z5vgmrn_154"><p id="z5vgmrn_156">Transf&eacute;rez ce fichier vers le r&eacute;pertoire <code class="code" id="z5vgmrn_157">/opt/app/</code> de chaque VM</p></li><li class="list__item" id="z5vgmrn_155"><p id="z5vgmrn_158">V&eacute;rifiez que le fichier est bien pr&eacute;sent et lisible sur chaque VM</p></li></ol></section></section><section class="chapter"><h2 id="tape-4-documentation-et-script-de-nettoyage" data-toc="tape-4-documentation-et-script-de-nettoyage">&Eacute;tape 4 : Documentation et script de nettoyage</h2><section class="chapter"><h3 id="4-1-script-de-nettoyage" data-toc="4-1-script-de-nettoyage">4.1 Script de nettoyage</h3><p id="z5vgmrn_161">Cr&eacute;ez un script <code class="code" id="z5vgmrn_163">teardown-lab.sh</code> qui :</p><ul class="list _bullet" id="z5vgmrn_162"><li class="list__item" id="z5vgmrn_164"><p id="z5vgmrn_167">Arr&ecirc;te toutes les VM du laboratoire</p></li><li class="list__item" id="z5vgmrn_165"><p id="z5vgmrn_168">Les supprime proprement (delete + purge)</p></li><li class="list__item" id="z5vgmrn_166"><p id="z5vgmrn_169">Affiche un message de confirmation</p></li></ul></section><section class="chapter"><h3 id="4-2-fichier-readme" data-toc="4-2-fichier-readme">4.2 Fichier README</h3><p id="z5vgmrn_170">Cr&eacute;ez un fichier <code class="code" id="z5vgmrn_172">README.md</code> qui documente votre environnement de laboratoire. Ce fichier doit contenir :</p><ul class="list _bullet" id="z5vgmrn_171"><li class="list__item" id="z5vgmrn_173"><p id="z5vgmrn_178">La description de l'environnement</p></li><li class="list__item" id="z5vgmrn_174"><p id="z5vgmrn_179">Les pr&eacute;requis pour l'utiliser</p></li><li class="list__item" id="z5vgmrn_175"><p id="z5vgmrn_180">Les commandes pour le provisionnement et le nettoyage</p></li><li class="list__item" id="z5vgmrn_176"><p id="z5vgmrn_181">La liste des VM avec leurs caract&eacute;ristiques</p></li><li class="list__item" id="z5vgmrn_177"><p id="z5vgmrn_182">Les &eacute;ventuelles limitations ou points d'attention connus</p></li></ul></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="fichier-cloud-init-node-yaml" data-toc="fichier-cloud-init-node-yaml">Fichier <code class="code" id="z5vgmrn_191">cloud-init-node.yaml</code></h3><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - wget
+  - gnupg
+  - lsb-release
+  - jq
+  - net-tools
+  - htop
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+  - mkdir -p /opt/app
+  - chown ubuntu:ubuntu /opt/app
+  - mkdir -p /etc/environment.d
+write_files:
+  - path: /etc/environment.d/lab.conf
+    content: |
+      LAB_ENV=development
+    permissions: &quot;0644&quot;
+  - path: /home/ubuntu/ROLE
+    content: |
+      worker
+    owner: ubuntu:ubuntu
+    permissions: &quot;0644&quot;
+</div></section><section class="chapter"><h3 id="fichier-cloud-init-manager-yaml" data-toc="fichier-cloud-init-manager-yaml">Fichier <code class="code" id="z5vgmrn_194">cloud-init-manager.yaml</code></h3><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - wget
+  - gnupg
+  - lsb-release
+  - jq
+  - net-tools
+  - htop
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+  - mkdir -p /opt/app
+  - chown ubuntu:ubuntu /opt/app
+  - mkdir -p /etc/environment.d
+write_files:
+  - path: /etc/environment.d/lab.conf
+    content: |
+      LAB_ENV=development
+    permissions: &quot;0644&quot;
+  - path: /home/ubuntu/ROLE
+    content: |
+      manager
+    owner: ubuntu:ubuntu
+    permissions: &quot;0644&quot;
+</div></section><section class="chapter"><h3 id="script-provision-lab-sh" data-toc="script-provision-lab-sh">Script <code class="code" id="z5vgmrn_197">provision-lab.sh</code></h3><div class="code-block" data-lang="bash">
+#!/bin/bash
+# provision-lab.sh
+# Provisionnement du laboratoire Swarm
+
+set -e
+
+# Configuration
+CI_MANAGER=&quot;cloud-init-manager.yaml&quot;
+CI_NODE=&quot;cloud-init-node.yaml&quot;
+
+declare -A VM_CONFIG
+VM_CONFIG=(
+  [&quot;swarm-mgr&quot;]=&quot;2:2G:15G:${CI_MANAGER}&quot;
+  [&quot;swarm-w1&quot;]=&quot;2:2G:10G:${CI_NODE}&quot;
+  [&quot;swarm-w2&quot;]=&quot;2:2G:10G:${CI_NODE}&quot;
+)
+
+NODES=&quot;swarm-mgr swarm-w1 swarm-w2&quot;
+
+# Fonctions utilitaires
+check_prereqs() {
+  echo &quot;=== Verification des prerequis ===&quot;
+
+  if ! command -v multipass &amp;&gt; /dev/null; then
+    echo &quot;ERREUR : Multipass non installe.&quot;
+    echo &quot;Installez-le depuis https://multipass.run&quot;
+    exit 1
+  fi
+  echo &quot;  [OK] Multipass installe&quot;
+
+  for CI_FILE in &quot;${CI_MANAGER}&quot; &quot;${CI_NODE}&quot;; do
+    if [ ! -f &quot;${CI_FILE}&quot; ]; then
+      echo &quot;ERREUR : ${CI_FILE} introuvable.&quot;
+      exit 1
+    fi
+    echo &quot;  [OK] ${CI_FILE} present&quot;
+  done
+  echo &quot;&quot;
+}
+
+cleanup_existing() {
+  echo &quot;=== Nettoyage des VM existantes ===&quot;
+  for NODE in ${NODES}; do
+    STATE=$(multipass info &quot;${NODE}&quot; \
+      2&gt;/dev/null | grep State \
+      | awk '{print $2}' || true)
+    if [ -n &quot;${STATE}&quot; ]; then
+      echo &quot;  Suppression de ${NODE}...&quot;
+      multipass delete &quot;${NODE}&quot; 2&gt;/dev/null \
+        || true
+    fi
+  done
+  multipass purge 2&gt;/dev/null || true
+  echo &quot;  Nettoyage termine&quot;
+  echo &quot;&quot;
+}
+
+create_vms() {
+  echo &quot;=== Creation des VM ===&quot;
+  for NODE in ${NODES}; do
+    IFS=':' read -r CPUS MEM DISK CI \
+      &lt;&lt;&lt; &quot;${VM_CONFIG[${NODE}]}&quot;
+
+    echo &quot;  Creation de ${NODE}&quot;\
+      &quot;(${CPUS} CPU, ${MEM} RAM, ${DISK})...&quot;
+    multipass launch \
+      --name &quot;${NODE}&quot; \
+      --cpus &quot;${CPUS}&quot; \
+      --memory &quot;${MEM}&quot; \
+      --disk &quot;${DISK}&quot; \
+      --cloud-init &quot;${CI}&quot;
+    echo &quot;  ${NODE} cree&quot;
+  done
+  echo &quot;&quot;
+}
+
+wait_cloud_init() {
+  echo &quot;=== Attente de cloud-init ===&quot;
+  for NODE in ${NODES}; do
+    echo -n &quot;  ${NODE} : en cours...&quot;
+    multipass exec &quot;${NODE}&quot; -- \
+      cloud-init status --wait \
+      &gt; /dev/null 2&gt;&amp;1
+    echo &quot; OK&quot;
+  done
+  echo &quot;&quot;
+}
+
+verify_docker() {
+  echo &quot;=== Verification de Docker ===&quot;
+  local all_ok=true
+  for NODE in ${NODES}; do
+    VER=$(multipass exec &quot;${NODE}&quot; -- \
+      docker --version 2&gt;/dev/null || true)
+    if [ -n &quot;${VER}&quot; ]; then
+      echo &quot;  [OK] ${NODE}: ${VER}&quot;
+    else
+      echo &quot;  [ECHEC] ${NODE}: Docker absent&quot;
+      all_ok=false
+    fi
+  done
+  echo &quot;&quot;
+  ${all_ok}
+}
+
+verify_tools() {
+  echo &quot;=== Verification des outils ===&quot;
+  for NODE in ${NODES}; do
+    JQ=$(multipass exec &quot;${NODE}&quot; -- \
+      jq --version 2&gt;/dev/null || true)
+    if [ -n &quot;${JQ}&quot; ]; then
+      echo &quot;  [OK] ${NODE}: jq ${JQ}&quot;
+    else
+      echo &quot;  [ECHEC] ${NODE}: jq absent&quot;
+    fi
+  done
+  echo &quot;&quot;
+}
+
+test_connectivity() {
+  echo &quot;=== Test de connectivite ===&quot;
+  local total=0
+  local success=0
+
+  for SRC in ${NODES}; do
+    for DST in ${NODES}; do
+      if [ &quot;${SRC}&quot; != &quot;${DST}&quot; ]; then
+        total=$((total + 1))
+        DST_IP=$(multipass info &quot;${DST}&quot; \
+          | grep IPv4 | awk '{print $2}')
+        RESULT=$(multipass exec &quot;${SRC}&quot; -- \
+          ping -c 1 -W 2 &quot;${DST_IP}&quot; \
+          2&gt;/dev/null \
+          | grep &quot;1 received&quot; || true)
+        if [ -n &quot;${RESULT}&quot; ]; then
+          echo &quot;  [OK] ${SRC} -&gt; ${DST}&quot;
+          success=$((success + 1))
+        else
+          echo &quot;  [ECHEC] ${SRC} -&gt; ${DST}&quot;
+        fi
+      fi
+    done
+  done
+  echo &quot;&quot;
+  echo &quot;  Resultat : ${success}/${total}&quot;
+  echo &quot;&quot;
+}
+
+print_summary() {
+  echo &quot;========================================&quot;
+  echo &quot;LABORATOIRE SWARM - RECAPITULATIF&quot;
+  echo &quot;========================================&quot;
+  printf &quot;%-12s %-16s %-10s %s\n&quot; \
+    &quot;NOM&quot; &quot;IP&quot; &quot;DOCKER&quot; &quot;ROLE&quot;
+  echo &quot;----------------------------------------&quot;
+
+  for NODE in ${NODES}; do
+    IP=$(multipass info &quot;${NODE}&quot; \
+      | grep IPv4 | awk '{print $2}')
+    VER=$(multipass exec &quot;${NODE}&quot; -- \
+      docker --version 2&gt;/dev/null \
+      | grep -oP '\d+\.\d+\.\d+' || echo &quot;N/A&quot;)
+    ROLE=$(multipass exec &quot;${NODE}&quot; -- \
+      cat /home/ubuntu/ROLE 2&gt;/dev/null \
+      | tr -d '\n' || echo &quot;N/A&quot;)
+    printf &quot;%-12s %-16s %-10s %s\n&quot; \
+      &quot;${NODE}&quot; &quot;${IP}&quot; &quot;${VER}&quot; &quot;${ROLE}&quot;
+  done
+  echo &quot;========================================&quot;
+}
+
+# Exécution principale
+check_prereqs
+cleanup_existing
+create_vms
+wait_cloud_init
+verify_docker
+verify_tools
+test_connectivity
+print_summary
+
+echo &quot;&quot;
+echo &quot;Laboratoire operationnel !&quot;
+echo &quot;Vous pouvez commencer le module 3.&quot;
+</div></section><section class="chapter"><h3 id="tape-3-validation-fonctionnelle" data-toc="tape-3-validation-fonctionnelle">&Eacute;tape 3 : Validation fonctionnelle</h3><div class="code-block" data-lang="bash">
+# 3.1 Test de communication inter-VM
+
+# Lancer nginx sur swarm-mgr
+multipass exec swarm-mgr -- \
+  docker run -d -p 8080:80 --name test-web nginx
+
+# Récupérer l'IP du manager
+MGR_IP=$(multipass info swarm-mgr \
+  | grep IPv4 | awk '{print $2}')
+
+# Test depuis swarm-w1
+multipass exec swarm-w1 -- \
+  curl -s http://${MGR_IP}:8080 | head -5
+# Résultat : code HTML de nginx
+
+# Test depuis swarm-w2
+multipass exec swarm-w2 -- \
+  curl -s http://${MGR_IP}:8080 | head -5
+
+# Test depuis l'hôte
+curl -s http://${MGR_IP}:8080 | head -5
+
+# Nettoyage du conteneur de test
+multipass exec swarm-mgr -- \
+  docker rm -f test-web
+
+# 3.2 Transfert de fichiers
+
+# Créer le fichier de config
+cat &lt;&lt;'EOF' &gt; app-config.json
+{
+  &quot;app_name&quot;: &quot;e-commerce-lab&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;database&quot;: {
+    &quot;host&quot;: &quot;swarm-mgr&quot;,
+    &quot;port&quot;: 5432
+  },
+  &quot;cache&quot;: {
+    &quot;host&quot;: &quot;swarm-w1&quot;,
+    &quot;port&quot;: 6379
+  }
+}
+EOF
+
+# Transférer vers chaque VM
+for NODE in swarm-mgr swarm-w1 swarm-w2; do
+  multipass transfer app-config.json \
+    ${NODE}:/opt/app/
+done
+
+# Vérifier sur chaque VM
+for NODE in swarm-mgr swarm-w1 swarm-w2; do
+  echo &quot;=== ${NODE} ===&quot;
+  multipass exec ${NODE} -- \
+    cat /opt/app/app-config.json | jq .
+done
+</div></section><section class="chapter"><h3 id="script-teardown-lab-sh" data-toc="script-teardown-lab-sh">Script <code class="code" id="z5vgmrn_201">teardown-lab.sh</code></h3><div class="code-block" data-lang="bash">
+#!/bin/bash
+# teardown-lab.sh
+# Nettoyage du laboratoire Swarm
+
+NODES=&quot;swarm-mgr swarm-w1 swarm-w2&quot;
+
+echo &quot;=== Arret des VM ===&quot;
+for NODE in ${NODES}; do
+  echo &quot;  Arret de ${NODE}...&quot;
+  multipass stop &quot;${NODE}&quot; 2&gt;/dev/null || true
+done
+
+echo &quot;&quot;
+echo &quot;=== Suppression des VM ===&quot;
+for NODE in ${NODES}; do
+  echo &quot;  Suppression de ${NODE}...&quot;
+  multipass delete &quot;${NODE}&quot; 2&gt;/dev/null || true
+done
+
+echo &quot;&quot;
+echo &quot;=== Purge ===&quot;
+multipass purge
+
+echo &quot;&quot;
+echo &quot;Laboratoire supprime.&quot;
+multipass list
+</div></section><section class="chapter"><h3 id="fichier-readme-md" data-toc="fichier-readme-md">Fichier <code class="code" id="z5vgmrn_204">README.md</code></h3><div class="code-block" data-lang="markdown">
+# Laboratoire Docker Swarm
+
+## Description
+
+Environnement de laboratoire local simulant une
+infrastructure Docker Swarm à 3 noeuds. Concu pour
+tester les deploiements avant la mise en production.
+
+## Prerequis
+
+- Multipass installe (https://multipass.run)
+- 8 Go de RAM disponibles minimum
+- 40 Go d'espace disque
+- Connexion internet
+
+## Utilisation
+
+### Provisionnement
+
+    chmod +x provision-lab.sh
+    ./provision-lab.sh
+
+### Nettoyage
+
+    chmod +x teardown-lab.sh
+    ./teardown-lab.sh
+
+## Machines virtuelles
+
+| Nom | Role | CPU | RAM | Disque |
+|-----|------|-----|-----|--------|
+| swarm-mgr | Manager | 2 | 2G | 15G |
+| swarm-w1 | Worker | 2 | 2G | 10G |
+| swarm-w2 | Worker | 2 | 2G | 10G |
+
+## Limitations
+
+- Les adresses IP changent a chaque
+  reprovisionnement
+- Les VM partagent les ressources de la machine
+  hôte (prevoir 8 Go de RAM minimum)
+- Le réseau bridge Multipass peut nécessiter des
+  ajustements sur Windows avec Hyper-V
+</div></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02-04.html" class="navigation-links__prev">R&eacute;seau entre VM Multipass</a><a href="module-02-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-04-19T17:28:33.293491"><title>TP : Construction d'un cluster Kubernetes multi-noeuds de A &agrave; Z | Orchestration avec Kubernetes</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-provisionnement-de-l-infrastructure","level":0,"title":"Étape 1 : Provisionnement de l\u0027infrastructure","anchor":"#tape-1-provisionnement-de-l-infrastructure"},{"id":"tape-2-construction-du-cluster","level":0,"title":"Étape 2 : Construction du cluster","anchor":"#tape-2-construction-du-cluster"},{"id":"tape-3-validation-du-cluster","level":0,"title":"Étape 3 : Validation du cluster","anchor":"#tape-3-validation-du-cluster"},{"id":"tape-4-configuration-de-l-acc-s-distant-et-bascule-de-contextes","level":0,"title":"Étape 4 : Configuration de l\u0027accès distant et bascule de contextes","anchor":"#tape-4-configuration-de-l-acc-s-distant-et-bascule-de-contextes"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Construction d'un cluster Kubernetes multi-noeuds de A &agrave; Z | Orchestration avec Kubernetes"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="Orchestration avec Kubernetes Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-09-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Construction d'un cluster Kubernetes multi-noeuds de A &agrave; Z | Orchestration avec Kubernetes"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-09-98-tp.html#webpage",
+    "url": "writerside-documentation/module-09-98-tp.html",
+    "name": "TP : Construction d'un cluster Kubernetes multi-noeuds de A &agrave; Z | Orchestration avec Kubernetes",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "Orchestration avec Kubernetes Help"
+}</script><!-- End Schema.org --></head><body data-id="module-09-98-TP" data-main-title="TP : Construction d'un cluster Kubernetes multi-noeuds de A à Z" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-09-00.md|Kubernetes multi-noeuds avec Multipass"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>Orchestration avec Kubernetes  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-09-98-TP" id="module-09-98-TP.md">TP : Construction d'un cluster Kubernetes multi-noeuds de A à Z</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="-gvj4ro_13">Vous venez d'int&eacute;grer une startup sp&eacute;cialis&eacute;e dans le e-commerce. L'&eacute;quipe technique travaille actuellement avec Docker Desktop pour le d&eacute;veloppement, mais le CTO souhaite mettre en place un environnement de pr&eacute;-production plus r&eacute;aliste pour valider les d&eacute;ploiements avant de passer sur le cloud. Votre mission est de construire un cluster Kubernetes multi-noeuds complet, de le valider avec des tests automatis&eacute;s, puis de d&eacute;ployer une application de d&eacute;monstration pour prouver que l'environnement est op&eacute;rationnel. Vous devez &eacute;galement configurer l'acc&egrave;s distant depuis votre machine h&ocirc;te et documenter la bascule entre le cluster Docker Desktop et le nouveau cluster.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="-gvj4ro_14"><li class="list__item" id="-gvj4ro_15"><p id="-gvj4ro_20">Provisionner trois VM avec Multipass et un fichier cloud-init complet pour Kubernetes</p></li><li class="list__item" id="-gvj4ro_16"><p id="-gvj4ro_21">Initialiser le control plane et installer le plugin r&eacute;seau Calico</p></li><li class="list__item" id="-gvj4ro_17"><p id="-gvj4ro_22">Joindre deux workers au cluster et valider leur int&eacute;gration</p></li><li class="list__item" id="-gvj4ro_18"><p id="-gvj4ro_23">D&eacute;ployer une application multi-conteneurs de test (nginx + backend simple) et v&eacute;rifier la r&eacute;partition des pods</p></li><li class="list__item" id="-gvj4ro_19"><p id="-gvj4ro_24">Configurer kubectl sur la machine h&ocirc;te et ma&icirc;triser la bascule entre contextes</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="-gvj4ro_25">2 &agrave; 3 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="-gvj4ro_26"><li class="list__item" id="-gvj4ro_28"><p id="-gvj4ro_33">Multipass install&eacute; et fonctionnel (module 2)</p></li><li class="list__item" id="-gvj4ro_29"><p id="-gvj4ro_34">Docker Desktop avec Kubernetes activ&eacute; (module 8)</p></li><li class="list__item" id="-gvj4ro_30"><p id="-gvj4ro_35">kubectl install&eacute; sur la machine h&ocirc;te</p></li><li class="list__item" id="-gvj4ro_31"><p id="-gvj4ro_36">Machine h&ocirc;te disposant d'au moins 8 Go de RAM libre et 4 coeurs</p></li><li class="list__item" id="-gvj4ro_32"><p id="-gvj4ro_37">Fichier cloud-init Kubernetes pr&ecirc;t (module 9, partie 1)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-provisionnement-de-l-infrastructure" data-toc="tape-1-provisionnement-de-l-infrastructure">&Eacute;tape 1 : Provisionnement de l'infrastructure</h2><section class="chapter"><h3 id="1-1-cr-ation-du-fichier-cloud-init" data-toc="1-1-cr-ation-du-fichier-cloud-init">1.1 Cr&eacute;ation du fichier cloud-init</h3><p id="-gvj4ro_41">Cr&eacute;ez un fichier <code class="code" id="-gvj4ro_43">cloud-init-k8s.yaml</code> contenant toute la configuration n&eacute;cessaire pour pr&eacute;parer une VM Ubuntu pour Kubernetes. Le fichier doit inclure la d&eacute;sactivation du swap, le chargement des modules noyau, les param&egrave;tres sysctl, l'installation de containerd avec la configuration du cgroup driver en systemd, et l'installation de kubeadm, kubelet et kubectl en version 1.31.</p><p id="-gvj4ro_42">Ajoutez &eacute;galement l'installation de <code class="code" id="-gvj4ro_44">bash-completion</code> pour le confort d'utilisation de kubectl dans les VM.</p></section><section class="chapter"><h3 id="1-2-lancement-des-vm" data-toc="1-2-lancement-des-vm">1.2 Lancement des VM</h3><p id="-gvj4ro_45">Cr&eacute;ez un script <code class="code" id="-gvj4ro_46">provision.sh</code> qui lance les trois VM avec les sp&eacute;cifications suivantes : 2 CPU, 2 Go de RAM et 20 Go de disque pour chaque VM. Les noms des VM doivent &ecirc;tre <code class="code" id="-gvj4ro_47">k8s-cp</code> (control plane), <code class="code" id="-gvj4ro_48">k8s-w1</code> (worker 1) et <code class="code" id="-gvj4ro_49">k8s-w2</code> (worker 2). Le script doit attendre la fin de l'ex&eacute;cution de cloud-init sur chaque VM avant de passer &agrave; la suivante.</p></section><section class="chapter"><h3 id="1-3-validation-des-pr-requis" data-toc="1-3-validation-des-pr-requis">1.3 Validation des pr&eacute;requis</h3><p id="-gvj4ro_50">&Eacute;crivez un script <code class="code" id="-gvj4ro_52">check-prereqs.sh</code> qui se connecte &agrave; chaque VM et v&eacute;rifie les cinq pr&eacute;requis suivants : swap d&eacute;sactiv&eacute;, module <code class="code" id="-gvj4ro_53">br_netfilter</code> charg&eacute;, module <code class="code" id="-gvj4ro_54">overlay</code> charg&eacute;, containerd actif, kubeadm disponible. Le script doit afficher un r&eacute;sum&eacute; avec le statut de chaque VM (PRET ou NON PRET).</p></section></section><section class="chapter"><h2 id="tape-2-construction-du-cluster" data-toc="tape-2-construction-du-cluster">&Eacute;tape 2 : Construction du cluster</h2><section class="chapter"><h3 id="2-1-initialisation-du-control-plane" data-toc="2-1-initialisation-du-control-plane">2.1 Initialisation du control plane</h3><p id="-gvj4ro_58">Connectez-vous &agrave; <code class="code" id="-gvj4ro_60">k8s-cp</code> et initialisez le cluster avec <code class="code" id="-gvj4ro_61">kubeadm init</code>. Utilisez le CIDR <code class="code" id="-gvj4ro_62">192.168.0.0/16</code> pour les pods (compatible Calico). Configurez kubectl pour l'utilisateur <code class="code" id="-gvj4ro_63">ubuntu</code>. Notez soigneusement la commande <code class="code" id="-gvj4ro_64">kubeadm join</code> dans un fichier texte.</p><p id="-gvj4ro_59">V&eacute;rifiez les composants du control plane avec <code class="code" id="-gvj4ro_65">kubectl get pods -n kube-system</code>. Identifiez quels pods sont en <code class="code" id="-gvj4ro_66">Running</code> et lesquels sont en <code class="code" id="-gvj4ro_67">Pending</code>, et expliquez pourquoi.</p></section><section class="chapter"><h3 id="2-2-installation-de-calico" data-toc="2-2-installation-de-calico">2.2 Installation de Calico</h3><p id="-gvj4ro_68">Installez Calico en appliquant le manifeste officiel. Attendez que tous les pods Calico soient en &eacute;tat <code class="code" id="-gvj4ro_69">Running</code>. V&eacute;rifiez que CoreDNS passe de <code class="code" id="-gvj4ro_70">Pending</code> &agrave; <code class="code" id="-gvj4ro_71">Running</code>. V&eacute;rifiez que le noeud control plane passe de <code class="code" id="-gvj4ro_72">NotReady</code> &agrave; <code class="code" id="-gvj4ro_73">Ready</code>.</p></section><section class="chapter"><h3 id="2-3-jonction-des-workers" data-toc="2-3-jonction-des-workers">2.3 Jonction des workers</h3><p id="-gvj4ro_74">Joignez <code class="code" id="-gvj4ro_76">k8s-w1</code> et <code class="code" id="-gvj4ro_77">k8s-w2</code> au cluster avec la commande <code class="code" id="-gvj4ro_78">kubeadm join</code>. Ajoutez le label de r&ocirc;le <code class="code" id="-gvj4ro_79">worker</code> &agrave; chaque noeud. V&eacute;rifiez que les trois noeuds sont <code class="code" id="-gvj4ro_80">Ready</code> et que les DaemonSets <code class="code" id="-gvj4ro_81">calico-node</code> et <code class="code" id="-gvj4ro_82">kube-proxy</code> ont un pod sur chaque noeud.</p></section></section><section class="chapter"><h2 id="tape-3-validation-du-cluster" data-toc="tape-3-validation-du-cluster">&Eacute;tape 3 : Validation du cluster</h2><section class="chapter"><h3 id="3-1-test-de-r-partition-des-pods" data-toc="3-1-test-de-r-partition-des-pods">3.1 Test de r&eacute;partition des pods</h3><p id="-gvj4ro_86">D&eacute;ployez un Deployment <code class="code" id="-gvj4ro_88">web-test</code> avec l'image <code class="code" id="-gvj4ro_89">nginx:alpine</code> et 8 r&eacute;plicas. V&eacute;rifiez que les pods sont r&eacute;partis entre les deux workers. Aucun pod ne doit tourner sur le control plane.</p><p id="-gvj4ro_87">Exposez le d&eacute;ploiement en tant que Service de type NodePort sur le port 30080. V&eacute;rifiez que l'application est accessible depuis votre machine h&ocirc;te via l'IP de n'importe lequel des trois noeuds (control plane inclus, gr&acirc;ce &agrave; kube-proxy) sur le port 30080.</p></section><section class="chapter"><h3 id="3-2-test-de-tol-rance-aux-pannes" data-toc="3-2-test-de-tol-rance-aux-pannes">3.2 Test de tol&eacute;rance aux pannes</h3><p id="-gvj4ro_90">Simulez la panne du worker 2 en arr&ecirc;tant la VM avec <code class="code" id="-gvj4ro_92">multipass stop k8s-w2</code>. Observez le comportement du cluster : apr&egrave;s environ 5 minutes (d&eacute;lai par d&eacute;faut avant expulsion des pods), les pods du worker 2 doivent &ecirc;tre replanifi&eacute;s sur le worker 1. V&eacute;rifiez que l'application reste accessible.</p><p id="-gvj4ro_91">Relancez le worker 2 avec <code class="code" id="-gvj4ro_93">multipass start k8s-w2</code> et v&eacute;rifiez qu'il rejoint automatiquement le cluster avec le statut <code class="code" id="-gvj4ro_94">Ready</code>.</p></section><section class="chapter"><h3 id="3-3-test-de-r-solution-dns" data-toc="3-3-test-de-r-solution-dns">3.3 Test de r&eacute;solution DNS</h3><p id="-gvj4ro_95">Cr&eacute;ez un pod temporaire avec l'image <code class="code" id="-gvj4ro_97">busybox</code> et v&eacute;rifiez que la r&eacute;solution DNS interne fonctionne en r&eacute;solvant le nom du service <code class="code" id="-gvj4ro_98">web-test</code> cr&eacute;&eacute; &agrave; l'&eacute;tape pr&eacute;c&eacute;dente.</p></section></section><section class="chapter"><h2 id="tape-4-configuration-de-l-acc-s-distant-et-bascule-de-contextes" data-toc="tape-4-configuration-de-l-acc-s-distant-et-bascule-de-contextes">&Eacute;tape 4 : Configuration de l'acc&egrave;s distant et bascule de contextes</h2><section class="chapter"><h3 id="4-1-configuration-de-kubectl-sur-la-machine-h-te" data-toc="4-1-configuration-de-kubectl-sur-la-machine-h-te">4.1 Configuration de kubectl sur la machine h&ocirc;te</h3><p id="-gvj4ro_102">R&eacute;cup&eacute;rez le fichier kubeconfig du control plane avec <code class="code" id="-gvj4ro_103">multipass transfer</code>. Fusionnez-le avec votre configuration existante (Docker Desktop) pour disposer de deux contextes.</p></section><section class="chapter"><h3 id="4-2-script-de-bascule" data-toc="4-2-script-de-bascule">4.2 Script de bascule</h3><p id="-gvj4ro_104">&Eacute;crivez un script <code class="code" id="-gvj4ro_105">switch-context.sh</code> qui accepte un argument (<code class="code" id="-gvj4ro_106">desktop</code> ou <code class="code" id="-gvj4ro_107">multipass</code>) et bascule automatiquement vers le bon contexte kubectl. Le script doit afficher les noeuds du cluster cible apr&egrave;s la bascule pour confirmer visuellement le changement.</p></section><section class="chapter"><h3 id="4-3-nettoyage" data-toc="4-3-nettoyage">4.3 Nettoyage</h3><p id="-gvj4ro_108">Supprimez les ressources de test (Deployment et Service). Gardez le cluster op&eacute;rationnel pour les modules suivants.</p></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-provisionnement" data-toc="tape-1-provisionnement">&Eacute;tape 1 : Provisionnement</h3><p id="-gvj4ro_114"><span class="control" id="-gvj4ro_120">Fichier cloud-init-k8s.yaml :</span></p><div class="code-block" data-lang="yaml">
+#cloud-config
+package_update: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - bash-completion
+
+runcmd:
+  # Désactivation du swap
+  - swapoff -a
+  - sed -i '/ swap / s/^/#/' /etc/fstab
+
+  # Modules noyau
+  - modprobe overlay
+  - modprobe br_netfilter
+  - |
+    cat &lt;&lt;EOF | tee /etc/modules-load.d/k8s.conf
+    overlay
+    br_netfilter
+    EOF
+
+  # Paramètres sysctl
+  - |
+    cat &lt;&lt;EOF | tee /etc/sysctl.d/k8s.conf
+    net.bridge.bridge-nf-call-iptables = 1
+    net.bridge.bridge-nf-call-ip6tables = 1
+    net.ipv4.ip_forward = 1
+    EOF
+  - sysctl --system
+
+  # Installation de containerd via Docker
+  - curl -fsSL https://get.docker.com | sh
+  - usermod -aG docker ubuntu
+
+  # Configuration containerd
+  - mkdir -p /etc/containerd
+  - containerd config default
+    | tee /etc/containerd/config.toml
+  - sed -i
+    's/SystemdCgroup = false/SystemdCgroup = true/'
+    /etc/containerd/config.toml
+  - systemctl restart containerd
+
+  # Installation de kubeadm, kubelet, kubectl
+  - curl -fsSL
+    https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key
+    | gpg --dearmor
+    -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+  - echo
+    &quot;deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg]
+    https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /&quot;
+    | tee /etc/apt/sources.list.d/kubernetes.list
+  - apt-get update
+  - apt-get install -y kubelet kubeadm kubectl
+  - apt-mark hold kubelet kubeadm kubectl
+
+  # Autocomplétion kubectl
+  - kubectl completion bash
+    | tee /etc/bash_completion.d/kubectl
+</div><p id="-gvj4ro_116"><span class="control" id="-gvj4ro_121">Script provision.sh :</span></p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# provision.sh
+
+CLOUD_INIT=&quot;cloud-init-k8s.yaml&quot;
+NODES=(&quot;k8s-cp&quot; &quot;k8s-w1&quot; &quot;k8s-w2&quot;)
+
+for node in &quot;${NODES[@]}&quot;; do
+  echo &quot;=== Création de $node ===&quot;
+  multipass launch --name &quot;$node&quot; \
+    --cpus 2 --memory 2G --disk 20G \
+    --cloud-init &quot;$CLOUD_INIT&quot;
+
+  echo &quot;Attente de cloud-init sur $node...&quot;
+  multipass exec &quot;$node&quot; -- \
+    cloud-init status --wait
+  echo &quot;$node prêt.&quot;
+  echo &quot;&quot;
+done
+
+echo &quot;=== Toutes les VM sont prêtes ===&quot;
+multipass list
+</div><p id="-gvj4ro_118"><span class="control" id="-gvj4ro_122">Script check-prereqs.sh :</span></p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# check-prereqs.sh
+
+NODES=(&quot;k8s-cp&quot; &quot;k8s-w1&quot; &quot;k8s-w2&quot;)
+
+for node in &quot;${NODES[@]}&quot;; do
+  echo &quot;=== $node ===&quot;
+  ERRORS=0
+
+  # Swap
+  SWAP=$(multipass exec &quot;$node&quot; -- \
+    free -m | grep Swap | awk '{print $2}')
+  if [ &quot;$SWAP&quot; -eq 0 ] 2&gt;/dev/null; then
+    echo &quot;  [OK] Swap désactivé&quot;
+  else
+    echo &quot;  [KO] Swap actif&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # br_netfilter
+  BRN=$(multipass exec &quot;$node&quot; -- \
+    lsmod | grep -c br_netfilter)
+  if [ &quot;$BRN&quot; -gt 0 ]; then
+    echo &quot;  [OK] br_netfilter&quot;
+  else
+    echo &quot;  [KO] br_netfilter&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # overlay
+  OVL=$(multipass exec &quot;$node&quot; -- \
+    lsmod | grep -c &quot;^overlay&quot;)
+  if [ &quot;$OVL&quot; -gt 0 ]; then
+    echo &quot;  [OK] overlay&quot;
+  else
+    echo &quot;  [KO] overlay&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # containerd
+  CTD=$(multipass exec &quot;$node&quot; -- \
+    systemctl is-active containerd)
+  if [ &quot;$CTD&quot; = &quot;active&quot; ]; then
+    echo &quot;  [OK] containerd&quot;
+  else
+    echo &quot;  [KO] containerd&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  # kubeadm
+  multipass exec &quot;$node&quot; -- \
+    kubeadm version &gt; /dev/null 2&gt;&amp;1
+  if [ $? -eq 0 ]; then
+    echo &quot;  [OK] kubeadm&quot;
+  else
+    echo &quot;  [KO] kubeadm&quot;
+    ERRORS=$((ERRORS + 1))
+  fi
+
+  if [ $ERRORS -eq 0 ]; then
+    echo &quot;  &gt;&gt;&gt; PRET&quot;
+  else
+    echo &quot;  &gt;&gt;&gt; NON PRET ($ERRORS erreur(s))&quot;
+  fi
+  echo &quot;&quot;
+done
+</div></section><section class="chapter"><h3 id="tape-2-construction-du-cluster" data-toc="tape-2-construction-du-cluster">&Eacute;tape 2 : Construction du cluster</h3><p id="-gvj4ro_123"><span class="control" id="-gvj4ro_130">Initialisation du control plane :</span></p><div class="code-block" data-lang="bash">
+# Sur k8s-cp
+multipass shell k8s-cp
+
+# Récupérer l'IP
+IP=$(hostname -I | awk '{print $1}')
+
+# Initialiser
+sudo kubeadm init \
+  --advertise-addr=$IP \
+  --pod-network-cidr=192.168.0.0/16
+
+# Configurer kubectl
+mkdir -p $HOME/.kube
+sudo cp -i \
+  /etc/kubernetes/admin.conf \
+  $HOME/.kube/config
+sudo chown $(id -u):$(id -g) \
+  $HOME/.kube/config
+
+# Vérifier les composants
+kubectl get pods -n kube-system
+# etcd, apiserver, scheduler, controller-manager
+# : Running
+# coredns : Pending (normal, pas de CNI)
+</div><p id="-gvj4ro_125">Les pods CoreDNS sont en <code class="code" id="-gvj4ro_131">Pending</code> car le scheduler ne peut pas les placer tant qu'aucun plugin r&eacute;seau n'est install&eacute;. Les pods du control plane sont des pods statiques g&eacute;r&eacute;s directement par kubelet, ils ne d&eacute;pendent pas du CNI.</p><p id="-gvj4ro_126"><span class="control" id="-gvj4ro_132">Installation de Calico :</span></p><div class="code-block" data-lang="bash">
+# Toujours sur k8s-cp
+kubectl apply -f \
+  https://raw.githubusercontent.com/\
+projectcalico/calico/v3.28.0/manifests/calico.yaml
+
+# Attendre que tous les pods soient Running
+watch kubectl get pods -n kube-system
+# Patienter jusqu'à ce que calico-node
+# et CoreDNS soient Running
+
+# Vérifier l'état du noeud
+kubectl get nodes
+# k8s-cp doit être Ready
+</div><p id="-gvj4ro_128"><span class="control" id="-gvj4ro_133">Jonction des workers :</span></p><div class="code-block" data-lang="bash">
+# Récupérer la commande de jonction
+kubeadm token create --print-join-command
+
+# Sur k8s-w1
+multipass shell k8s-w1
+sudo kubeadm join &lt;IP&gt;:6443 \
+  --token &lt;token&gt; \
+  --discovery-token-ca-cert-hash sha256:&lt;hash&gt;
+
+# Sur k8s-w2
+multipass shell k8s-w2
+sudo kubeadm join &lt;IP&gt;:6443 \
+  --token &lt;token&gt; \
+  --discovery-token-ca-cert-hash sha256:&lt;hash&gt;
+
+# Depuis k8s-cp : labels et vérification
+kubectl label node k8s-w1 \
+  node-role.kubernetes.io/worker=
+kubectl label node k8s-w2 \
+  node-role.kubernetes.io/worker=
+
+kubectl get nodes
+# 3 noeuds Ready
+
+# Vérifier les DaemonSets
+kubectl get pods -n kube-system \
+  -l k8s-app=calico-node -o wide
+kubectl get pods -n kube-system \
+  -l k8s-app=kube-proxy -o wide
+# 3 pods chacun, un par noeud
+</div></section><section class="chapter"><h3 id="tape-3-validation" data-toc="tape-3-validation">&Eacute;tape 3 : Validation</h3><p id="-gvj4ro_134"><span class="control" id="-gvj4ro_140">Test de r&eacute;partition :</span></p><div class="code-block" data-lang="bash">
+# Déploiement
+kubectl create deployment web-test \
+  --image=nginx:alpine --replicas=8
+kubectl rollout status deployment/web-test
+
+# Vérifier la répartition
+kubectl get pods -l app=web-test -o wide
+# Les pods doivent être sur k8s-w1 et k8s-w2
+# Aucun sur k8s-cp
+
+# Exposition en NodePort
+kubectl expose deployment web-test \
+  --type=NodePort --port=80 \
+  --target-port=80 \
+  --name=web-test-svc \
+  --overrides='{&quot;spec&quot;:{&quot;ports&quot;:[
+    {&quot;port&quot;:80,&quot;targetPort&quot;:80,&quot;nodePort&quot;:30080}
+  ]}}'
+
+# Test d'accès depuis l'hôte
+# (remplacer les IP par celles de vos VM)
+curl http://192.168.64.2:30080
+curl http://192.168.64.3:30080
+curl http://192.168.64.4:30080
+# Les trois doivent retourner la page nginx
+</div><p id="-gvj4ro_136"><span class="control" id="-gvj4ro_141">Test de tol&eacute;rance aux pannes :</span></p><div class="code-block" data-lang="bash">
+# Depuis l'hôte
+multipass stop k8s-w2
+
+# Observer les pods (sur k8s-cp)
+# Les pods du worker-2 passent en Terminating
+# après ~5 minutes
+watch kubectl get pods -l app=web-test -o wide
+
+# Vérifier que le service reste accessible
+curl http://192.168.64.3:30080
+
+# Relancer le worker
+multipass start k8s-w2
+
+# Vérifier le retour du noeud
+kubectl get nodes
+# k8s-w2 doit repasser en Ready
+</div><p id="-gvj4ro_138"><span class="control" id="-gvj4ro_142">Test DNS :</span></p><div class="code-block" data-lang="bash">
+kubectl run dns-check \
+  --image=busybox:1.36 \
+  --restart=Never --rm -i \
+  -- nslookup web-test-svc.default.svc.cluster.local
+# Doit résoudre vers l'IP du Service
+</div></section><section class="chapter"><h3 id="tape-4-configuration-h-te" data-toc="tape-4-configuration-h-te">&Eacute;tape 4 : Configuration h&ocirc;te</h3><p id="-gvj4ro_143"><span class="control" id="-gvj4ro_150">Configuration kubectl :</span></p><div class="code-block" data-lang="bash">
+# Depuis l'hôte
+mkdir -p ~/.kube
+multipass transfer \
+  k8s-cp:/home/ubuntu/.kube/config \
+  ~/.kube/config-multipass
+
+# Fusionner
+export KUBECONFIG=~/.kube/config:\
+~/.kube/config-multipass
+kubectl config view --flatten \
+  &gt; ~/.kube/config-merged
+cp ~/.kube/config ~/.kube/config.bak
+mv ~/.kube/config-merged ~/.kube/config
+unset KUBECONFIG
+
+# Vérifier les contextes
+kubectl config get-contexts
+</div><p id="-gvj4ro_145"><span class="control" id="-gvj4ro_151">Script switch-context.sh :</span></p><div class="code-block" data-lang="bash">
+#!/bin/bash
+# switch-context.sh
+
+case &quot;$1&quot; in
+  desktop)
+    kubectl config use-context \
+      docker-desktop
+    echo &quot;Contexte : Docker Desktop&quot;
+    echo &quot;&quot;
+    kubectl get nodes
+    ;;
+  multipass)
+    kubectl config use-context \
+      kubernetes-admin@kubernetes
+    echo &quot;Contexte : Cluster Multipass&quot;
+    echo &quot;&quot;
+    kubectl get nodes
+    ;;
+  *)
+    echo &quot;Usage : $0 {desktop|multipass}&quot;
+    echo &quot;&quot;
+    echo &quot;Contexte actuel :&quot;
+    kubectl config current-context
+    exit 1
+    ;;
+esac
+</div><div class="code-block" data-lang="bash">
+# Utilisation
+chmod +x switch-context.sh
+./switch-context.sh multipass
+./switch-context.sh desktop
+</div><p id="-gvj4ro_148"><span class="control" id="-gvj4ro_152">Nettoyage :</span></p><div class="code-block" data-lang="bash">
+# Basculer vers Multipass
+./switch-context.sh multipass
+
+# Supprimer les ressources de test
+kubectl delete deployment web-test
+kubectl delete service web-test-svc
+</div></section></div></div></section><div class="last-modified">26 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-09-05.html" class="navigation-links__prev">Comparaison Docker Desktop vs cluster kubeadm</a><a href="module-09-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>
